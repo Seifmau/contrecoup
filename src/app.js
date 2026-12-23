@@ -74,7 +74,8 @@ const ask=async(url,site,name,o)=>{let r;try{r=await fetch(url,o)}catch{throw ne
   if(!r.ok)throw new Error(`${site} a répondu avec une erreur ${r.status}. Réessaie plus tard.`);return r}
 async function pullLi(max,quiet){const u=set.user.trim(),last=Math.max(0,...games.filter(g=>g.lichess&&mine(g)).map(g=>g.date)),q=new URLSearchParams({max,clocks:'true',opening:'true',perfType:'ultraBullet,bullet,blitz,rapid,classical,correspondence'})
   if(quiet&&last)q.set('since',last+1000)
-  return(await ask(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?${q}`,'Lichess',u,{headers:{Accept:'application/x-chess-pgn'}})).text()}
+  const t=await(await ask(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?${q}`,'Lichess',u,{headers:{Accept:'application/x-chess-pgn'}})).text()
+  return splitPgn(t).slice(0,max).map(p=>p.tags+'\n\n'+p.body).join('\n\n\n')} // Lichess en renvoie parfois plus que demandé
 async function pullCc(max,quiet){const u=set.cc.trim(),since=quiet&&set.ccFor===u.toLowerCase()&&set.ccAt||0,out=[];let top=0 // chess.com range les parties par mois
   const{archives=[]}=await(await ask(`https://api.chess.com/pub/player/${encodeURIComponent(u.toLowerCase())}/games/archives`,'chess.com',u)).json()
   for(const a of archives.reverse()){if(!a.startsWith('https://api.chess.com/pub/player/'))continue
