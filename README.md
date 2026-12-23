@@ -1,6 +1,6 @@
 # Contrecoup
 
-**Une coach d'échecs qui t'explique chacun de tes coups, en français. Gratuit, sans compte, sans pub.**
+**Un coach d'échecs qui t'explique chacun de tes coups, en français. Gratuit, sans compte, sans pub.**
 
 ### [Ouvrir Contrecoup](https://seifmau.github.io/contrecoup/)
 
@@ -22,7 +22,8 @@ Il n'y a pas de serveur. Stockfish tourne dans ton navigateur et tes analyses y 
 
 ## Limites connues
 
-- Les explications viennent de règles vérifiées sur l'échiquier et des suites de Stockfish. Quand rien de concret n'explique une note, Mona le dit.
+- Sept coachs en pixels, chacun avec son caractère, et un thème sombre ou clair.
+- Les explications viennent de règles vérifiées sur l'échiquier et des suites de Stockfish. Quand rien de concret n'explique une note, ton coach le dit.
 - Le niveau estimé est un ordre de grandeur, surtout sur peu de parties.
 - L'interface est en français, mais certains noms de variantes restent en anglais.
 

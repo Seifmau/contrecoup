@@ -1,5 +1,5 @@
 import{cleanRep}from'./clean.js'
-import{face}from'./mona.js'
+import{face}from'./coach.js'
 import{Chess}from'chess.js'
 import{$,h,fr,num,toast,badge}from'./ui.js'
 import{bd,buildBoard,mini,place,clearMarks,mark,arrow,addArrow,ghosts}from'./board.js'

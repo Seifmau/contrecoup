@@ -8,13 +8,14 @@ if(pcs.length!==12)throw 'pieces '+pcs.length
 const B='node_modules/stockfish/bin/stockfish-19-lite-single',safe=s=>s.replace(/<\/script/gi,'<\\/script')
 const data=(id,t)=>`<script type="text/plain" id="${id}">${safe(t)}</script>`
 const main=safe(r.outputFiles[0].text),sha=t=>`'sha256-${crypto.createHash('sha256').update(t).digest('base64')}'`
+const png=f=>`url(data:image/png;base64,${fs.readFileSync(`face/${f}.png`).toString('base64')})`
 const csp=x=>`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${sha(main)}${x} 'wasm-unsafe-eval' blob:; worker-src blob:${x?" 'self'":''}; style-src 'unsafe-inline'; img-src data:${x?" 'self'":''}; connect-src https://lichess.org https://api.chess.com; ${x?"manifest-src 'self'; ":''}base-uri 'none'; form-action 'none'">\n<meta name="referrer" content="no-referrer">`
 const html=`<!DOCTYPE html>
 <!-- Contrecoup. Moteur : Stockfish 19 (stockfish.js, GPLv3). Pièces : Colin M.L. Burnett (GPLv2+). Règles : chess.js (BSD). Ouvertures : lichess-org/chess-openings (CC0). -->
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${csp('')}
 <title>Contrecoup</title>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(fs.readFileSync('logo/tight.svg','utf8'))}">
-<style>:root{--mona:url(data:image/png;base64,${fs.readFileSync('face/mona.png').toString('base64')})}${fs.readFileSync('src/style.css','utf8')}${pcs.join('')}.mark{width:32px;height:32px;background:url("data:image/svg+xml,${encodeURIComponent(fs.readFileSync('logo/tight.svg','utf8'))}") center/contain}</style></head><body><div id="app"></div>
+<style>:root{--mona:${png('coachs')};--pieces:${png('pieces')};--tp:${png('tampons')};--ic:${png('fins')}}:root[data-theme=clair]{--pieces:${png('pieces-clair')}}${fs.readFileSync('src/style.css','utf8')}${pcs.join('')}.mark{width:32px;height:32px;background:url("data:image/svg+xml,${encodeURIComponent(fs.readFileSync('logo/tight.svg','utf8'))}") center/contain}</style></head><body><div id="app"></div>
 ${data('sf-js',fs.readFileSync(B+'.js','utf8'))}${data('sf-wasm',fs.readFileSync(B+'.wasm').toString('base64'))}${data('courses',fs.readFileSync('src/courses.txt','utf8'))}${data('rep',fs.readFileSync('src/repertoire.txt','utf8'))}${data('repx',fs.readFileSync('data/repx.json','utf8'))}${data('book',fs.readFileSync(cache,'utf8'))}
 <script>${main}</script></body></html>`
 fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/Contrecoup.html',html);console.log((html.length/1e6).toFixed(2)+' Mo')
