@@ -1,0 +1,131 @@
+@ italienne|w|Partie italienne|Italian Game|Développement rapide, pression sur f7 et des plans faciles à comprendre. Un excellent premier choix avec les blancs.
+# Giuoco Pianissimo, la ligne calme
+1. e4 {Tu prends le centre et tu ouvres la dame et le fou.} e5 2. Nf3 {Tu développes en attaquant tout de suite le pion e5.} Nc6 3. Bc4 {Le fou italien vise f7, la case la plus faible des noirs : seul le roi la défend.} Bc5 4. c3 {Prépare d4 et donne une case de repli à la dame et au fou.} Nf6 5. d3 {On ne se précipite pas. Le pion e4 est solide et tu gardes d4 pour plus tard.} d6 6. O-O {Le roi à l'abri avant d'ouvrir le jeu.} O-O 7. Re1 {La tour soutient e4 et libère f1 pour un cavalier.} a6 {Les noirs préparent une retraite pour leur fou.} 8. Bb3 {Le fou s'écarte avant d'être attaqué par Ca5 ou b5.} Ba7 9. h3 {Empêche Fg4, un clouage gênant.} h6 10. Nbd2 {Le cavalier commence son voyage : d2, f1, puis g3.} Re8 11. Nf1 {Manœuvre typique : le cavalier vise g3 puis f5, pendant que ton fou en c1 respire.}
+# Deux cavaliers, avec d3
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 {Les noirs attaquent e4 au lieu de sortir leur fou.} 4. d3 {La réponse solide : tu défends e4 et tu évites les complications.} Be7 5. O-O O-O 6. Re1 d6 7. a4 {Gagne de l'espace et offre la case a2 à ton fou.} Na5 {Les noirs veulent échanger ton bon fou.} 8. Ba2 {Tu le gardes. C'était tout l'intérêt de a4.} c5 9. c3 {Prépare d4 et enlève la case d4 au cavalier noir.}
+# L'attaque Fegatello
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 {Deux pièces attaquent f7. C'est direct et très piégeux.} d5 {Le seul bon coup : couper la diagonale du fou.} 5. exd5 Nxd5 {Naturel, mais risqué. La théorie préfère 5...Ca5.} 6. Nxf7 {Le sacrifice ! Le cavalier attaque la dame et la tour, donc le roi doit prendre.} Kxf7 7. Qf3+ {Échec et attaque sur d5. Le roi doit sortir pour garder le cavalier.} Ke6 8. Nc3 {Une troisième pièce attaque le cavalier cloué en d5.} Ncb4 9. O-O {Mets ton roi à l'abri : l'attaque continue avec les tours.} c6 10. d4 {Tu ouvres le centre pendant que le roi noir y est coincé.}
+# Deux cavaliers, 5...Ca5
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 {La meilleure défense : les noirs donnent un pion pour l'initiative.} 6. Bb5+ {Échec d'abord, pour garder le pion.} c6 7. dxc6 bxc6 8. Bd3 {Coup moderne : le fou protège e4 et laisse la case e2 libre.} Nd5 {Attaque ton cavalier par la dame.} 9. Nf3 {Retour tranquille. Tu as un pion de plus, les noirs ont du jeu.} Bd6 10. O-O {Tu termines ton développement avant de profiter du pion.}
+# Répondre au piège 3...Cd4
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 {Un piège : si tu prends e5, la dame sort en g5 avec de gros problèmes.} 4. Nxd4 {La réponse simple : tu échanges et le piège disparaît.} exd4 5. O-O {Tu es déjà roqué, les noirs n'ont aucune pièce sortie.} d6 6. c3 {Attaque le pion avancé et ouvre le centre à ton avantage.}
+
+@ londres|w|Système de Londres|London System|Presque toujours le même plan, quoi que jouent les noirs. Peu de théorie à retenir.
+# Le plan de base contre ...c5
+1. d4 {Un pion au centre, déjà défendu par la dame.} d5 2. Bf4 {Le fou sort avant de jouer e3, sinon il resterait enfermé.} Nf6 3. e3 {Solidifie d4 et ouvre la diagonale de l'autre fou.} c5 4. c3 {La pyramide c3, d4, e3 : le cœur du système.} Nc6 5. Nd2 {Ce cavalier d'abord, pour garder la dame libre d'aller en b3.} e6 6. Ngf3 {Vise la case e5.} Bd6 7. Bg3 {Garde le fou. Si les noirs prennent, hxg3 ouvre ta colonne h.} O-O 8. Bd3 {Le fou regarde h7. C'est là que naît l'attaque.} b6 9. Ne5 {La case de rêve du cavalier. Ensuite f4, puis Df3 et l'attaque sur le roi.}
+# Contre ...Db6
+1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 {Les noirs visent b2, laissé seul par ton fou.} 5. Qb3 {La réponse à connaître : tu proposes l'échange des dames.} c4 6. Qc2 {Ta dame recule avec une bonne case, et le centre noir est figé.} Bf5 {Les noirs semblent gagner un temps sur ta dame. En fait, c'est une erreur.} 7. Qxf5 {Prends ! La dame noire va croquer ta tour, mais tu as mieux.} Qxb2 8. Qxd5 {Tu reprends un pion et tu regardes c4 et b5.} Qxa1 9. Qb5 {Double menace sur b7 et le clouage du cavalier. La dame noire est loin, tu as une grosse attaque.}
+# Contre la structure est-indienne
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 {Ici le fou va en e2 : contre g6, la case d3 n'a pas de cible.} d6 6. h3 {Donne une case de repli en h2 si le cavalier vient en h5.} Nbd7 7. O-O {Position saine. Suite typique : c4 et Cc3, ou c3 et a4.}
+# Contre ...Ff5
+1. d4 d5 2. Bf4 Nf6 3. e3 Bf5 {Les noirs sortent leur fou, mais b7 n'est plus défendu.} 4. c4 {On change de plan : attaque le centre et prépare Db3.} e6 5. Nc3 c6 6. Qb3 {Pression sur b7 et d5.} Qb6 7. c5 {Gagne de l'espace. Si les dames s'échangent, ta colonne a s'ouvre.}
+
+@ gambit-dame|w|Gambit dame|Queen's Gambit|Tu offres un pion de côté pour dominer le centre. Solide et ambitieux.
+# Refusé, variante d'échange
+1. d4 d5 2. c4 {Tu attaques d5. Ce n'est pas un vrai sacrifice : le pion se récupère.} e6 3. Nc3 {Pression supplémentaire sur d5.} Nf6 4. cxd5 {Fixe la structure et ouvre des plans clairs.} exd5 5. Bg5 {Clouage du cavalier qui défend d5.} c6 6. e3 Be7 7. Bd3 {Le fou prend la belle diagonale avant ...Ff5.} Nbd7 8. Qc2 {Contrôle f5 et vise h7.} O-O 9. Nge2 {Laisse f3 libre pour un pion : plan f3 puis e4.} Re8 10. O-O {Deux plans : f3 et e4 au centre, ou b4 et b5 à l'aile dame.}
+# Accepté
+1. d4 d5 2. c4 dxc4 3. Nf3 {Empêche ...e5 avant de récupérer le pion.} Nf6 4. e3 {Ouvre le fou sur c4.} e6 5. Bxc4 {Le pion est récupéré et le fou est très bien placé.} c5 6. O-O a6 7. Bb3 {Évite d'avance ...b5 et garde la pression sur e6.} Nc6 8. Nc3 {Développement harmonieux. Tu prépareras De2 et Td1.}
+# Accepté : punir ...b5
+1. d4 d5 2. c4 dxc4 3. e3 b5 {Les noirs veulent garder le pion. C'est une erreur classique.} 4. a4 {Attaque la chaîne tout de suite.} c6 5. axb5 cxb5 6. Qf3 {Double attaque : la tour en a8 est visée et elle ne peut pas s'enfuir.}
+# Contre la défense slave
+1. d4 d5 2. c4 c6 {Les noirs soutiennent d5 sans enfermer leur fou.} 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 {Empêche ...b5, donc le pion c4 tombera.} Bf5 6. e3 e6 7. Bxc4 {Pion récupéré, comme prévu.} Bb4 8. O-O {Tu es prêt à pousser e4 après De2.}
+# Contre le contre-gambit Albin
+1. d4 d5 2. c4 e5 {Un contre-gambit agressif.} 3. dxe5 d4 4. Nf3 {Surtout pas 4.e3, qui tombe dans un piège connu.} Nc6 5. g3 {Le fou en g2 sera excellent sur la grande diagonale.} Bg4 6. Bg2 Qd7 7. O-O {Tu gardes le pion et ton roi est en sécurité.}
+
+@ espagnole|w|Partie espagnole|Ruy Lopez|La grande classique : tu mets une pression durable sur le centre noir.
+# La fermée, ligne principale
+1. e4 e5 2. Nf3 Nc6 3. Bb5 {Attaque le cavalier qui défend e5.} a6 4. Ba4 {Garde la pression. Le pion e5 n'est pas encore vraiment menacé.} Nf6 5. O-O {Le pion e4 est offert un instant, mais il se récupère toujours.} Be7 6. Re1 {Maintenant e4 est protégé et e5 est menacé pour de bon.} b5 7. Bb3 d6 8. c3 {Prépare d4 et la case c2 pour le fou.} O-O 9. h3 {Empêche Fg4 avant de jouer d4.} Na5 10. Bc2 {Le fou reste en vie, dirigé vers le roi noir.} c5 11. d4 {Le grand centre. C'est le but de toute la construction.}
+# Contre la Berlinoise
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 {Évite la finale berlinoise et garde les pièces.} Bc5 5. c3 {Prépare d4.} O-O 6. O-O d6 7. Nbd2 {Le cavalier ira en f1 puis g3, comme dans l'italienne.}
+# Le piège contre la Steinitz
+1. e4 e5 2. Nf3 Nc6 3. Bb5 d6 4. d4 {Frappe au centre pendant que le cavalier est cloué.} Bd7 5. Nc3 Nf6 6. O-O Be7 7. Re1 O-O {Le coup naturel est une erreur !} 8. Bxc6 {Première étape : éliminer un défenseur de e5.} Bxc6 9. dxe5 dxe5 10. Qxd8 Raxd8 11. Nxe5 {Tu gagnes un pion. Si ...Fxe4, Cxe4 Cxe4 et tes pièces prennent le dessus.}
+# L'ouverte, 5...Cxe4
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 {N'essaie pas de reprendre tout de suite : ouvre le centre.} b5 7. Bb3 d5 8. dxe5 {Matériel égal, et tu as de l'espace côté roi.} Be6 9. c3 {Donne une case au fou et contrôle d4.}
+
+@ ecossaise|w|Partie écossaise|Scotch Game|Tu ouvres le centre dès le troisième coup. Jeu direct et peu de surprises.
+# Variante Mieses
+1. e4 e5 2. Nf3 Nc6 3. d4 {Le centre s'ouvre tout de suite.} exd4 4. Nxd4 Nf6 5. Nxc6 {Prépare e5 : le pion c6 ne contrôlera plus la case comme le cavalier.} bxc6 6. e5 {Chasse le cavalier avec gain d'espace.} Qe7 7. Qe2 {Le seul moyen de tenir e5. Les deux dames gênent un peu, c'est normal.} Nd5 8. c4 {Encore un gain de temps sur le cavalier.}
+# Variante classique
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 {Protège d4 et propose l'échange.} Qf6 {Les noirs ajoutent un attaquant sur d4.} 6. c3 {Tout est solide.} Nge7 7. Bc4 {Développe et prépare le roque.}
+# Contre ...Dh4
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Qh4 {Attaque e4. Gourmand, mais la dame va souffrir.} 5. Nc3 {Développe en défendant.} Bb4 6. Be2 {Tu laisses le pion et tu gagnes du temps.} Qxe4 7. Nb5 {Menace c7. Le roi noir va perdre le roque et tu as l'initiative.}
+
+@ caro-kann|b|Défense Caro-Kann|Caro-Kann|Très solide contre 1.e4, avec un fou de cases blanches qui sort. Idéale pour éviter les attaques rapides.
+# Variante d'avance
+1. e4 c6 {Prépare ...d5 avec le soutien d'un pion.} 2. d4 d5 3. e5 Bf5 {Le gros avantage sur la française : le fou sort avant ...e6.} 4. Nf3 e6 {Maintenant la chaîne peut se fermer.} 5. Be2 Nd7 {Prépare ...c5 et garde f6 en vue.} 6. O-O Ne7 {Le cavalier passe par e7 car f6 est interdit par le pion e5.} 7. Nbd2 h6 {Garde une case de repli en h7 au fou.}
+# Variante d'échange
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 {Attaque d4 tout de suite.} 5. c3 Nf6 6. Bf4 Bg4 {Sors ce fou avant de jouer ...e6.} 7. Qb3 Qd7 {Défend b7 sans rien affaiblir.} 8. Nd2 e6 9. Ngf3 Bxf3 {Tu donnes le fou au bon moment : tu gagnes un temps.} 10. Nxf3 Bd6 {Tu échanges le bon fou blanc. Plan suivant : ...b5 et ...b4, l'attaque de minorité.}
+# Variante classique
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 {On libère le jeu.} 4. Nxe4 Bf5 {Développe avec un gain de temps sur le cavalier.} 5. Ng3 Bg6 6. h4 h6 {Indispensable : sinon h5 enferme le fou.} 7. Nf3 Nd7 {Empêche Ce5.} 8. h5 Bh7 9. Bd3 Bxd3 {Échange ton seul fou attaquable.} 10. Qxd3 e6 {Position solide. Tu continues par ...Cgf6 et ...Fe7.}
+# Attaque Panov
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 {Défend d5 en développant.} 5. Nc3 e6 {Solide. Le pion isolé viendra côté blanc.} 6. Nf3 Be7 7. cxd5 Nxd5 {Le cavalier bloque la case devant le futur pion isolé d4.} 8. Bd3 Nc6 9. O-O O-O {Plan : échanger des pièces, le pion d4 devient faible en finale.}
+# Variante fantaisie, 3.f3
+1. e4 c6 2. d4 d5 3. f3 {Agressif, mais le roi blanc est affaibli.} dxe4 4. fxe4 e5 {La réponse énergique : profite de la diagonale ouverte vers le roi.} 5. Nf3 Bg4 {Cloue le défenseur de d4.} 6. Bc4 Nd7 {Soutient e5. Ne te laisse pas distraire par f7, le roi reste bien.} 7. c3 Bd6 {Soutient e5 avant tout : 7...Cgf6 tout de suite permet Db3 avec une forte pression.} 8. O-O Ngf6 {Développement terminé côté roi, avec pression sur e4.}
+
+@ sicilienne|b|Sicilienne Najdorf|Sicilian|La défense la plus combative contre 1.e4. Plus de théorie, mais beaucoup de chances de gain.
+# Attaque anglaise
+1. e4 c5 {Tu contestes d4 avec un pion de l'aile.} 2. Nf3 d6 {Contrôle e5 et prépare ...Cf6.} 3. d4 cxd4 {Tu échanges un pion d'aile contre un pion central.} 4. Nxd4 Nf6 {Attaque e4 et force Cc3.} 5. Nc3 a6 {Le coup Najdorf : interdit b5 aux pièces blanches.} 6. Be3 e5 {Chasse le cavalier et prend de l'espace.} 7. Nb3 Be6 {Surveille d5, la case critique.} 8. f3 Be7 9. Qd2 O-O 10. O-O-O Nbd7 {Roques opposés : ton attaque part avec ...b5 et la colonne c.}
+# Variante 6.Fg5
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6 {Évite de doubler tes pions f.} 7. f4 Be7 {Retire le clouage.} 8. Qf3 Qc7 {Contrôle e5 et occupe la colonne c.} 9. O-O-O Nbd7 {Tout est prêt pour ...b5 et ...Fb7.}
+# Contre l'Alapin, 2.c3
+1. e4 c5 2. c3 Nf6 {Attaque e4 pendant que la case c3 est prise par un pion.} 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. cxd4 d6 {Attaque la tête de la chaîne.} 7. Bc4 Nb6 {Gagne un temps sur le fou.} 8. Bb5 dxe5 9. Nxe5 Bd7 {Défend c6. La position est égale et facile à jouer.}
+# Contre la fermée, 2.Cc3
+1. e4 c5 2. Nc3 Nc6 3. g3 g6 {Tu imites : ton fou sera fort sur la grande diagonale.} 4. Bg2 Bg7 5. d3 d6 6. f4 e6 {Prépare ...Cge7 et garde ...f5 en réserve.} 7. Nf3 Nge7 {Laisse la diagonale du fou ouverte.} 8. O-O O-O {Ton plan : ...Tb8 et ...b5 à l'aile dame.}
+# Contre 2.Fc4
+1. e4 c5 2. Bc4 {Très courant entre amateurs, mais le fou est mal placé ici.} e6 {Ferme sa diagonale et prépare ...d5.} 3. Nc3 a6 {Prépare ...b5 avec un gain de temps.} 4. d3 b5 5. Bb3 Bb7 {Tu as de l'espace et le fou blanc mord sur du granit.}
+
+@ francaise|b|Défense française|French Defense|Une chaîne de pions solide et des contre-attaques claires contre le centre blanc.
+# Variante d'avance
+1. e4 e6 {Prépare ...d5. Le fou c8 sera un peu enfermé, c'est le prix.} 2. d4 d5 3. e5 c5 {Attaque la base de la chaîne : toujours d4.} 4. c3 Nc6 5. Nf3 Qb6 {Encore un attaquant sur d4, et un œil sur b2.} 6. a3 Nh6 {Le cavalier va en f5, toujours contre d4.} 7. b4 cxd4 8. cxd4 Nf5 {Le pion d4 est sous forte pression.} 9. Bb2 Bd7 {Développe et prépare ...Tc8.}
+# Variante d'échange
+1. e4 e6 2. d4 d5 3. exd5 exd5 {Ton fou c8 est libéré : un problème de moins.} 4. Nf3 Bd6 {Le fou vise h2.} 5. Bd3 Ne7 {Évite le clouage Fg5 et surveille f5.} 6. O-O O-O 7. Re1 Bf5 {Échange le meilleur fou blanc.}
+# Variante Tarrasch
+1. e4 e6 2. d4 d5 3. Nd2 Nf6 {Provoque l'avance e5.} 4. e5 Nfd7 5. Bd3 c5 {Toujours la base de la chaîne.} 6. c3 Nc6 7. Ne2 cxd4 8. cxd4 f6 {Attaque la tête de la chaîne maintenant.} 9. exf6 Nxf6 {Tes pièces sortent. Le pion e6 est faible, mais ton jeu est actif.}
+# Variante Winawer
+1. e4 e6 2. d4 d5 3. Nc3 Bb4 {Cloue le cavalier et menace vraiment e4.} 4. e5 c5 5. a3 Bxc3+ {Abîme la structure blanche en échange du fou.} 6. bxc3 Ne7 {Vers f5 ou c6.} 7. Nf3 Bd7 {Prépare ...Da5 et même ...Fa4.} 8. a4 Qa5 {Attaque c3 et a4.} 9. Bd2 Nbc6 {Développement terminé côté dame, la pression continue.}
+
+@ scandinave|b|Défense scandinave|Scandinavian|Tu casses le centre dès le premier coup. Peu de théorie, structure proche de la Caro-Kann.
+# Ligne principale, 3...Da5
+1. e4 d5 {Conteste e4 tout de suite.} 2. exd5 Qxd5 3. Nc3 Qa5 {La dame garde de l'activité et reste à l'abri.} 4. d4 Nf6 5. Nf3 c6 {Donne une fuite à la dame vers c7 ou d8.} 6. Bc4 Bf5 {Sors le fou avant ...e6.} 7. Bd2 e6 8. Nd5 {Une attaque à la découverte à connaître.} Qd8 {Le repli calme : tout est défendu.} 9. Nxf6+ Qxf6 {Position solide. Attention ensuite à De2 et d5.}
+# Contre 3.Cf3
+1. e4 d5 2. exd5 Qxd5 3. Nf3 Bg4 {Clouage immédiat : la dame reste au centre.} 4. Be2 Nc6 {Attaque d4 à l'avance.} 5. d4 O-O-O {La tour vise d4. Tu as un jeu très actif.}
+# Contre 2.e5
+1. e4 d5 2. e5 Bf5 {C'est une Caro-Kann améliorée : ...c5 en un seul coup.} 3. d4 e6 4. Nf3 c5 {Attaque la base de la chaîne.} 5. c3 Nc6 {Ajoute de la pression sur d4.}
+
+@ est-indienne|b|Défense est-indienne|King's Indian|Contre 1.d4 : tu laisses le centre aux blancs, puis tu attaques leur roi.
+# Classique, l'attaque sur le roi
+1. d4 Nf6 {Empêche e4.} 2. c4 g6 3. Nc3 Bg7 {Le fou de la grande diagonale : ta pièce clé.} 4. e4 d6 {Empêche e5.} 5. Nf3 O-O 6. Be2 e5 {La riposte au centre.} 7. O-O Nc6 {Force les blancs à choisir.} 8. d5 Ne7 {Le cavalier passe côté roi.} 9. Ne1 Nd7 {Libère le pion f.} 10. Nd3 f5 {L'attaque part. Ensuite ...f4, ...g5, ...Cf6 et ...g4.}
+# Contre la Sämisch, 5.f3
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 c5 {Offre un pion pour ouvrir ta diagonale.} 7. dxc5 dxc5 8. Qxd8 Rxd8 9. Bxc5 Nc6 {Tu as une grande avance de développement et d4 est à toi.}
+# Contre le fianchetto
+1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 O-O 5. Bg2 d6 6. O-O Nbd7 {Prépare ...e5.} 7. Nc3 e5 {La même riposte que dans la classique.} 8. e4 c6 {Prend d5 et ouvre c7 à la dame.}
+# Contre le système de Londres
+1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 O-O 5. Be2 d6 6. h3 c5 {Attaque d4 et ouvre ton fou.} 7. c3 Qb6 {Vise b2 et d4 en même temps : le point faible de ce système.}
+
+@ e5|b|Répondre par 1...e5|Italian Game;Ruy Lopez;Scotch Game;King's Gambit;Wayward Queen;King's Pawn|Les réponses saines aux débuts que tu croiseras le plus souvent après 1.e4 e5.
+# Contre l'attaque du berger
+1. e4 e5 2. Qh5 {Vise e5 et f7. Impressionnant, mais pas dangereux.} Nc6 {Défends e5 d'abord. Surtout pas ...g6 tout de suite, qui perd la tour.} 3. Bc4 g6 {Maintenant oui : tu chasses la dame et le mat disparaît.} 4. Qf3 Nf6 {Bloque la nouvelle menace de mat en développant.} 5. Ne2 Bg7 {Tu es mieux développé, la dame blanche est mal placée.}
+# Contre l'italienne
+1. e4 e5 2. Nf3 Nc6 {Défend e5.} 3. Bc4 Bc5 {Symétrique et solide.} 4. c3 Nf6 {Attaque e4 pour ralentir d4.} 5. d3 d6 6. O-O a6 {Prépare une case au fou.} 7. Re1 Ba7 {Le fou est à l'abri de d4 et de b4.} 8. h3 O-O {Position équilibrée. Plan : ...Fe6 ou ...h6 et ...Te8.}
+# Contre 4.Cg5
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 {Obligatoire : coupe le fou.} 5. exd5 Na5 {Évite l'attaque Fegatello.} 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 {Chasse le cavalier.} 9. Nf3 e4 {Encore un gain de temps.} 10. Ne5 Bd6 {Un pion de moins, mais un développement et une initiative réels.}
+# Contre le gambit du roi
+1. e4 e5 2. f4 d5 {Le contre-gambit : tu ouvres le centre au lieu de défendre un pion.} 3. exd5 exf4 4. Nf3 Nf6 {Attaque d5.} 5. Bc4 Nxd5 {Matériel récupéré, et le roi blanc reste affaibli.}
+# Contre l'écossaise
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 {Attaque e4.} 5. Nxc6 bxc6 6. e5 Qe7 {Cloue le pion : la dame blanche doit venir en e2.} 7. Qe2 Nd5 8. c4 Ba6 {Cloue le pion c4 sur la dame. Ton cavalier respire.}
+
+@ pieges|b|Pièges classiques||Sept pièges célèbres, à tendre ou à éviter. Certains reposent sur une erreur adverse : ne compte pas dessus.
+# Le mat de Légal|w
+1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 {Tu laisses ta dame ! Le clouage n'était qu'une illusion.} Bxd1 {La gourmandise. 5...dxe5 6.Dxg4 perdait seulement un pion.} 6. Bxf7+ Ke7 7. Nd5# {Mat avec trois pièces légères.}
+# Le mat étouffé de la Caro-Kann|w
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Qe2 {Un coup étrange qui cache une idée : clouer le pion e7.} Ngf6 {Le coup automatique...} 6. Nd6# {Mat : le pion e7 est cloué et ne peut pas prendre.}
+# Le piège 3...Cd4|b
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 {Douteux si l'adversaire connaît, redoutable sinon.} 4. Nxe5 {Il mord à l'hameçon.} Qg5 {Double attaque sur e5 et g2.} 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# {Mat étouffé.}
+# Le piège de l'éléphant|b
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 {Semble laisser d5 en prise.} 5. cxd5 exd5 6. Nxd5 {Les blancs croient le cavalier f6 cloué.} Nxd5 {Il ne l'est pas !} 7. Bxd8 Bb4+ {Voilà le point : seul la dame peut parer l'échec.} 8. Qd2 Bxd2+ 9. Kxd2 Kxd8 {Tu as gagné une pièce.}
+# L'arche de Noé|b
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4 8. Qxd4 {L'erreur : il fallait jouer 8.c3.} c5 9. Qd5 Be6 {Pare le mat et attaque la dame.} 10. Qc6+ Bd7 11. Qd5 c4 {Le fou en b3 est enfermé par tes pions.}
+# Le piège de Lasker|b
+1. d4 d5 2. c4 e5 3. dxe5 d4 4. e3 {Naturel, mais fautif.} Bb4+ 5. Bd2 dxe3 6. Bxb4 exf2+ {Le pion s'invite.} 7. Ke2 fxg1=N+ {Une sous-promotion : le cavalier donne échec.} 8. Rxg1 Bg4+ {La dame blanche est perdue.}
+# Le mat étouffé de Budapest|b
+1. d4 Nf6 2. c4 e5 3. dxe5 Ng4 4. Bf4 Nc6 5. Nf3 Bb4+ 6. Nbd2 Qe7 7. a3 Ngxe5 {Tu laisses ton fou en prise.} 8. axb4 Nd3# {Mat : le pion e2 est cloué par ta dame.}

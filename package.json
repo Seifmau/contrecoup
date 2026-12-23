@@ -1,0 +1,19 @@
+{
+  "name": "contrecoup",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Analyse d'échecs en français, dans le navigateur, avec une coach qui explique chaque coup",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "chessground": "9.2.1",
+    "stockfish": "19.0.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

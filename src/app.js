@@ -1,0 +1,335 @@
+import{splitPgn,parseGame,speed,review,win,pvLine,judge,sanOf,VERSION}from'./core.js'
+import{analyse,resetPool,live,known,rank,rankStop}from'./engine.js'
+import{epd}from'./core.js'
+import{lineChart,evalGraph}from'./charts.js'
+import{Chess}from'chess.js'
+import{K,$,h,fr,num,evalTxt,badge,day,toast}from'./ui.js'
+import{capNodes,capMove}from'./material.js'
+import{bd,buildBoard,mini,place,clearMarks,mark,arrow,addArrow}from'./board.js'
+import{openingsView,courseView,trainView,importStudy,OP,courseFor,openCourse}from'./openings.js'
+import{cleanGame,cleanSet,chessLink}from'./clean.js'
+import{explain,ouv}from'./explain.js'
+import{face}from'./mona.js'
+import{ending}from'./ending.js'
+import{perf,level,counts,enough,groupOf}from'./level.js'
+import{REP,repView,lessonView,sparView,bookView,bookStep,dueCount,deviation}from'./rep.js'
+const LOUD=['brilliant','great','inaccuracy','mistake','miss','blunder']
+/* ---------- Stockage ---------- */
+export let games=[];let db,set={user:'',cc:'',depth:15,auto:false}
+const openDb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('contrecoup',2);r.onblocked=()=>toast("Ferme les autres onglets de Contrecoup pour terminer la mise à jour.",true);r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('games'))d.createObjectStore('games',{keyPath:'id'});for(const n of['set','train'])if(!has(n))d.createObjectStore(n);if(!has('courses'))d.createObjectStore('courses',{keyPath:'id'})};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>ko(r.error)})
+export const tx=(s,m,f)=>new Promise((ok,ko)=>{if(!db)return ok();const t=db.transaction(s,m),r=f(t.objectStore(s));t.oncomplete=()=>{if(m==='readwrite'&&s!=='set')changed();ok(r?.result)};t.onerror=()=>ko(t.error)})
+const save=g=>tx('games','readwrite',s=>s.put(g))
+const saveSet=()=>tx('set','readwrite',s=>s.put(set,'set'))
+const book=JSON.parse(document.getElementById('book').textContent);book.pos=new Set([...book.pos,...Object.keys(book.names)])
+
+/* ---------- Fichier de sauvegarde sur le Mac, tenu à jour tout seul ---------- */
+const canFile='showSaveFilePicker'in window,ftype=[{description:'Sauvegarde Contrecoup',accept:{'application/json':['.json']}}]
+let bk={h:null,ok:false,at:0,t:0,busy:false,again:false}
+const dump=()=>JSON.stringify({app:'contrecoup',set,games,courses:OP.mine,train:OP.train,rep:REP.d})
+const setKey=(k,v)=>tx('set','readwrite',s=>s.put(v,k))
+function changed(){if(!bk.ok)return;clearTimeout(bk.t);bk.t=setTimeout(writeBk,2500)}
+async function writeBk(){if(!bk.ok)return;if(bk.busy){bk.again=true;return}bk.busy=true
+  try{const w=await bk.h.createWritable();await w.write(dump());await w.close();bk.at=Date.now()}
+  catch(e){bk.ok=false;bk.err=true;toast("La sauvegarde automatique n'a pas pu écrire dans son fichier. Réactive-la depuis tes parties.",true);if(route.v==='home')render()}
+  bk.busy=false;if(bk.again){bk.again=false;changed()}}
+async function useFile(h){bk={...bk,h,ok:true,err:false};await setKey('file',h).catch(()=>{});await writeBk()}
+async function pickBk(){try{const h=await showSaveFilePicker({id:'contrecoup',startIn:'documents',suggestedName:'Contrecoup-historique.json',types:ftype});await useFile(h);if(bk.ok)toast('Sauvegarde automatique activée');document.querySelector('dialog')?.close();if(route.v==='home')render()}catch(e){if(e.name!=='AbortError')toast('Chrome n’a pas pu créer ce fichier. Choisis un autre dossier, par exemple Documents.',true)}}
+async function wakeBk(){try{if(await bk.h.requestPermission({mode:'readwrite'})==='granted'){bk.ok=true;bk.err=false;await writeBk();if(bk.ok)toast('Sauvegarde automatique réactivée')}}catch{return pickBk()}if(route.v==='home')render()}
+async function restoreText(t){const j=JSON.parse(t);if(j.app!=='contrecoup')throw 0;let n=0
+  for(const raw of(Array.isArray(j.games)?j.games:[]).slice(0,5000)){const g=cleanGame(raw);if(!g)continue;const i=games.findIndex(x=>x.id===g.id);if(g.evals)g.rev=review(g,g.evals,book);if(i<0){games.push(g);n++;await save(g)}else if(!games[i].rev&&g.rev&&games[i]!==busy){games[i]=g;await save(g)}}
+  await OP.restore(j);await REP.restore(j.rep);if(!set.user&&!set.cc&&j.set)set={...set,...cleanSet(j.set)};saveSet();sort();document.querySelector('dialog')?.close();render();run();toast(`${n} partie${n>1?'s':''} restaurée${n>1?'s':''}`)}
+async function restorePick(){if(!canFile)return rest.click()
+  try{const[h]=await showOpenFilePicker({id:'contrecoup',types:ftype});await restoreText(await(await h.getFile()).text());if(!bk.h&&await h.requestPermission({mode:'readwrite'})==='granted')await useFile(h);if(route.v==='home')render()}
+  catch(e){if(e?.name!=='AbortError')toast("Ce fichier n'est pas une sauvegarde Contrecoup.",true)}}
+const since=()=>games.filter(g=>g.rev&&g.added>(set.copyAt||0)).length
+const bkNote=()=>!canFile?since()<10?null:h('section.panel.note',{},`${since()} parties analysées ne sont pas encore dans ta copie de secours. `,h('button.link',{onclick:()=>{backup();render()}},'Télécharger une copie'))
+  :bk.h&&!bk.ok?h('section.panel.note',{},'La sauvegarde automatique attend ton accord. ',h('button.link',{onclick:wakeBk},'Réactiver'),h('span.dim',{},' Si Chrome le propose, choisis d’autoriser à chaque visite.'))
+  :!bk.h&&!set.noBk?h('section.panel.note',{},'Ton historique est gardé dans ce navigateur. Pour ne jamais le perdre, ajoute un fichier de sauvegarde sur ton ordinateur : il se mettra à jour tout seul. ',h('button.link',{onclick:pickBk},'Choisir où le ranger'),' ',h('button.link.dim',{onclick:()=>{set.noBk=true;saveSet();render()}},'Plus tard')):null
+
+/* ---------- Mes parties ---------- */
+const names=g=>(g.cc?[set.cc]:g.lichess?[set.user]:[set.user,set.cc]).map(x=>(x||'').trim().toLowerCase()).filter(Boolean)
+export const mine=g=>{const N=names(g),is=p=>N.includes((p||'').toLowerCase());return is(g.h.White)?'w':is(g.h.Black)?'b':null}
+const known1=()=>!!(set.user?.trim()||set.cc?.trim()),SITE={li:'Lichess',cc:'chess.com'}
+export const outcome=(g,c)=>g.h.Result==='1/2-1/2'?'d':g.h.Result==='1-0'?(c==='w'?'v':'l'):g.h.Result==='0-1'?(c==='b'?'v':'l'):null
+const rating=(g,c)=>+g.h[c==='w'?'WhiteElo':'BlackElo']||null
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2}
+const elo=(g,c)=>{const v=c&&perf(g,c);return v?Math.round(v/10)*10:null}
+
+/* ---------- Import ---------- */
+async function importText(text,quiet){
+  if(/^\[StudyName /m.test(text)){try{await importStudy(text)}catch(e){toast(e.message,true)}return[]}
+  const parts=splitPgn(text);let add=0,dup=0;const bad=[],fresh=[]
+  for(const p of parts){try{const g=parseGame(p);if(games.some(x=>x.id===g.id)){dup++;continue}g.added=Date.now();games.push(g);fresh.push(g);add++;await save(g)}catch(e){bad.push(e.message)}}
+  if(!known1()&&fresh.length>=2){const cc=fresh[0].cc,n={};for(const g of games)if(!!g.cc===!!cc)for(const p of[g.h.White,g.h.Black])if(p&&p!=='?')n[p]=(n[p]||0)+1
+    const top=Object.entries(n).sort((a,b)=>b[1]-a[1]);if(top[0]&&top[0][1]>(top[1]?.[1]||0)){set[cc?'cc':'user']=top[0][0];saveSet()}}
+  sort();if(add||!quiet){let m=add?`${add} partie${add>1?'s':''} ajoutée${add>1?'s':''}`:parts.length&&dup?'Ces parties sont déjà dans ton historique':'Aucune partie trouvée dans ce fichier'
+    if(add&&dup)m+=`, ${dup} déjà présente${dup>1?'s':''}`;if(bad.length)m+=`, ${bad.length} ignorée${bad.length>1?'s':''} (${bad[0]})`;toast(m,!add&&!dup)}
+  if(route.v==='home')render();run();return fresh}
+const sort=()=>games.sort((a,b)=>b.date-a.date||b.added-a.added)
+async function importFiles(fs){let t='';for(const f of fs)t+=await f.text()+'\n\n';const fresh=await importText(t);if(fresh.length===1)go('game',fresh[0].id)}
+let fetching=false
+const ask=async(url,site,name,o)=>{let r;try{r=await fetch(url,o)}catch{throw new Error(`Impossible de joindre ${site}. Vérifie ta connexion, ou dépose un fichier PGN.`)}
+  if(r.status===404)throw new Error(`${site} ne connaît pas le pseudo « ${name} ». Vérifie-le dans les réglages.`)
+  if(r.status===429)throw new Error(`${site} limite les demandes. Réessaie dans une minute.`)
+  if(!r.ok)throw new Error(`${site} a répondu avec une erreur ${r.status}. Réessaie plus tard.`);return r}
+async function pullLi(max,quiet){const u=set.user.trim(),last=Math.max(0,...games.filter(g=>g.lichess&&mine(g)).map(g=>g.date)),q=new URLSearchParams({max,clocks:'true',opening:'true',perfType:'ultraBullet,bullet,blitz,rapid,classical,correspondence'})
+  if(quiet&&last)q.set('since',last+1000)
+  return(await ask(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?${q}`,'Lichess',u,{headers:{Accept:'application/x-chess-pgn'}})).text()}
+async function pullCc(max,quiet){const u=set.cc.trim(),since=quiet&&set.ccFor===u.toLowerCase()&&set.ccAt||0,out=[];let top=0 // chess.com range les parties par mois
+  const{archives=[]}=await(await ask(`https://api.chess.com/pub/player/${encodeURIComponent(u.toLowerCase())}/games/archives`,'chess.com',u)).json()
+  for(const a of archives.reverse()){if(!a.startsWith('https://api.chess.com/pub/player/'))continue
+    const L=((await(await ask(a,'chess.com',u)).json()).games||[]).filter(g=>g.rules==='chess'&&g.pgn&&g.end_time>since).sort((x,y)=>y.end_time-x.end_time)
+    for(const g of L){if(out.length>=max)break;top=Math.max(top,g.end_time);out.push(g.pgn)}
+    const m=/(\d{4})\/(\d\d)$/.exec(a);if(out.length>=max||(since&&m&&Date.UTC(+m[1],m[2]-1,1)/1000<=since))break}
+  if(top){set.ccAt=top;set.ccFor=u.toLowerCase();saveSet()}return out.join('\n\n\n')}
+async function pull(max,quiet){
+  if(!known1())return settings();if(fetching)return;fetching=true;render();const bad=[];let t=''
+  for(const[k,f]of[['user',pullLi],['cc',pullCc]])if(set[k]?.trim())try{t+=(await f(max,quiet)).trim()+'\n\n\n'}catch(e){bad.push(e.message)}
+  fetching=false;if(t.trim())await importText(t,quiet);else if(!quiet&&!bad.length)toast('Pas de partie trouvée pour '+[set.user,set.cc].filter(x=>x?.trim()).join(' et '))
+  if(bad.length&&!quiet)toast(bad.join(' '),true);if(route.v==='home')render()}
+
+export async function addGame(pgn,side){const g=parseGame(splitPgn(pgn)[0]);g.added=Date.now();g.side=side;if(!games.some(x=>x.id===g.id)){games.push(g);await save(g);sort()}go('game',g.id)}
+
+/* ---------- File d'analyse ---------- */
+let busy=null,prog=0,paused=false
+async function run(){if(busy||paused)return
+  const g=(route.v==='game'&&games.find(x=>x.id===route.id&&!x.rev&&!x.err))||games.find(x=>!x.rev&&!x.err);if(!g)return
+  busy=g;prog=0;paintProg()
+  try{const ev=await analyse(g,set.depth,p=>{prog=p;paintProg()});if(games.includes(g)){g.evals=ev;g.depth=set.depth;g.rev=review(g,ev,book);await save(g)}}
+  catch(e){g.err=String(e.message||e);resetPool();toast("L'analyse s'est arrêtée : "+g.err,true)}
+  busy=null;if(route.v==='home'||route.id===g.id)render();run()}
+function paintProg(){document.querySelectorAll('[data-prog]').forEach(e=>{if(e.dataset.prog===busy?.id){e.style.setProperty('--p',prog);e.querySelector('b').textContent=Math.round(prog*100)+' %'}})
+  const n=games.filter(g=>!g.rev&&!g.err).length,q=$('#queue');if(q){q.hidden=!n;$('#qt').textContent=paused?`Analyse en pause, ${n} partie${n>1?'s':''} en attente`:`Analyse en cours, encore ${n} partie${n>1?'s':''}`}}
+
+/* ---------- Navigation ---------- */
+export let route={v:'home'};let ply=0,tab='bilan',line=null,filt='Tous',shown=40
+export function go(v,id,at){clearTimeout(OP.t);clearTimeout(REP.t);live(null);rankStop();route={v,id};line=null;ply=0;tab='bilan';if(v==='game'){const g=cur();bd.flip=mine(g)==='b'||g.side==='b';if(at){ply=at;tab='coups'}}render();scrollTo(0,0);if(v==='game')run()}
+const cur=()=>games.find(g=>g.id===route.id)
+const picker=h('input',{type:'file',accept:'.pgn,.txt',multiple:true,hidden:true,onchange:e=>{importFiles(e.target.files);e.target.value=''}})
+export function render(){document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
+  root.replaceChildren(header(),({home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
+function header(){const tab=(v,l,on)=>h('button',{'aria-current':on.includes(route.v)?'page':null,onclick:()=>go(v)},l)
+  return h('header',{},h('button.logo',{onclick:()=>go('home'),title:'Retour à mes parties'},h('span.mark'),'Contrecoup'),
+  h('nav',{},tab('home','Mes parties',['home','game']),tab('openings',['Ouvertures',dueCount()>0&&h('span.cnt',{title:'Coups à revoir'},String(dueCount()))],['openings','library','lesson','spar','book','course','train']),tab('palmares','Coups brillants',['palmares'])),
+  h('div.acts',{},games.length>0&&route.v==='home'&&[h('button.hide-s',{onclick:()=>picker.click()},'Importer un PGN'),h('button.main',{onclick:()=>pull(set.max||30),disabled:fetching},fetching?'Recherche…':[h('span.hide-s',{},'Récupérer mes parties'),h('span.only-s',{},'Récupérer')])],h('button',{onclick:settings},'Réglages')))}
+
+/* ---------- Palmarès ---------- */
+let pal={k:'brilliant',scope:'all'}
+function palmares(){
+  const all=games.filter(g=>g.rev&&mine(g)),src=pal.scope==='last'?all.slice(0,1):all,L=[]
+  for(const g of src){const c=mine(g);g.rev.moves.forEach((m,i)=>{if(m.k===pal.k&&g.moves[i].color===c)L.push([g,i])})}
+  const seg=(key,o)=>h('div.seg',{role:'group'},o.map(([v,l])=>h('button',{'aria-pressed':String(pal[key]===v),onclick:()=>{pal[key]=v;palN=24;render()}},l)))
+  const what=pal.k==='brilliant'?'coup brillant':'très fort coup',pl=pal.k==='brilliant'?'coups brillants':'très forts coups'
+  return h('main',{},h('div.head',{},h('h1',{},L.length?`${L.length} ${L.length>1?pl:what}`:'Ton palmarès'),h('div.row',{},seg('k',[['brilliant','Brillants'],['great','Très forts']]),seg('scope',[['last','Dernière partie'],['all','Toutes mes parties']]))),
+    !all.length?h('section.panel.note',{},known1()?'Tes plus beaux coups apparaîtront ici après l’analyse de tes parties.':'Indique ton pseudo pour retrouver tes coups.',' ',!known1()&&h('button.link',{onclick:settings},'Ajouter mon pseudo'))
+    :!L.length?h('section.panel.note',{},pal.scope==='last'?`Pas de ${what} dans ta dernière partie, contre ${opp(all[0])}. `:`Pas encore de ${what} dans tes parties. `,pal.k==='brilliant'&&'Un coup brillant est un sacrifice qui marche : c’est rare, même à haut niveau.')
+    :h('div.pal',{},L.slice(0,palN).map(([g,i])=>h('button.trophy',{onclick:()=>{go('game',g.id);ply=i+1;tab='coups';render()}},mini(g.moves[i].fen,mine(g)==='b',g.moves[i].uci,pal.k),
+      h('span',{},h('b',{},fr(g.moves[i].san)),h('span.dim',{},`contre ${opp(g)}, ${day(g.date)}`)),))),
+    L.length>palN&&h('button',{onclick:()=>{palN+=24;render()}},`Afficher plus (${L.length-palN})`))}
+let palN=24
+
+/* ---------- Accueil ---------- */
+const SAMPLE=`[Event "Partie d'exemple : la partie de l'Opéra"]\n[White "Paul Morphy"]\n[Black "Duc de Brunswick et comte Isouard"]\n[Date "1858.11.02"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0`
+let wSite='li'
+function welcome(){const seg=h('div.seg',{role:'group','aria-label':'Où joues-tu ?'},Object.entries(SITE).map(([k,l])=>h('button',{type:'button','aria-pressed':String(wSite===k),onclick:()=>{const v=$('#u').value;wSite=k;render();$('#u').value=v;$('#u').focus()}},l)))
+  return h('main.empty',{},h('div.mona.big',{},face('smile'),h('div.bub',{},h('h1',{},'Salut, moi c’est Mona.'),h('p',{},'Donne-moi ton pseudo : je récupère tes parties, Stockfish les analyse ici, sur ton ordinateur, et je t’explique chaque coup.'),
+      h('form.who',{onsubmit:e=>{e.preventDefault();set[wSite==='cc'?'cc':'user']=e.target.u.value.trim();set.fresh=true;saveSet();pull(30)}},seg,
+        h('div.row',{},h('input',{id:'u',name:'u',value:(wSite==='cc'?set.cc:set.user)||'','aria-label':'Ton pseudo '+SITE[wSite],placeholder:'Ton pseudo '+SITE[wSite],autocomplete:'off',autocapitalize:'off',spellcheck:'false',required:true}),h('button.main',{disabled:fetching},fetching?'Recherche…':'C’est parti'))))),
+    h('button.dropbig',{onclick:()=>picker.click()},h('b',{},'Ou dépose un fichier PGN ici'),h('span.dim',{},'De Lichess, de chess.com ou d’ailleurs, avec une ou plusieurs parties.')),
+    h('div.row',{},h('button.link',{onclick:async()=>{const f=await importText(SAMPLE,true);if(f[0])go('game',f[0].id)}},"Essayer avec une partie d'exemple"),h('button.link.dim',{onclick:restorePick},'Restaurer une sauvegarde')))}
+const favNote=()=>!set.fresh?null:h('section.panel.note',{},h('b',{},'Garde cette page sous la main. '),`${matchMedia('(pointer:coarse)').matches?'Ajoute-la à ton écran d’accueil depuis le menu de ton navigateur':`Ajoute-la à tes favoris (${/Mac/.test(navigator.platform)?'Cmd':'Ctrl'} + D)`} : tes parties et leurs analyses t’y attendront.`,location.protocol==='file:'&&' Laisse aussi le fichier Contrecoup à sa place : si tu le déplaces ou le renommes, l’historique ne suit pas.',' ',h('button.link',{onclick:()=>{delete set.fresh;saveSet();render()}},'C’est fait'))
+let plat='all'
+function home(){
+  if(!games.length)return welcome()
+  const speeds=['Tous',...['Bullet','Blitz','Rapide','Classique','Correspondance','Autre'].filter(s=>games.some(g=>speed(g.h)===s))];if(!speeds.includes(filt))filt='Tous'
+  const two=games.some(g=>g.cc)&&games.some(g=>g.lichess);if(!two)plat='all'
+  const list=games.filter(g=>(filt==='Tous'||speed(g.h)===filt)&&(plat==='all'||(plat==='cc')===!!g.cc)),done=list.filter(g=>g.rev&&mine(g)),me=done.filter(g=>enough(g,mine(g))).reverse()
+  return h('main',{},
+    h('div#queue.queue',{hidden:true},h('span#qt'),h('button.link',{onclick:()=>{paused=!paused;render();run()}},paused?'Reprendre':'Mettre en pause après cette partie')),
+    favNote()||bkNote(),
+    two&&h('div.seg',{role:'group','aria-label':'Site'},[['all','Tous les sites'],['li','Lichess'],['cc','chess.com']].map(([k,l])=>h('button',{'aria-pressed':String(k===plat),onclick:()=>{plat=k;shown=40;render()}},l))),
+    speeds.length>2&&h('div.seg',{role:'group','aria-label':'Cadence'},speeds.map(s=>h('button',{'aria-pressed':String(s===filt),onclick:()=>{filt=s;shown=40;render()}},s))),
+    me.length?progress(me,done.length-me.length):h('section.panel.note',{},known1()?`Ta progression s'affichera ici après l'analyse de tes parties. Pseudo suivi : ${[set.user,set.cc].filter(Boolean).join(' et ')}.`:'Indique ton pseudo pour suivre ta progression.',' ',h('button.link',{onclick:settings},known1()?'Changer de pseudo':'Ajouter mon pseudo')),
+    h('section',{},tally(list),h('div.list',{},list.slice(0,shown).map(row)),list.length>shown&&h('button',{onclick:()=>{shown+=60;render()}},`Afficher plus (${list.length-shown})`)))}
+/* Combien de parties, et comment elles se finissent */
+function tally(L){const N={v:0,d:0,l:0},E={v:{},l:{}};let k=0;for(const g of L){const c=mine(g),r=c&&outcome(g,c);if(!r)continue;k++;N[r]++;const e=ending(g);if(E[r]&&e?.p)E[r][e.p]=(E[r][e.p]||0)+1}
+  const pl=(n,w)=>`${n} ${w}${n>1?'s':''}`,how=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`${n} ${p}`).join(', ')
+  return h('div.tally',{},h('h2',{},pl(L.length,'partie')+` jouée${L.length>1?'s':''}`),k>0&&h('p',{},[pl(N.v,'victoire'),pl(N.d,'nulle'),pl(N.l,'défaite')].join(', ')+(k>4?`, soit ${Math.round((N.v+N.d/2)/k*100)} % des points.`:'.')),
+    how(E.v)&&h('p.dim',{},'Tes victoires : '+how(E.v)+'.'),how(E.l)&&h('p.dim',{},'Tes défaites : '+how(E.l)+'.'))}
+const endTxt=(g,r)=>{const e=ending(g),n=`${Math.ceil(g.moves.length/2)} coup${g.moves.length>2?'s':''}`;return e?.t?`${e.k==='temps'?(r==='v'?'Gagné au temps':r==='l'?'Perdu au temps':'Au temps'):e.t} après ${n}`:n}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null
+const RAP={Bullet:'en bullet',Blitz:'en blitz',Rapide:'en rapide',Classique:'en classique',Correspondance:'par correspondance',Autre:''}
+function progress(me,short=0){
+  const S=me.map(g=>g.rev[mine(g)]),N=10,last=S.slice(-N),before=S.slice(-2*N,-N)
+  const A=avg(last.map(s=>s.acc)),A0=before.length>=5?avg(before.map(s=>s.acc)):null,ok=me.filter(g=>counts(g,mine(g))).map(g=>[g,mine(g)]),grp={}
+  for(const x of ok.slice(-30))(grp[groupOf(x[0])]??=[]).push(x)
+  const main=Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length)[0],GM=ok.filter(x=>groupOf(x[0])===main),LV=GM.map((_,i)=>level(GM.slice(0,i+1))),now=LV.at(-1),past=GM.length>=25?LV[GM.length-21]:null,r10=v=>Math.round(v/10)*10
+  const nm1=k=>RAP[k.slice(2)]+(new Set(Object.keys(grp).map(x=>x.slice(0,2))).size>1?` sur ${SITE[k.slice(0,2)]}`:''),others=Object.keys(grp).filter(k=>k!==main).map(k=>[k,level(ok.filter(x=>groupOf(x[0])===k))]).filter(x=>x[1]),nul=me.length-ok.length
+  const delta=(a,b,d,u)=>b==null?null:h('span.delta',{},`${a-b>=0?'+':'−'}${num(Math.abs(a-b),d)}${u} par rapport aux ${before.length} précédentes`)
+  const errs=s=>['mistake','miss','blunder'].reduce((n,k)=>n+(s.counts[k]||0),0),ER=avg(last.map(errs)),ER0=before.length>=5?avg(before.map(errs)):null
+  const roll=f=>S.map((_,i)=>S.length>=10&&i<4?null:avg(S.slice(Math.max(0,i-9),i+1).map(f))),labels=me.map((g,i)=>({t:`${day(g.date)}, contre ${opp(g)}`,id:g.id}))
+  const tot={};for(const s of S)for(const k in s.counts)tot[k]=(tot[k]||0)+s.counts[k]
+  const nm=S.reduce((n,s)=>n+s.n,0),ph=[['ouv','Ouverture'],['milieu','Milieu de jeu'],['fin','Finale']].map(([k,l])=>{let w=0,n=0;for(const s of S){const p=s.phases[k];if(p){w+=p.acc*p.n;n+=p.n}}return{l,a:n?w/n:null,n}}).filter(p=>p.n)
+  const weak=ph.filter(p=>p.n>=15).sort((a,b)=>a.a-b.a)[0]
+  const op={};for(const g of me){const n=/London System/.test(g.rev.opening)?'London System':(g.rev.opening||'').split('|')[1]?.split(':')[0]||g.h.Opening?.split(':')[0];if(!n)continue;const c=mine(g),o=op[n+c]??={n:ouvName('|'+n),c,k:0,p:0,a:[]};o.k++;const r=outcome(g,c);o.p+=r==='v'?1:r==='d'?.5:0;o.a.push(g.rev[c].acc)}
+  const ops=Object.values(op).sort((a,b)=>b.k-a.k).slice(0,6),max=Math.max(...Object.keys(K).map(k=>tot[k]||0)),few=last.length<N?`tes ${last.length} parties analysées`:'tes 10 dernières parties'
+  return h('section.prog',{},
+    h('div.stats',{},h('p.lead',{},last.length===1?'Sur ta partie analysée':`Sur ${few}`),
+      h('div.stat',{},h('b',{},num(A)+' %'),h('span',{},'de précision'),delta(A,A0,1,' pt')),h('div.stat',{},h('b',{},now?'≈ '+r10(now.v):'–'),h('span',{},'niveau actuel '+(main?nm1(main):'')),now?h('span.delta',{},past?`${now.v-past.v>=0?'+':'−'}${Math.abs(r10(now.v)-r10(past.v))} en 20 parties`:`entre ${r10(now.v-1.3*now.sd)} et ${r10(now.v+1.3*now.sd)}`):h('span.delta',{},'il faut 3 parties décisives')),
+      h('div.stat',{},h('b',{},num(ER)),h('span',{},'erreurs et gaffes par partie'),delta(ER,ER0,1,'')),
+      now&&h('p.tip',{},`Niveau calculé sur tes ${now.n} dernières parties ${nm1(main)}`,[now.rating&&`classement ${Math.round(now.rating)}`,now.results&&`résultats ${r10(now.results)}`,`qualité des coups ${r10(now.moves)}`].filter(Boolean).map((t,i)=>(i?', ':' : ')+t).join(''),'. ',others.length>0&&`Ailleurs : ${others.map(([k,l])=>`≈ ${r10(l.v)} ${nm1(k)}`).join(', ')}. `,(nul>0||short>0)&&h('span.dim',{},`Non comptées : ${[nul>0&&`${nul} nulle${nul>1?'s':''}`,short>0&&`${short} trop courte${short>1?'s':''}`].filter(Boolean).join(' et ')}.`)),
+      weak&&ph.length>1&&h('p.tip',{},`Ta phase la moins précise : ${weak.l.toLowerCase()} (${num(weak.a)} %).`)),
+    h('div.panel',{},h('h2',{},'Précision par partie'),me.length>1?lineChart({labels,min:0,max:100,unit:' %',dots:{name:'Partie',v:S.map(s=>s.acc)},lines:[{name:'Moyenne sur 10 parties',v:roll(s=>s.acc),c:'var(--s1)'}],onpick:id=>go('game',id)}):h('p.dim',{},'La courbe apparaît à partir de deux parties analysées.')),
+    h('div.panel',{},h('h2',{},'Ton niveau '+(main?nm1(main):'')),GM.length>2?lineChart({labels:GM.map(([g])=>({t:`${day(g.date)}, contre ${opp(g)}`,id:g.id})),dots:{name:'Partie',v:GM.map(([g,c])=>elo(g,c))},lines:[{name:'Niveau actuel',v:LV.map(l=>l&&r10(l.v)),c:'var(--s1)'}],onpick:id=>go('game',id)}):h('p.dim',{},'La courbe apparaît à partir de trois parties gagnées ou perdues.'),
+      h('p.dim.small',{},'Trois mesures combinées selon leur fiabilité : ton classement, tes résultats face au niveau de tes adversaires, et la qualité de tes coups comparée à celle de vrais joueurs à la même cadence. Une partie seule (les points) varie beaucoup, la courbe est le bon repère.')),
+    h('div.panel',{},h('h2',{},'Tes coups'),h('table.bars',{},Object.keys(K).filter(k=>k!=='forced').map(k=>h('tr',{},h('td',{},badge(k)),h('th',{scope:'row'},['brilliant','great'].includes(k)&&tot[k]?h('button.link',{title:'Voir ces coups',onclick:()=>{pal={k,scope:'all'};go('palmares')}},K[k][1]):K[k][1]),h('td.bar',{},h('span',{style:`width:${(tot[k]||0)/max*100}%`})),h('td.n',{},String(tot[k]||0)),h('td.n.dim',{},num((tot[k]||0)/nm*100)+' %'))))),
+    h('div.panel',{},h('h2',{},'Précision moyenne des coups, par phase'),h('table.bars',{},ph.map(p=>h('tr',{},h('th',{scope:'row'},p.l),h('td.bar',{},h('span',{style:`width:${p.a}%`})),h('td.n',{},num(p.a)+' %')))),
+      ops.length>0&&[h('h2.sp',{},'Tes ouvertures'),h('table.ops',{},h('tr',{},['Ouverture','Parties','Score','Précision'].map(x=>h('th',{scope:'col'},x))),ops.map(o=>h('tr',{},h('td',{},h('i.side.'+o.c,{title:o.c==='w'?'Avec les blancs':'Avec les noirs'}),o.n),h('td.n',{},String(o.k)),h('td.n',{},Math.round(o.p/o.k*100)+' %'),h('td.n',{},num(avg(o.a))+' %'))))]))}
+const opp=g=>{const c=mine(g);return(c==='w'?g.h.Black:c==='b'?g.h.White:`${g.h.White} – ${g.h.Black}`)||'?'}
+function row(g){const c=mine(g),r=c&&outcome(g,c),s=c&&g.rev?.[c],o=g.rev?.opening?ouvName(g.rev.opening):g.h.Opening||''
+  return h('div.game',{},h('button.open',{onclick:()=>go('game',g.id)},h('span.res.'+(r||'n'),{title:{v:'Victoire',l:'Défaite',d:'Nulle'}[r]||g.h.Result||''},{v:'V',l:'D',d:'N'}[r]||'·'),
+    h('span.vs',{},h('b',{},c&&h('i.side.'+c,{title:c==='w'?'Tu avais les blancs':'Tu avais les noirs'}),opp(g)),h('span.dim',{},h('span.fin',{},endTxt(g,r)),', ',[day(g.date),speed(g.h)!=='Autre'&&speed(g.h),games.some(x=>x.cc)&&(g.cc?'chess.com':g.lichess&&'Lichess'),o].filter(Boolean).join(', '))),
+    g.rev?[h('span.ks',{},['brilliant','great','mistake','miss','blunder'].map(k=>{const n=c?s.counts[k]:(g.rev.w.counts[k]||0)+(g.rev.b.counts[k]||0);return n?h('span',{},badge(k),String(n)):null})),
+      h('span.nums',{},s?.acc!=null?[h('b',{},num(s.acc)+' %'),h('span.dim',{},!enough(g,c)?'Partie courte':'≈ '+elo(g,c)+' Elo')]:h('span.dim',{},'Analysée'))]
+     :g.err?h('span.dim',{},'Analyse échouée'):busy===g?h('span.pbar',{'data-prog':g.id},h('b',{},'0 %')):h('span.dim',{},'En attente')),
+    h('button.x',{title:'Supprimer cette partie','aria-label':'Supprimer la partie contre '+opp(g),onclick:()=>del(g)},'×'))}
+function del(g){dialog('Supprimer cette partie ?',h('p',{},`La partie contre ${opp(g)} et son analyse seront effacées de ton historique.`),[['Supprimer',async()=>{games=games.filter(x=>x!==g);await tx('games','readwrite',s=>s.delete(g.id));render()}]])}
+
+/* ---------- Analyse d'une partie ---------- */
+function gameView(){if(tab==='bilan'&&cur().rev&&line){line=null;live(null)}const g=cur(),top=bd.flip?'w':'b',R=g.rev
+  const strip=c=>h('div.strip',{},h('i.side.'+c),h('b',{},g.h[c==='w'?'White':'Black']||'?'),h('span.dim',{},g.h[c==='w'?'WhiteElo':'BlackElo']||''),h('span.cap',{'data-cap':c}),h('span.clk',{'data-clk':c}))
+  const board=buildBoard();bd.can=()=>true;bd.onmove=free
+  const panel=!R?h('aside.side-p.wait',{},g.err?[h('h2',{},"L'analyse n'a pas abouti"),h('p',{},g.err),h('button.main',{onclick:()=>{delete g.err;render();run()}},'Relancer l’analyse')]:[h('h2',{},'Stockfish analyse la partie'),h('div.pbar.big',{'data-prog':g.id},h('b',{},busy===g?Math.round(prog*100)+' %':'En attente')),h('p.dim',{},'Tu peux déjà parcourir les coups. Les notes arrivent à la fin.'),h('div#coach'),paused&&!busy&&h('button',{onclick:()=>{paused=false;render();run()}},'Reprendre les analyses')])
+   :h('aside.side-p',{},h('div.seg',{role:'group'},[['bilan','Bilan'],['coups','Coup par coup']].map(([k,l])=>h('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;render()}},l))),
+     tab==='bilan'?bilan(g):[h('div#coach'),h('div.moves',{},pairs(g))],h('div#graph',{},evalGraph(g,R.moves,p=>{line=null;live(null);tab='coups';ply=p;render()})))
+  return h('main.review',{},h('div.left',{},h('div.bw',{},h('div.ebar'+(bd.flip?'.flip':''),{},h('span'),h('em')),h('div.bcol',{},strip(top),board,strip(top==='w'?'b':'w')))
+     ,h('div.nav',{},[['⏮','Début',()=>step(-1e4)],['◀','Coup précédent',()=>step(-1)],['▶','Coup suivant',()=>step(1)],['⏭','Fin',()=>step(1e4)]].map(([t,l,f])=>h('button',{'aria-label':l,title:l,onclick:f},t)),
+      h('button#back.main',{hidden:true,onclick:exitLine}),h('button.nx-h',{onclick:()=>{bd.flip=!bd.flip;render()}},'Retourner'),(g.lichess||g.link)&&h('a.nx-h',{href:chessLink(g.link)||'https://lichess.org/'+encodeURIComponent(g.id),target:'_blank',rel:'noreferrer'},g.link?'Voir sur chess.com':'Voir sur Lichess'))),panel)}
+function bilan(g){const R=g.rev,cols=['w','b'],nm=c=>g.h[c==='w'?'White':'Black']||'?',key=g.moves.map((m,i)=>i).filter(i=>LOUD.includes(R.moves[i].k)&&(R.moves[i].k!=='inaccuracy'))
+  const jump=(k,c)=>{const l=g.moves.map((m,i)=>i).filter(i=>g.moves[i].color===c&&R.moves[i].k===k);if(!l.length)return;line=null;ply=(l.find(i=>i+1>ply)??l[0])+1;tab='coups';render()}
+  return h('div.bilan',{},h('table',{},h('tr',{},h('td'),cols.map(c=>h('th',{scope:'col'},h('i.side.'+c),nm(c)))),
+    h('tr.bigr',{},h('th',{scope:'row'},'Précision'),cols.map(c=>h('td',{},R[c].acc==null?'–':num(R[c].acc)+' %'))),h('tr.bigr',{},h('th',{scope:'row',title:'Ton niveau de jeu sur cette seule partie, à prendre comme un ordre de grandeur'},'Elo estimé'),cols.map(c=>h('td',{},elo(g,c)?'≈ '+elo(g,c):'–'))),
+    h('tr.capr',{},h('th',{scope:'row'},'Pièces mangées'),cols.map(c=>h('td',{},h('span.cap',{},capNodes(g.start,g.moves.at(-1).fen,c))))),
+    Object.keys(K).filter(k=>k!=='forced').map(k=>h('tr',{},h('th',{scope:'row'},badge(k),K[k][1]),cols.map(c=>h('td',{},R[c].counts[k]?h('button.link',{title:'Aller au coup',onclick:()=>jump(k,c)},String(R[c].counts[k])):h('span.dim',{},'0')))))),
+    endLine(g),theory(g),key.length>0&&h('button.main',{onclick:()=>{line=null;ply=key[0]+1;tab='coups';render()}},'Revoir les moments clés'))}
+const ouvName=o=>{const n=o.split('|')[1];if(/London System/.test(n))return'Système de Londres';const[f,...v]=n.split(':');return ouv(n).replace(/^(la|le|l’) ?/,'').replace(/^./,c=>c.toUpperCase())+(v.length?` (${v.join(':').trim()})`:'')}
+function endLine(g){const e=ending(g),r=g.h.Result,l=r==='1-0'?'Black':r==='0-1'?'White':null,w=l&&g.h[l==='White'?'Black':'White'],n=e&&`${e.n} coup${e.n>1?'s':''}`;if(!e?.t)return null
+  const L=l&&(g.h[l]||'?');return h('p',{},{mat:`${w} gagne par échec et mat en ${n}.`,abandon:`${L} a abandonné après ${n}.`,temps:`${L} a perdu au temps après ${n}.`,quit:`${L} a quitté la partie après ${n}.`}[e.k]||`${e.t}, après ${n}.`)}
+function theory(g){const dv=deviation(g),R=g.rev,n=R.moves.findIndex(m=>m.k!=='book'),c=courseFor(g);if(!R.opening&&!c)return null
+  return h('p.dim',{},R.opening&&`Ouverture : ${ouvName(R.opening)}. `,n>0&&`Théorie suivie pendant ${Math.ceil(n/2)} coup${n>2?'s':''}. `,c&&h('button.link',{onclick:()=>openCourse(c)},'Travailler cette ouverture'),dv?.t==='me'&&` Ton répertoire jouait ${fr(dv.exp)} au coup ${Math.floor(dv.i/2)+1}.`)}
+function pairs(g){const o=[];g.moves.forEach((m,i)=>{const no=+g.start.split(' ')[5]+Math.floor((i+(g.start.split(' ')[1]==='b'?1:0))/2)
+  if(m.color==='w'||i===0){o.push(h('span.no',{},no+'.'));if(m.color==='b')o.push(h('span.mv.gap',{},'…'))}
+  const k=g.rev.moves[i].k;o.push(h('button.mv',{'data-p':i+1,onclick:()=>{line=null;live(null);ply=i+1;sync()}},LOUD.includes(k)||k==='book'||k==='best'?badge(k):h('i.bd.none'),fr(m.san),capMove(i?g.moves[i-1].fen:g.start,m.fen,m.color)))});return o}
+const fenAt=(g,p)=>p?g.moves[p-1].fen:g.start
+const here=()=>{const g=cur();return line?line.i>=0?line.m[line.i].fen:fenAt(g,line.base):fenAt(g,ply)}
+const evAt=(g,f)=>{const l=known(f);if(l)return l;if(g.evals)for(let p=0;p<=g.moves.length;p++)if(fenAt(g,p)===f)return g.evals[p]}
+function step(d){const g=cur();if(line){const n=line.i+d;line.auto=false;if(n<-1||(n<0&&!line.quiz&&!line.say)||(line.say&&d===1&&n>=line.m.length)){exitLine();return}if(d===1&&n>=line.m.length){const b=$('#back');b?.classList.remove('nudge');void b?.offsetWidth;b?.classList.add('nudge')}line.i=Math.max(-1,Math.min(line.m.length-1,n));return sync()}
+  const p=Math.max(0,Math.min(g.moves.length,ply+d));if(p===ply)return;ply=p;if(g.rev&&tab!=='coups'){tab='coups';render()}else sync()}
+function exitLine(){line=null;live(null);sync()}
+function openLine(m,i,base){line={m,i,base};if(tab!=='coups'&&cur().rev){tab='coups';render()}else sync()}
+/* Coup libre joué à la souris */
+function free(m){const g=cur()
+  if(!line&&g.moves[ply]?.uci===m.uci)return step(1)
+  if(line){line.m=[...line.m.slice(0,line.i+1),m];line.i++;line.free=true;line.say=null;line.auto=false;if(line.quiz)line.tried=true;sync()}else openLine([m],0,ply),line.free=true}
+function hint(){const e=evAt(cur(),here());if(!e?.best)return;const v=pvLine(here(),[e.best])[0];if(v)free(v)}
+function nextKey(){const g=cur(),i=g.rev.moves.findIndex((r,i)=>i+1>ply&&LOUD.includes(r.k)&&r.k!=='inaccuracy');if(i<0)return toast('C’était le dernier moment clé de la partie');line=null;live(null);ply=i+1;sync()}
+function judgeFree(g){if(!line||line.i<0)return null;const before=line.i?line.m[line.i-1].fen:fenAt(g,line.base),m=line.m[line.i],e0=evAt(g,before),e1=evAt(g,m.fen);if(!e0||m.fen===undefined)return null
+  if(e0.best===m.uci)return'best';if(!e1)return null;const w=m.color==='w';return judge(e0,e1,w)||((win(e0)-win(e1))*(w?1:-1)<=2?'excellent':'good')}
+const moveNo=(g,i)=>{const f=g.start.split(' '),k=i+(f[1]==='b'?1:0);return+f[5]+Math.floor(k/2)+(g.moves[i].color==='w'?'. ':'… ')}
+/* Si la variante retombe sur la partie jouée, on revient dans la partie */
+function rejoin(g){if(!line||line.i<0||line.say||line.quiz)return;const q=line.base+line.i+1;if(q<=g.moves.length&&epd(line.m[line.i].fen)===epd(fenAt(g,q))){ply=q;line=null;live(null)}}
+function sync(){rejoin(cur());const g=cur(),R=g.rev,mv=line?line.m[line.i]:g.moves[ply-1],fen=here(),r=!line&&ply&&R?R.moves[ply-1]:null
+  place(fen);clearMarks()
+  if(mv&&r)mark(mv.uci,`var(--${r.k})`,r.k)
+  if(r&&g.evals[ply-1].best&&!['best','great','brilliant','forced','book'].includes(r.k)){arrow(g.evals[ply-1].best);const x=talk(g,ply-1);if(x?.arrow)addArrow(x.arrow,'bad')}
+  if(!R&&!line&&mv)mark(mv.uci,'var(--s2)')
+  const setBar=e=>{const eb=$('.ebar');eb.classList.toggle('off',!e);if(!e)return;const w=win(e),em=$('em',eb);eb.style.setProperty('--w',w);em.textContent=e.over?'#':evalTxt(e).replace(',0','');em.className=w>=50?'w':'b'}
+  for(const c of['w','b'])$(`[data-cap=${c}]`).replaceChildren(...capNodes(g.start,fen,c))
+  const bk=$('#back');bk.hidden=!line||(!line.say&&line.i<0&&!line.quiz);document.querySelectorAll('.nx-h').forEach(e=>e.hidden=!!line);if(line)bk.textContent=ply?'Revenir à '+moveNo(g,ply-1)+fr(g.moves[ply-1].san):'Revenir au début'
+  if(!line){const e=R?{...g.evals[ply],over:g.end==='mate'&&ply===g.moves.length}:null;setBar(e)}
+  for(const c of['w','b']){let t=null;for(let i=0;i<ply;i++)if(g.moves[i].color===c&&g.moves[i].clk!=null)t=g.moves[i].clk;const e=$(`[data-clk=${c}]`);e.textContent=t==null?'':`${t>=3600?Math.floor(t/3600)+':':''}${String(Math.floor(t%3600/60)).padStart(t>=3600?2:1,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`}
+  document.querySelectorAll('.mv.cur').forEach(e=>e.classList.remove('cur'));const m=$(`.mv[data-p="${line?line.base:ply}"]`);if(m){m.classList.add('cur');const p=m.parentNode;if(m.offsetTop<p.scrollTop+30||m.offsetTop>p.scrollTop+p.clientHeight-60)p.scrollTop=m.offsetTop-p.clientHeight/2}
+  $('#graph line.now')?.setAttribute('x1',ply);$('#graph line.now')?.setAttribute('x2',ply)
+  const co=$('#coach');if(!line){if(co&&R)co.replaceChildren(...coach(g,r));return}
+  // Variante : évaluation en direct
+  const key=line,at=line.i,paint=e=>{if(line!==key||line.i!==at||route.v!=='game')return
+    const k=judgeFree(g),mv=line.m[line.i];clearMarks();if(mv)mark(mv.uci,k?`var(--${k})`:'var(--s2)',k)
+    const hide=line.quiz&&!line.tried;const se=hide?evAt(g,fenAt(g,line.base)):e;setBar(se||evAt(g,fenAt(g,line.base)))
+    if(e?.best&&arrows&&!hide&&!line.say)arrow(e.best);const co=$('#coach');if(co)co.replaceChildren(...lineCoach(g,k,e))}
+  let done=null;try{done=overState(fen)}catch{}
+  if(done){live(null);paint(done);return}
+  paint(evAt(g,fen));live(fen,paint)}
+let arrows=true
+function overState(fen){const c=new Chess(fen);if(c.isCheckmate())return{mate:fen.split(' ')[1]==='w'?-1:1,over:'Échec et mat'};if(c.isDraw())return{cp:0,over:'Partie nulle'};return null}
+function chips(g){const n0=g.start.split(' '),f=p=>{const w=fenAt(g,p).split(' ');return[+w[5],w[1]]};const[no,tc]=f(line.base);let n=no,t=tc
+  return line.m.map((v,i)=>{const pre=t==='w'?n+'. ':i===0?n+'… ':'';if(t==='b')n++;t=t==='w'?'b':'w';return h('button.link',{'aria-pressed':String(line.i===i),onclick:()=>{line.i=i;line.auto=false;sync()}},pre+fr(v.san))})}
+/* Ce que Mona dit d'un coup */
+const me=g=>mine(g)||g.side||null
+const capOf=m=>m?{captured:/x/.test(m.san),to:m.uci.slice(2,4)}:null
+const memoX=new Map
+function talk(g,i){const id=g.id+i+(me(g)||'');if(memoX.has(id))return memoX.get(id);const m=g.moves[i],f=fenAt(g,i)
+  let x=null;try{x=explain({f0:f,uci:m.uci,prev:capOf(g.moves[i-1]),e0:g.evals[i],e1:g.evals[i+1],k:g.rev.moves[i].k,me:me(g),name:book.names[epd(m.fen)]?.split('|')[1],ply:i})}catch(e){console.warn(e)}
+  if(memoX.size>400)memoX.clear();memoX.set(id,x);return x}
+function talkFree(g,k,e){const i=line.i,m=line.m[i],prev=i?line.m[i-1]:g.moves[line.base-1],f=i?line.m[i-1].fen:fenAt(g,line.base),e0=evAt(g,f);if(!k||!e0||!e||(e.d&&e.d<11))return null
+  try{return explain({f0:f,uci:m.uci,prev:capOf(prev),e0,e1:e,k,me:me(g),ply:line.base+i})}catch(e){console.warn(e);return null}}
+const bubble=(mood,k,...kids)=>h('div.mona',{},face(mood,k),h('div.bub',{},...kids))
+const head=(k,san,ev)=>h('div.verdict',{},k?badge(k):h('i.bd.k-forced',{},'…'),h('p',{},h('b',{},fr(san)),k?` est ${K[k][2]}.`:' : calcul en cours…'),ev&&h('span.ev',{},ev))
+const phrases=x=>[x?.t.length>0&&h('p',{},x.t.join(' ')),x?.tip&&h('p.tipm',{},h('b',{},'À retenir : '),x.tip)]
+/* Combien de coups faisaient mieux, ou aussi bien ? r = tous les coups classés ; best = meilleur coup selon l'analyse */
+function tallyMoves(r,uci,k,best){const me=r.find(x=>x.u===uci),top=['best','great','brilliant'].includes(k);if(!me||r.length<2)return null
+  let L=r.filter(x=>x.u!==uci&&(top?x.w>=me.w-1.5:x.w>me.w+1));if(!top&&best&&best!==uci&&!L.some(x=>x.u===best)){const b=r.find(x=>x.u===best);if(b)L.unshift(b)}
+  if(!top&&best)L.sort((a,b)=>(b.u===best)-(a.u===best));return{n:L.length,t:r.length,l:L.slice(0,4).map(x=>x.u),top}}
+function rankLine(fen,uci,k,best,open,saved,keep){if(!k||k==='book'||k==='forced')return null
+  const p=h('p.rank',{},h('span.dim',{},'Je compare avec tous les autres coups…')),fill=o=>{if(!o)return p.remove();const names=o.l.map(u=>pvLine(fen,[u])[0]).filter(Boolean),s=o.n>1,few=o.n<=4
+    const t=o.top?(o.n?`${o.n===1?'Un autre coup était':o.n+' autres coups étaient'} aussi bon${s?'s':''}`:'Aucun autre coup ne valait celui-là'):k==='excellent'?`${o.n===1?'Un seul coup faisait':o.n+' coups faisaient'} un peu mieux`:`${o.n===1?'Un seul coup était':o.n+' coups étaient'} meilleur${s?'s':''}`
+    p.replaceChildren(...[h('b',{},t),`, sur ${o.t} possibles`,o.n?[few?' : ':', dont ',names.map((v,i)=>[i?i===names.length-1?' et ':', ':'',h('button.link',{title:'Voir ce coup',onclick:()=>open(v)},fr(v.san))])]:'','.'].flat(9))}
+  if(saved)fill(saved);else rank(fen,r=>{const o=tallyMoves(r,uci,k,best);keep?.(o);fill(o)});return p}
+let rkT;const saveSoon=g=>{clearTimeout(rkT);rkT=setTimeout(()=>save(g),1500)}
+/* Joue une suite toute seule sur l'échiquier */
+let demoT
+function demo(g,x){clearTimeout(demoT);const b=ply-1+x.demo.at,m=pvLine(fenAt(g,b),x.demo.pv);if(!m.length)return
+  line={m,i:-1,base:b,say:x,k:g.rev.moves[ply-1].k,san:g.moves[ply-1].san,quiz:false,auto:true};const L=line;sync()
+  const nx=()=>{if(line!==L||!L.auto||route.v!=='game')return;if(L.i>=m.length-1){L.auto=false;sync();return}L.i++;sync();demoT=setTimeout(nx,1100)};demoT=setTimeout(nx,650)}
+function freeRank(g,uci,k){const i=line.i,f=i?line.m[i-1].fen:fenAt(g,line.base),b=evAt(g,f)?.best;return rankLine(f,uci,k,b,v=>{line.m=[...line.m.slice(0,i),v];line.i=i;line.free=true;line.say=null;sync()})}
+function lineCoach(g,k,e){const out=[],mv=line.m[line.i],hide=line.quiz&&!line.tried
+  if(line.say)out.push(bubble(line.say.mood,line.k,head(line.k,line.san),...phrases(line.say)))
+  else if(hide)out.push(bubble('calm',null,h('p',{},h('b',{},`À toi : trouve mieux que ${fr(g.moves[line.base].san)}.`),' Joue ton coup sur l’échiquier.')))
+  else if(mv){const x=talkFree(g,k,e),ok=line.quiz&&!line.given&&line.i===0,good=k==='best'||k==='excellent'
+    out.push(bubble(x?.mood||'calm',k,head(k,mv.san,e&&(e.over||evalTxt(e))),ok&&good&&h('p',{},h('b',{},'Bien trouvé !')),...phrases(x),x&&freeRank(g,mv.uci,k),ok&&k&&!good&&h('p',{},'Tu peux revenir en arrière et réessayer.')))}
+  else out.push(bubble('calm',null,h('p',{},'Joue un coup sur l’échiquier, je te dirai ce que j’en pense.')))
+  if(line.m.length)out.push(h('p.pv',{},h('span.dim',{},line.say?'La suite : ':'Ta variante : '),chips(g)))
+  if(!hide&&!e?.over&&!line.say)out.push(h('p.pv',{},h('span.dim',{},'Stockfish jouerait : '),e?.pv?pvLine(here(),e.pv).slice(0,6).map((v,i,a)=>h('button.link',{onclick:()=>{line.m=[...line.m.slice(0,line.i+1),...a.slice(0,i+1)];line.i+=i+1;line.free=true;sync()}},fr(v.san))):h('span.dim',{},'calcul…')))
+  out.push(h('div.row',{},hide?h('button',{onclick:()=>{line.tried=line.given=true;sync()}},'Voir la solution'):line.say?h('button',{onclick:()=>{const x=line.say;line=null;demo(g,x)},disabled:!!line.auto},line.auto?'Je te montre…':'Rejouer la suite'):[!e?.over&&h('button',{onclick:hint},'Jouer le meilleur coup'),h('button',{'aria-pressed':String(arrows),onclick:()=>{arrows=!arrows;sync()}},arrows?'Masquer la flèche':'Montrer la flèche')]))
+  return out}
+function coach(g,r){if(!ply)return[bubble('smile',null,h('p',{},me(g)?'On regarde cette partie ensemble. ':'','Avance avec les boutons sous l’échiquier'+(matchMedia('(pointer:coarse)').matches?'':' ou la flèche droite du clavier')+' : je commente chaque coup.')),h('div.row',{},h('button.main',{onclick:nextKey},'Premier moment clé'))]
+  if(!r&&!line)return[]
+  r=g.rev.moves[ply-1];const m=g.moves[ply-1],e0=g.evals[ply-1],e1=g.evals[ply],bad=['inaccuracy','mistake','miss','blunder'].includes(r.k),x=talk(g,ply-1)
+  const m0=ply,base=ply>1?g.moves[ply-2].fen:g.start,pv=e0.pv?.length?pvLine(base,e0.pv).slice(0,8):[]
+  return[bubble(x?.mood||'calm',r.k,head(r.k,m.san,g.end==='mate'&&ply===g.moves.length?'Mat':evalTxt(e1)),...phrases(x),rankLine(base,m.uci,r.k,e0.best,v=>openLine([v],0,ply-1),g.rk?.[ply],o=>{if(o){(g.rk??={})[m0]=o;saveSoon(g)}}),bad&&h('p.dim.small.tight',{},`Chances de gain : de ${Math.round(r.before)} à ${Math.round(r.after)}&nbsp;%.`.replace("&nbsp;","\u00a0"))),
+    pv.length>1&&r.k!=='book'&&h('p.pv',{},h('span.dim',{},'Suite conseillée : '),pv.map((v,i)=>h('button.link',{onclick:()=>openLine(pv,i,ply-1)},fr(v.san)))),
+    h('div.row',{},x?.demo?.pv.length>0&&h('button.main',{onclick:()=>demo(g,x)},x.demo.l),bad&&h('button'+(x?.demo?'':'.main'),{onclick:()=>{line={m:[],i:-1,base:ply-1,quiz:true};sync()}},'Chercher mieux'),h('button',{onclick:nextKey},'Moment clé suivant'))].filter(Boolean)}
+/* ---------- Fenêtres ---------- */
+function dialog(title,body,acts){const d=h('dialog',{onclose:()=>d.remove()},h('h2',{},title),body,h('div.row.end',{},h('button',{onclick:()=>d.close()},'Annuler'),acts.map(([l,f])=>h('button.main',{onclick:async()=>{if(await f(d)!==false)d.close()}},l))));document.body.append(d);d.showModal();return d}
+const lk=(u,t)=>h('a',{href:u,target:'_blank',rel:'noreferrer'},t)
+function settings(){const f=h('div.form',{},
+  h('label',{},'Pseudo Lichess',h('input',{id:'s-u',value:set.user,autocomplete:'off',autocapitalize:'off',spellcheck:'false'})),h('label',{},'Pseudo chess.com',h('input',{id:'s-c',value:set.cc||'',autocomplete:'off',autocapitalize:'off',spellcheck:'false'})),
+  h('label',{},'Parties à récupérer',h('select',{id:'s-m'},[10,30,100,300].map(n=>h('option',{value:String(n),selected:(set.max||30)===n},`Les ${n} dernières`)))),
+  h('label',{},"Précision de l'analyse",h('select',{id:'s-d'},[[12,'Rapide'],[15,'Normale'],[18,'Profonde, plus lente']].map(([n,l])=>h('option',{value:String(n),selected:set.depth===n},l)))),
+  h('label.chk',{},h('input',{type:'checkbox',id:'s-a',checked:!!set.auto}),"Chercher mes nouvelles parties à chaque ouverture"),
+  h('div.row',{},canFile&&h('button',{onclick:pickBk},bk.h?'Changer le fichier de sauvegarde':'Activer la sauvegarde automatique'),h('button',{onclick:backup},'Télécharger une copie'),h('button',{onclick:restorePick},'Restaurer une sauvegarde')),h('p.dim.small',{},bk.ok?`Sauvegarde automatique dans « ${bk.h.name} »${bk.at?', dernière à '+new Date(bk.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}.`:canFile?'Chaque partie analysée est gardée dans ce navigateur. Un fichier de sauvegarde la protège si tu effaces ses données.':location.protocol==='file:'?'Chaque partie analysée est gardée dans ce navigateur, pour ce fichier à cet emplacement. Ne le déplace pas et ne le renomme pas : pour changer de dossier, télécharge une copie puis restaure-la.':'Chaque partie analysée est gardée dans ce navigateur. Pour la retrouver ailleurs, télécharge une copie puis restaure-la.'),
+  h('details',{},h('summary',{},'Crédits et licences'),h('p.dim.small',{},'Analyse : ',lk('https://github.com/nmrugg/stockfish.js','Stockfish 19 (GPLv3)'),'. Pièces : Colin M.L. Burnett (GPLv2+), via ',lk('https://github.com/lichess-org/chessground','Chessground'),'. Règles : ',lk('https://github.com/jhlywa/chess.js','chess.js'),'. Noms d’ouvertures : ',lk('https://github.com/lichess-org/chess-openings','lichess-org'),'. Équivalences de classement : ',lk('https://chessgoals.com/rating-comparison/','ChessGoals'),'. Contrecoup n’est lié ni à Lichess ni à chess.com.')))
+  dialog('Réglages',f,[['Enregistrer',()=>{set.user=$('#s-u').value.trim();set.cc=$('#s-c').value.trim();set.max=+$('#s-m').value;set.depth=+$('#s-d').value;set.auto=$('#s-a').checked;saveSet();render()}]])}
+function backup(){set.copyAt=Date.now();saveSet();const a=h('a',{href:URL.createObjectURL(new Blob([dump()],{type:'application/json'})),download:`contrecoup-${new Date().toISOString().slice(0,10)}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const rest=h('input',{type:'file',accept:'.json',hidden:true,onchange:async e=>{try{await restoreText(await e.target.files[0].text())}catch{toast("Ce fichier n'est pas une sauvegarde Contrecoup.",true)}e.target.value=''}})
+
+/* ---------- Démarrage ---------- */
+addEventListener('keydown',e=>{if(!e.target.closest('input,select,dialog,button')&&!e.metaKey&&!e.ctrlKey){if(route.v==='book'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();return bookStep(e.key==='ArrowLeft'?-1:1)}if(route.v==='lesson'&&e.key==='Enter'){const b=$('#say .main');if(b){e.preventDefault();b.click()}return}}
+  if(route.v!=='game'||e.target.closest('input,select,dialog')||e.metaKey||e.ctrlKey||e.altKey)return
+  const f={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),ArrowUp:()=>step(-1e4),ArrowDown:()=>step(1e4),f:()=>{bd.flip=!bd.flip;render()},Escape:()=>line?exitLine():go('home')}[e.key];if(f){e.preventDefault();f()}})
+let dg=0;addEventListener('dragenter',e=>{e.preventDefault();dg++;document.body.classList.add('drag')});addEventListener('dragleave',()=>{if(--dg<=0){dg=0;document.body.classList.remove('drag')}})
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dg=0;document.body.classList.remove('drag');if(e.dataTransfer.files.length)importFiles(e.dataTransfer.files);else{const t=e.dataTransfer.getData('text');if(t)importText(t)}})
+addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.clipboardData.getData('text');if(/\d\.\s*\S/.test(t))importText(t).then(f=>f.length===1&&go('game',f[0].id))})
+;(async()=>{document.body.append(picker,rest,h('div#toast',{role:'status'}),h('div.veil',{},'Lâche le fichier pour ajouter tes parties'))
+  try{db=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};await OP.load();await REP.load();const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.()}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
+  for(const g of games)if(g.evals&&g.rev?.v!==VERSION){g.rev=review(g,g.evals,book);save(g)}
+  sort();render();run();if(set.auto&&known1())pull(set.max||30,true)})()
