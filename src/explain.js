@@ -1,9 +1,9 @@
 import{Chess}from'chess.js'
+import{EN,fr}from'./i18n.js'
 /* Pourquoi un coup est bon ou mauvais, en français.
    Tout est vérifié sur l'échiquier : prises comptées coup par coup, suites données par Stockfish. Quand rien de concret n'explique la note, on le dit. */
 const VAL={p:1,n:3,b:3,r:5,q:9,k:100},NOM={p:'pion',n:'cavalier',b:'fou',r:'tour',q:'dame',k:'roi'},fem=k=>k==='r'||k==='q'
 const op=c=>c==='w'?'b':'w',un=k=>(fem(k)?'une ':'un ')+NOM[k],le=k=>fem(k)?'la':'le',e=k=>fem(k)?'e':''
-const fr=s=>s.replace(/[KQRBN]/g,c=>({K:'R',Q:'D',R:'T',B:'F',N:'C'}[c]))
 const et=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a.at(-1)
 const turn=(fen,c)=>{const f=fen.split(' ');if(f[1]!==c){f[1]=c;f[3]='-'}return f.join(' ')}
 const win=x=>x.mate!=null?(x.mate>0?100:0):50+50*(2/(1+Math.exp(-0.00368208*Math.max(-1000,Math.min(1000,x.cp))))-1)
@@ -40,6 +40,7 @@ function bilan(lost,won){const L={...lost},W={...won}
 
 /* ---------- Grammaire : toi, ton adversaire, ou les deux camps si on ne sait pas qui tu es ---------- */
 function who(c,me){const t=!me?2:c===me?0:1,v=(...f)=>f[t]
+  if(EN){const W=String.raw,n=c==='w'?W`White`:W`Black`,p=(k,sq)=>[W`your `,W`their `,W`the `+n.toLowerCase()+' '][t]+NOM[k]+(sq?W` on `+sq:'');return{t,v,p,P:(k,sq)=>{const s=p(k,sq);return s[0].toUpperCase()+s.slice(1)},S:[W`You`,W`They`,n][t],s:[W`you`,W`they`,n][t]}}
   const adj=k=>c==='w'?(fem(k)?'blanche':'blanc'):(fem(k)?'noire':'noir')
   const p=(k,sq)=>(t===2?`${le(k)} ${NOM[k]} ${adj(k)}`:(t?(fem(k)?'sa ':'son '):(fem(k)?'ta ':'ton '))+NOM[k])+(sq?' '+sq:'')
   return{t,v,p,P:(k,sq)=>{const s=p(k,sq);return s[0].toUpperCase()+s.slice(1)},S:v('Tu','Il',c==='w'?'Les Blancs':'Les Noirs'),s:v('tu','il',c==='w'?'les Blancs':'les Noirs')}}
@@ -89,7 +90,7 @@ export function feats(f0,m,prev,A,O){ // propositions à la 3e personne, sujet =
   if(m.piece==='n'&&CEN.includes(m.to)&&safe&&!L.some(x=>x.w>45))add(33,'installe le cavalier au centre','cent')
   return L.sort((a,b)=>b.w-a.w)}
 const hits=(sq,c)=>[-1,1].map(d=>{const x=F.indexOf(sq[0])+d;return x<0||x>7?null:F[x]+(+sq[1]+(c==='w'?1:-1))}).filter(Boolean)
-const clause=(L,min=0,n=2)=>{const K=L.filter(x=>x.w>=min),a=K[0];if(!a)return'';const z=n>1&&K.slice(1).find(x=>x.w>=30&&!(['fork','thr','skew','pin'].includes(x.id)&&['fork','skew','pin'].includes(a.id))&&!/ et | : /.test(a.t)&&!/ : /.test(x.t)&&!(a.id==='mat'));return z?a.t+(/,/.test(a.t)?'. En plus, ce coup ':' et ')+z.t:a.t}
+const clause=(L,min=0,n=2)=>{const K=L.filter(x=>x.w>=min),a=K[0];if(!a)return'';const z=n>1&&K.slice(1).find(x=>x.w>=30&&!(['fork','thr','skew','pin'].includes(x.id)&&['fork','skew','pin'].includes(a.id))&&!(EN?/ and |: /:/ et | : /).test(a.t)&&!(EN?/: /:/ : /).test(x.t)&&!(a.id==='mat'));return z?a.t+(/,/.test(a.t)?'. En plus, ce coup ':' et ')+z.t:a.t}
 
 /* ---------- Pourquoi ça perd du matériel ---------- */
 function lossWhy(f0,m,P,A,O){ // P = suite réelle à partir de f0, m compris
@@ -122,7 +123,7 @@ function lossWhy(f0,m,P,A,O){ // P = suite réelle à partir de f0, m compris
 /* ---------- Ce qu'il y avait à gagner ---------- */
 function missWhy(f0,b,B,A,O){const c=b.color,k=B.key(1);if(!k)return null;const V=bilan(B.won,B.lost),K=k.captured,sq=k.to,b0=new Chess(f0)
   const pv=A.v('pouvais','pouvait','pouvaient'),san=fr(b.san)
-  if(k.i===0)return`${A.S} ${pv} prendre ${O.p(K,sq)} avec ${san}${!b0.isAttacked(sq,op(c))?' : personne ne '+le(K)+' défendait':V.txt&&V.only!==K?' et gagner '+V.txt:''}.`
+  if(k.i===0)return`${A.S} ${pv} prendre ${O.p(K,sq)} avec ${san}${!b0.isAttacked(sq,op(c))?` : personne ne ${le(K)} défendait`:V.txt&&V.only!==K?' et gagner '+V.txt:''}.`
   if(k.i>4&&V.v<3)return null
   const L=feats(f0,b,null,A,O),f=L.find(x=>['fork','skew','pin','thm','thr'].includes(x.id)&&x.w>=50)
   if(f)return`${san} ${f.t}, et gagnait ${V.txt||un(K)}.`.replace(/^(\S+) (attaque|cloue|menace|crée)/,(_,a,v)=>a+' '+({attaque:'attaquait',cloue:'clouait',menace:'menaçait',crée:'créait'}[v])).replace(' : derrière, il y a ',' devant ')
@@ -180,7 +181,7 @@ export function explain(x){const m=step(x.f0,x.uci);if(!m)return null
   if(k==='brilliant'){out.mood=mine||!x.me?'wow':'shock';const r=e1.pv?.length?step(m.fen,e1.pv[0]):null,h=hangs(m.fen,c)[0],P=walk(x.f0,[x.uci,...(e1.pv||[])],c)
     const off=h?A.p(h.k,h.sq):A.p(m.piece);out.t.push(`${A.S} ${A.v('sacrifies','sacrifie','sacrifient')} ${off}, et ça marche !`)
     const nx=P.M[2];if(m1>0)out.t.push(`Que l’adversaire prenne ou non, c’est mat en ${m1}.`);else if(r?.captured&&nx)out.t.push(`${O.v('Si tu prends','S’il prend','Si l’autre camp prend')} avec ${fr(r.san)}, ${fr(nx.san)} ${clause(feats(r.fen,nx,r,A,O),24,1)||'suit avec une forte attaque'}.`);else if(D)out.t.push(D)
-    if(P.d>=1)out.t.push(`Au bout de la suite, ${A.s} ${A.v('as','a','ont')} gagné du matériel.`)
+    if(P.d>=1)out.t.push(`Au bout de la suite, ${A.s} ${A.v('as gagné','a gagné','ont gagné')} du matériel.`)
     out.demo={at:1,pv:(e1.pv||[]).slice(0,Math.max(2,Math.min(m1>0?2*m1-1:P.fin,8))),l:'Voir le sacrifice'};return out}
   if(k==='great'){out.mood=mine||!x.me?'wow':'worry';if(D)out.t.push(D);const z=e0.second&&(c==='w'?win(e0.second):100-win(e0.second))
     out.t.push(z!=null?`C’était le seul vrai bon coup : avec le deuxième choix, ${A.v('tes','ses','leurs')} chances de gain tombaient de ${Math.round(w0)} % à ${Math.round(z)} %.`:'Tous les autres coups étaient nettement moins bons.');return out}
@@ -200,4 +201,4 @@ const tone=(w,A)=>w>=90?`reste gagnante pour ${A.v('toi','lui','ce camp')}`:w>=6
 
 /* Noms d'ouvertures en français (les données de Lichess sont en anglais) */
 const OUV={'Italian Game':'la partie italienne','Ruy Lopez':'la partie espagnole','Scotch Game':'la partie écossaise','Sicilian Defense':'la défense sicilienne','French Defense':'la défense française','Caro-Kann Defense':'la défense Caro-Kann','Scandinavian Defense':'la défense scandinave','Pirc Defense':'la défense Pirc','Modern Defense':'la défense moderne','Alekhine Defense':'la défense Alekhine','Philidor Defense':'la défense Philidor','Petrov\'s Defense':'la défense russe','Russian Game':'la défense russe','Vienna Game':'la partie viennoise','King\'s Gambit':'le gambit du roi','King\'s Gambit Accepted':'le gambit du roi accepté','King\'s Gambit Declined':'le gambit du roi refusé','Bishop\'s Opening':'le début du fou','Center Game':'la partie du centre','Four Knights Game':'la partie des quatre cavaliers','Three Knights Opening':'la partie des trois cavaliers','Two Knights Defense':'la défense des deux cavaliers','Ponziani Opening':'l’ouverture Ponziani','King\'s Pawn Game':'le début du pion roi','King\'s Knight Opening':'le début du cavalier roi','Queen\'s Pawn Game':'le début du pion dame','Queen\'s Gambit':'le gambit dame','Queen\'s Gambit Accepted':'le gambit dame accepté','Queen\'s Gambit Declined':'le gambit dame refusé','Slav Defense':'la défense slave','Semi-Slav Defense':'la défense semi-slave','London System':'le système de Londres','Dutch Defense':'la défense hollandaise','Indian Defense':'la défense indienne','King\'s Indian Defense':'la défense est-indienne','Queen\'s Indian Defense':'la défense ouest-indienne','Nimzo-Indian Defense':'la défense nimzo-indienne','Bogo-Indian Defense':'la défense bogo-indienne','Grünfeld Defense':'la défense Grünfeld','Benoni Defense':'la défense Benoni','Benko Gambit':'le gambit Benko','Budapest Defense':'le gambit de Budapest','Englund Gambit':'le gambit Englund','Catalan Opening':'l’ouverture catalane','Trompowsky Attack':'l’attaque Trompowsky','Torre Attack':'l’attaque Torre','Blackmar-Diemer Gambit':'le gambit Blackmar-Diemer','English Opening':'l’ouverture anglaise','Zukertort Opening':'l’ouverture Zukertort','Réti Opening':'l’ouverture Réti','Bird Opening':'l’ouverture Bird','King\'s Indian Attack':'l’attaque est-indienne','Nimzowitsch Defense':'la défense Nimzowitsch','Nimzo-Larsen Attack':'l’attaque Nimzo-Larsen','Owen Defense':'la défense Owen','Van\'t Kruijs Opening':'l’ouverture Van\'t Kruijs','Rat Defense':'la défense du rat','Horwitz Defense':'la défense Horwitz','Elephant Gambit':'le gambit éléphant','Latvian Gambit':'le gambit letton','Danish Gambit':'le gambit danois','Old Indian Defense':'la vieille indienne'}
-export const ouv=n=>{if(/London System/.test(n))return'le système de Londres';const f=n.split(':')[0].trim();return OUV[f]||f}
+export const ouv=n=>{if(EN)return n.split(':')[0].trim();if(/London System/.test(n))return'le système de Londres';const f=n.split(':')[0].trim();return OUV[f]||f}

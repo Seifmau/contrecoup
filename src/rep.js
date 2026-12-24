@@ -1,5 +1,6 @@
 import{cleanRep}from'./clean.js'
 import{face}from'./coach.js'
+import{lessonText}from'./i18n.js'
 import{Chess}from'chess.js'
 import{$,h,fr,num,toast,badge}from'./ui.js'
 import{bd,buildBoard,mini,place,clearMarks,mark,arrow,addArrow,ghosts}from'./board.js'
@@ -16,7 +17,7 @@ const flipTurn=(fen,s)=>{const f=fen.split(' ');f[1]=s;f[3]='-';return f.join(' 
 
 /* ---------- Données ---------- */
 let R0,X0
-const R=()=>{if(!R0){R0=parseRep(txt('rep'));for(const o of Object.values(REP.d.own))graft(o)}return R0}
+const R=()=>{if(!R0){R0=parseRep(lessonText('rep'));for(const o of Object.values(REP.d.own))graft(o)}return R0}
 const X=()=>X0??=JSON.parse(txt('repx')) // {f: fréquences, e: évaluations, p: exercices}
 export const REP={d:{cards:{},steps:{},own:{},best:0},t:0,
   async load(){const x=await tx('train','readonly',s=>s.get('rep'));if(x)this.d={...this.d,...x}},
@@ -92,7 +93,7 @@ export function lessonView(){if(!S)return repView();bd.flip=S.side==='b'
 function next(){S.a++;S.can=false;S.on=null;S.promo=null;S.log=[];S.ctx='';const A=S.acts[S.a];if(!A){S.acts.push(S.finish());return next.call(null,S.a--)}({say:actSay,play:actPlay,cards:actCards,build:actBuild,puzzle:actPuzzle})[A.t](A)}
 let draw=null
 function paint(){if(route.v==='lesson'&&bd.el?.isConnected&&S)draw?.();const p=$('#pg');if(p)p.style.width=Math.min(100,(S.a+(S.frac||0))/S.acts.length*100)+'%';const c=$('#ctx');if(c)c.textContent=S.ctx||''}
-const say=(...k)=>{const e=$('#say');if(!e)return;e.replaceChildren(...k.flat(9).filter(Boolean));const f=e.parentNode.querySelector('.face');if(f)f.replaceWith(face(e.querySelector('.wrong')?'worry':/Bien|Bravo|Parfait|Gagné|Exact/.test(e.textContent)?'smile':'calm'))}
+const say=(...k)=>{const e=$('#say');if(!e)return;e.replaceChildren(...k.flat(9).filter(Boolean));const f=e.parentNode.querySelector('.face');if(f)f.replaceWith(face(e.querySelector('.wrong')?'worry':/Bien|Bravo|Parfait|Gagné|Exact|Good|Well|Perfect|Flawless|You win/.test(e.textContent)?'smile':'calm'))}
 const log=k=>{const l=$('.log');if(l){l.replaceChildren(...k.flat(9).filter(Boolean));l.scrollTop=l.scrollHeight}}
 const btn=(l,f,main=true)=>h('button'+(main?'.main':''),{onclick:f},l)
 /* Pourquoi un coup est moins bon : Stockfish compare à la position de départ */
@@ -216,7 +217,7 @@ async function reply(){const me=SP,M=R().map[SP.s];SP.wait=true;sparPaint();cons
   const t0=Date.now();if(!pick){if(SP.book&&SP.m.length){SP.book=false;SP.msg=(SP.msg?SP.msg+' ':'')+'C’est la fin de ton répertoire. À toi de jouer avec le plan que tu connais.'}
     const u=await sparMove(sfen(),LV[pref.lv][1]);if(SP!==me)return;const c=new Chess(sfen()),v=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});pick={san:v.san,uci:u,fen:c.fen(),color:v.color}}
   setTimeout(()=>{if(SP!==me)return;const bk=SP.book;SP.m.push({san:pick.san,uci:pick.uci,fen:pick.fen,color:opp(SP.s),bk});SP.wait=false;if(bk&&!M[epd(pick.fen)]?.mv){SP.book=false;SP.msg='C’est la fin de ton répertoire. À toi de jouer avec le plan que tu connais.'}SP.over=over();sparPaint()},Math.max(0,550-(Date.now()-t0)))}
-async function analyse(){const c=new Chess;for(const m of SP.m)c.move(m.san);const r=c.isCheckmate()?(c.turn()==='w'?'0-1':'1-0'):SP.over.includes('abandonné')?(SP.s==='w'?'0-1':'1-0'):'1/2-1/2',d=new Date,N=`Adversaire (${LV[pref.lv][0]})`
+async function analyse(){const c=new Chess;for(const m of SP.m)c.move(m.san);const r=c.isCheckmate()?(c.turn()==='w'?'0-1':'1-0'):/abandonné|resigned/.test(SP.over)?(SP.s==='w'?'0-1':'1-0'):'1/2-1/2',d=new Date,N=`Adversaire (${LV[pref.lv][0]})`
   const day=d.toISOString();const pgn=`[Event "Entraînement"]\n[White "${SP.s==='w'?'Toi':N}"]\n[Black "${SP.s==='b'?'Toi':N}"]\n[Result "${r}"]\n[UTCDate "${day.slice(0,10).replace(/-/g,'.')}"]\n[UTCTime "${day.slice(11,19)}"]\n\n${SP.m.map((m,i)=>(i%2?'':i/2+1+'. ')+m.san).join(' ')} ${r}\n`
   const s=SP.s;SP=null;await addGame(pgn,s)}
 

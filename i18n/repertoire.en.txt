@@ -1,0 +1,247 @@
+= londres|w|London System|With White
+% l1|Against ...e6, the most common reply
+! Black plays ...d5, ...Nf6 and ...e6. You build your pyramid without hurrying, then your knight jumps to e5. This is the model game: if you only remember one line, make it this one.
+# The model game
+1. d4 {A centre pawn, defended by the queen.} d5 2. Bf4 {The bishop comes out first. If you play e3 before, it stays locked in.} Nf6 3. e3 {Holds d4 and opens the way for the other bishop.} e6 4. Nf3 {The knight already looks at e5, its future square.} Bd6 {Black offers a bishop trade.} 5. Bg3 {You keep the tension. If they take, your h-pawn opens the file towards their king.} O-O 6. Bd3 {The bishop aims at h7, right in front of the black king.} c5 7. c3 {The pyramid is complete: c3, d4, e3.} Nc6 8. Nbd2 {The second knight supports e4 and f3.} b6 9. Ne5 {The dream square. The whole plan revolves around this knight.} Bb7 10. f4 {The knight can't be moved. Next Qf3, then Qh3 or h4: you attack.}
+# They trade bishops on g3
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Bg3 Bxg3 6. hxg3 {Always take with the h-pawn: your h1 rook now works without moving.} O-O 7. Bd3 {Bishop on d3, rook on h1: both look at h7.} c5 8. c3 Nc6 9. Nbd2 {Don't castle too fast: your rook is already well placed. Idea: Qc2 then g4 and g5 to chase the f6 knight.}
+# They play ...Be7
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Be7 {More discreet: they leave your bishop alone.} 5. Bd3 {Same plan: the bishop aims at h7.} c5 6. c3 Nc6 7. Nbd2 O-O 8. h3 {A square on h2 for your bishop, in case a knight comes to h5.} b6 9. O-O {Development done. Next Ne5, or Qe2 and e4.}
+# ...c5 after ...e6
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 {...c5, so c3: the reflex never changes.} Nc6 6. Nbd2 {And you're back in the model game.}
+# Another move order: 1...e6
+1. d4 e6 2. Bf4 {Their first move doesn't matter: d4, then Bf4.} d5 3. e3 {A familiar position.}
+% l2|Against ...c5, the attack on the centre
+! Black hits d4 right away. The reflex to engrave: ...c5, so c3. Your pyramid absorbs the shock and you land in the model game.
+# The main line
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 {The reflex: d4 is attacked, you support it with a pawn.} Nc6 5. Nd2 {This knight first: your queen keeps the way to b3 in case of ...Qb6.} e6 6. Ngf3 {You're back in the model game.} Bd6 7. Bg3 O-O 8. Bd3 Qe7 {Black prepares ...e5.} 9. Ne5 {You take e5 before they do. It's the answer to ...Qe7 and to ...Re8.}
+# They prepare ...e5 with the rook
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 e6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 Re8 9. Ne5 {Again. Stopping ...e5 means keeping the initiative.}
+# They trade on d4
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 cxd4 6. exd4 {Always take back with the e-pawn: your e-file opens and your bishop breathes.} Bf5 7. Qb3 {Their bishop has left, so b7 is weak. Attack it right away.}
+# The immediate trade
+1. d4 d5 2. Bf4 c5 3. e3 {Keep the same order, whatever happens.} cxd4 4. exd4 Nc6 5. c3 {You hold d4. Next Bd3, Nf3 and castling.} Nf6 6. Bd3 {Take this diagonal before their bishop does.}
+% l3|Against ...Qb6, the attack on b2
+! Your bishop has left c1, so b2 is alone. It's the system's real problem, and good players know it. The rule: if c3 has been played, reply Qb3. Otherwise, reply Nc3.
+# Qb3, the reply to know
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Qb6 {Aims at b2.} 5. Qb3 {You offer a trade. If they take, axb3 opens your a-file.} c4 6. Qc2 {Your queen takes one step back. Their centre is fixed, you'll break it with e4 or b3.}
+# The ...Bf5 trap
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Qb6 5. Qb3 c4 6. Qc2 Bf5 {They think they're gaining a tempo: your queen is tied to b2.} 7. Qxf5 {Take!} Qxb2 8. Qc8# {Mate. The black queen is far away, and nothing defends the back rank.}
+# With the knights out
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 Qb6 6. Qb3 {Same reflex.} c4 7. Qc2 {And same retreat.} Bf5 {The same trap, with the knights out.} 8. Qxf5 {Take again! There's no mate on c8 any more, but thanks to Nd2, your queen has a way back.} Qxb2 9. Qb1 {She comes home and protects the rook. You're a bishop up.}
+# They trade queens
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Qb6 5. Qb3 Qxb3 6. axb3 {You have an open a-file for your rook. The doubled pawn isn't a weakness here.}
+# ...Qb6 before you've played c3
+1. d4 d5 2. Bf4 c5 3. e3 Qb6 4. Nc3 {Without c3, the knight counterattacks: it aims at d5 and b5.} Qxb2 {Greed.} 5. Nxd5 {Threatens Nc7+ and Rb1. The black queen will be running all game.}
+% l4|Against ...Bf5, the copycat
+! Black copies your bishop. But by leaving c8, theirs abandons b7. So the plan changes: c4 to open things up, then Qb3 to attack b7.
+# The c4 and Qb3 plan
+1. d4 d5 2. Bf4 Nf6 3. e3 Bf5 4. c4 {Time to leave the pyramid: you attack d5.} e6 5. Nc3 {One more piece on d5.} c6 6. Qb3 {Double pressure: b7 and d5.} Qb6 7. c5 {You gain space. If the queens are traded, your a-file opens.} Qxb3 8. axb3 {And now b4, b5: you have a plan for the whole game.}
+# If they take on c4
+1. d4 d5 2. Bf4 Nf6 3. e3 Bf5 4. c4 dxc4 5. Bxc4 {You win the pawn back and have two centre pawns against one.} e6 6. Nc3 {Develop. Next Nf3, 0-0, Qe2 and e4.}
+# ...Bf5 on move two
+1. d4 d5 2. Bf4 Bf5 3. e3 {Same order as usual.} e6 4. c4 {Same reaction: ...Bf5, so c4.} c6 5. Nc3 Nf6 6. Qb3 {You're back in the position you know.}
+# They bring the bishop to g4
+1. d4 d5 2. Bf4 Nf6 3. e3 Bg4 4. Be2 {Offers a trade and develops.} Bxe2 5. Nxe2 {Your knight will go to g3 or c3, and c4 is coming.}
+% l5|Against ...Nc6, the knight in front of the pawn
+! A quarter of your opponents play this, and it isn't very good: their knight blocks their own c-pawn. So they can't attack d4 any more. Your bishop goes to b5 to pin it, and e5 is yours.
+# With ...Bf5
+1. d4 d5 2. Bf4 Nc6 3. e3 Bf5 4. Nf3 {No c4 here: their knight would come to b4.} e6 5. Bb5 {The c6 knight is pinned. Ne5 is coming.} Bd6 6. Ne5 {Three attacks at once: c6 is already under pressure.}
+# With ...Nf6
+1. d4 d5 2. Bf4 Nc6 3. e3 Nf6 4. Nf3 Bf5 5. Bb5 {Same pin.} e6 6. Ne5 {Attacks c6 a second time.}
+# With ...Bg4
+1. d4 d5 2. Bf4 Nc6 3. e3 Nf6 4. Nf3 Bg4 5. Be2 {Simple: you break the pin.} e6 6. c4 {Their c-pawn is blocked, so attack d5 while you can.}
+# With ...e6
+1. d4 d5 2. Bf4 Nc6 3. e3 Nf6 4. Nf3 e6 5. Bb5 {Pins and prepares Ne5.} Bd6 6. Bxd6 {Trade, then Ne5: the square is yours.} Qxd6 7. Ne5 {Attacks c6 and dominates the board.}
+% l6|Against ...g6, the king behind its bishop
+! Black doesn't put a pawn in the centre right away. Your bishop doesn't go to d3, where it would only see the g6 pawn, but to e2. And h3 keeps a home for your dark-squared bishop.
+# With ...d6
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 {Against ...g6, the bishop goes to e2.} d6 6. h3 {The home on h2.} Nbd7 7. O-O {A solid position. When ...e5 comes, reply Bh2.} Re8 8. c4 {You take space in the centre.}
+# With ...c5
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3 c5 7. c3 {The same reflex: ...c5, so c3.} Nc6 8. O-O {You're ready. Your centre holds.} Qb6 9. Qb3 {And the same reflex against ...Qb6.}
+# With ...d6 before ...g6
+1. d4 Nf6 2. Bf4 d6 3. e3 g6 4. Nf3 Bg7 5. Be2 O-O 6. h3 {The order changes, not your plan.}
+# With ...g6 and ...d5
+1. d4 d5 2. Bf4 Nf6 3. e3 g6 4. Nf3 {Again and always.} Bg7 5. Be2 O-O 6. O-O c5 7. c3 {Pyramid.}
+% l7|The Englund Gambit, 1...e5
+! At amateur level, 7% of players reply 1...e5, a tricky gambit. If you know these few moves, you win a pawn and often much more.
+# The Englund Gambit, the main trap
+1. d4 e5 2. dxe5 {Take, it's a truly free pawn.} Nc6 3. Nf3 {Defend it while developing.} Qe7 4. Bf4 {Defend again.} Qb4+ {Attacks your king, your bishop and b2. Here's the trap.} 5. Bd2 {Above all, don't panic.} Qxb2 6. Nc3 {The move to know. 6.Bc3 would lose to ...Bb4. Now Rb1 threatens to trap the queen.}
+# Englund with ...d6
+1. d4 e5 2. dxe5 d6 3. Nf3 {Don't take on d6: develop, and give the pawn back if you have to.} dxe5 4. Qxd8+ {The black king loses the right to castle.} Kxd8 5. Nxe5 {A pawn up, and their king is in the centre.}
+# Englund with ...Bc5
+1. d4 e5 2. dxe5 Bc5 3. Nf3 {Keeps the queen out of h4 and holds the pawn.} Nc6 4. e3 {Closes the bishop's diagonal to f2. You're simply a pawn up.}
+% l7b|The rare replies
+! A check on b4, a Dutch, a Benoni: nothing serious. Play d4, then Bf4, then e3, and you almost always find your house again.
+# ...e6 and the check on b4
+1. d4 d5 2. Bf4 e6 3. e3 Bb4+ 4. c3 {The check helps you: you wanted to play c3.} Bd6 5. Nf3 {Let them trade if they want: exf4 gives you the e-file.}
+# The bishop on d6 without a knight
+1. d4 d5 2. Bf4 e6 3. e3 Bd6 4. Bg3 {As in the model game.} Nf6 5. Nf3 {And you're there.}
+# Against 1...c5
+1. d4 c5 2. d5 {Push on: you gain space and their attack hits thin air.} d6 3. e4 {The big centre, for free.} Nf6 4. Nc3 {Defend e4 and develop.} g6 5. Nf3 {A comfortable position. Next Be2 and 0-0.}
+# Against 1...f5
+1. d4 f5 2. Bf4 {Same move as usual.} Nf6 3. e3 {And the same follow-up.} e6 4. Nf3 {Controls e5, the weak square of the Dutch.} Be7 5. Bd3 {Your bishop stops ...f4 and aims at h7.}
+# Against ...b6
+1. d4 Nf6 2. Bf4 e6 3. e3 b6 4. Nf3 Bb7 5. h3 {Keep your bishop.} Be7 6. Bd3 {Here the d3 square is free.} O-O 7. O-O {Everything is in place. Next c3 or c4, then Nbd2.}
+= caro|b|Caro-Kann|Against 1.e4
+% c1|Against 2.Nf3, the recipe
+! More than one player in three plays 2.Nf3, and then almost all of them trade on d5. The pieces come out easily with a single recipe: ...Nc6, ...Nf6, ...Bg4, ...e6, ...Bd6 and castling.
+# The recipe
+1. e4 c6 {Prepares ...d5: if they take, you'll take back with a pawn.} 2. Nf3 d5 {You attack e4. That's the whole point of ...c6.} 3. exd5 cxd5 {One more centre pawn than they have.} 4. d4 Nc6 {Aims at d4.} 5. Bd3 Nf6 {Develops, towards castling.} 6. O-O Bg4 {Your bishop comes out BEFORE ...e6: the golden rule of the Caro-Kann.} 7. c3 e6 {The pyramid, with the bishop outside.} 8. Nbd2 Bd6 {The bishop aims at h2, like yours on d3 with White.} 9. Re1 O-O {Everything is in place. Plan: ...Qc7, then ...b5 and ...b4 to attack c3.}
+# With Bb5+
+1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. Bb5+ Nc6 {Blocks the check while developing.} 5. O-O Nf6 {The recipe goes on.} 6. d4 e6 {The pin is annoying here, so support d5 first.}
+# With Bb5 later
+1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. d4 Nc6 5. Bb5 Nf6 {Keep developing.} 6. O-O e6
+# With c3
+1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. d4 Nc6 5. c3 Nf6 6. Bd3 Bg4 {The recipe, move for move.}
+% c1b|Against 2.d4 and the exchange
+! White trades on d5 after 2.d4. You keep the same recipe. Just one trap to avoid: when they play Qb3, defend b7 with ...Qd7, without weakening your pawns.
+# The exchange with Bd3 and Bf4
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6 6. Bf4 Bg4 7. Qb3 {They attack b7, just as you would with the London.} Qd7 {Defends b7 and keeps everything.} 8. Nd2 e6 9. Ngf3 Bxf3 {Trade before they play Ne5.} 10. Nxf3 Bd6 {And you trade their good bishop.}
+# With h3
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6 6. h3 {They stop you playing Bg4, but lose a tempo.} e5 {Punish it: you take the centre.} 7. dxe5 Nxe5 {Your pieces are active, and their d3 bishop is attacked.}
+# With Nc3
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Nc3 Nc6 {The recipe, always.} 5. Nf3 Bg4 {Right away: d4 loses its defender.} 6. Be2 e6 7. O-O Nf6 {An easy position. The d4 pawn will stay your target.}
+# With c4
+1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. d4 Nc6 5. c4 Nf6 {Defend d5 with a piece.} 6. Nc3 e6 7. cxd5 Nxd5 {Blocks their isolated pawn.} 8. Bd3 Be7 9. O-O O-O
+% c2|Against the e5 advance
+! White closes the centre. Your bishop comes out to f5, then you close behind it with ...e6, and you attack the base of their chain with ...c5. The order to engrave: bishop, e6, c5.
+# With Nf3
+1. e4 c6 2. d4 d5 3. e5 Bf5 {The bishop comes out before ...e6. Always.} 4. Nf3 e6 {Now you close.} 5. Be2 c5 {Attacks the base: d4.} 6. O-O Nc6 {Another attacker on d4.} 7. c3 cxd4 8. cxd4 Nge7 {The knight will go to g6 or f5, always against d4.}
+# With Bd3, the bishop trade
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Bd3 Bxd3 {Trade: their best bishop is gone.} 5. Qxd3 e6 6. Nf3 c5 {The same basic move.} 7. c3 Nc6 8. O-O cxd4 9. cxd4 Nge7 {You have a good structure, and they have a bad bishop on c1.}
+# With g4, the brutal attack
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. g4 {Aggressive and common. Don't panic.} Be4 {Provokes f3, which weakens their king.} 5. f3 Bg6 {Your bishop is safe, and they have three advanced pawns to defend.} 6. h4 h5 {Stops the avalanche.}
+# With h4
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 {Threatens g4 then h5 to trap your bishop.} h5 {Stop it right away.} 5. Bg5 Qb6 {Their bishop is out: b2 is weak. You know this theme.} 6. Bd3 Bxd3 7. Qxd3 e6 {Solid. Next ...Qa6 or ...c5.}
+# With Nc3 and g4
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 e6 5. g4 Bg6 6. Nge2 c5 {When they attack on the wing, reply in the centre.} 7. h4 h5 {Block again.}
+# With f4
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. f4 e6 5. Nf3 c5 {The same attack on the base.} 6. c3 Nc6 {And ...Qb6 will follow.}
+% c3|Against Nc3, the classical line
+! You take on e4 and your bishop comes out with a tempo on the knight. The point never to forget: after h4, play ...h6, or your bishop gets trapped.
+# The classical line
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 {Frees your game.} 4. Nxe4 Bf5 {Comes out attacking the knight.} 5. Ng3 Bg6 {Stay on the diagonal.} 6. h4 h6 {Vital: a square on h7 for your bishop.} 7. Nf3 Nd7 {Prevents Ne5.} 8. h5 Bh7 9. Bd3 Bxd3 {Trade their attackers.} 10. Qxd3 e6 {The pyramid, with the bishop traded.} 11. Bd2 Ngf6 12. O-O-O Be7 {Then 0-0 and ...c5. You're solid everywhere.}
+# With calm development
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. Nf3 Nd7 {Always control e5.} 7. Bd3 e6 {Let them trade: hxg6 opens your h-file.} 8. O-O Ngf6 {Natural development. Next ...Be7 and 0-0.}
+# The gift: Bd3
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Bd3 {They forget d4.} Qxd4 {Take it.} 6. Nf3 Qd8 {Go home with an extra pawn.}
+# The knight on g5
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng5 {It dreams of f7.} h6 {Simply chase it away.} 6. N5f3 e6 {They've played four moves with the same knight. You're ahead.}
+# The f3 gambit
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. f3 {They offer a pawn to attack.} exf3 {Accept.} 5. Nxf3 Bf5 {Develop and close the door.} 6. Bc4 e6 {Plugs f7. All that's left is your extra pawn.}
+# The Bc4 gambit
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Bc4 Nf6 {Defend e4 while developing.} 5. f3 exf3 6. Nxf3 Bf5 {The same construction.} 7. O-O e6 {f7 is closed, you're a pawn up.}
+% c4|Against c4 and f3
+! Two rarer but ambitious ideas. Against c4, you aim for a position where White is left with an isolated pawn on d4. Against f3, you strike in the centre with ...e5.
+# The Panov Attack
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 {Defend d5 with a piece.} 5. Nc3 e6 {Solid. The c8 bishop will wait, it's the exception to the rule.} 6. Nf3 Be7 7. cxd5 Nxd5 {Your knight blocks the d4 pawn, isolated for life.} 8. Bd3 Nc6 9. O-O O-O {Trade pieces: the fewer there are, the weaker d4 gets.}
+# The Fantasy, 3.f3
+1. e4 c6 2. d4 d5 3. f3 dxe4 4. fxe4 e5 {Strike: the h4-e1 diagonal is open onto their king.} 5. Nf3 Bg4 {Pins the defender of d4.} 6. Bc4 Nd7 {Hold e5. The sacrifice on f7 doesn't work.} 7. c3 Bd6 {More support for e5.} 8. O-O Ngf6 {Your development is done.}
+# c4 on move two
+1. e4 c6 2. c4 d5 {The same reply as always.} 3. exd5 cxd5 4. cxd5 Nf6 {No hurry to take back: the pawn won't run away.} 5. Nc3 Nxd5 {Recovered, with a central knight.}
+% c5|Against Bc4 and Nc3
+! Two very common moves among amateurs. The good news is that ...d5 is always the answer, and Bc4 even gives you a free tempo.
+# The bishop on c4
+1. e4 c6 2. Bc4 {It aims at f7.} d5 {With a tempo in hand: you attack their bishop.} 3. exd5 cxd5 4. Bb3 Nc6 {Its diagonal is closed by your d5 pawn.} 5. d4 Nf6 {You're already doing very well.} 6. Nf3 Bg4 {The recipe.}
+# Bc4 then the check
+1. e4 c6 2. Bc4 d5 3. exd5 cxd5 4. Bb5+ Nc6 5. Nf3 Bg4 {Develops with a pin.}
+# The two knights
+1. e4 c6 2. Nc3 d5 3. Nf3 Bg4 {Here the bishop goes to g4: on f5 there's a trap with Ne5.} 4. h3 Bxf3 {Trade without regret: your pawns will be on light squares.} 5. Qxf3 e6 {Solid as a rock.} 6. d4 dxe4 7. Nxe4 Qxd4 {A free centre pawn, if they forget it.}
+# Nc3 and the exchange
+1. e4 c6 2. Nc3 d5 3. exd5 cxd5 4. d4 Nc6 {And you're back in the exchange recipe.}
+# Nc3 and the advance
+1. e4 c6 2. Nc3 d5 3. e5 d4 {Gains space by attacking the knight.} 4. Ne4 Qd5 {Double attack: the knight and e5.}
+% c5b|Other moves against e4
+! Qf3, d3, Bd3: White improvises. You keep your plan, ...d5 and pieces that come out fast.
+# Nf3 and the advance
+1. e4 c6 2. Nf3 d5 3. e5 Bf5 {As against 2.d4.} 4. d4 e6 {And you're back in the line you know.}
+# Nc3 and Qf3
+1. e4 c6 2. Nc3 d5 3. Qf3 {Threatens f7 in its dreams.} dxe4 4. Nxe4 Nd7 {Prepares ...Ngf6 to chase everyone away.} 5. d4 Ndf6 {Attacks e4 and d4 at once.}
+# d3, the closed game
+1. e4 c6 2. d3 d5 3. Nd2 e5 {They don't attack the centre: take it.} 4. Ngf3 Bd6 {Defend e5 while developing.} 5. g3 Nf6 6. Bg2 O-O {You have the centre and space.}
+# Bd3
+1. e4 c6 2. d4 d5 3. Bd3 dxe4 4. Bxe4 Nf6 {Gains a tempo on the bishop.} 5. Bf3 Bf5 {Everything comes out easily.}
+= slave|b|Slav|Against 1.d4 and the rest
+% s1|Against the London
+! You'll meet your own system one time in four. You already know this position: you're just sitting on the other side. You hit d4 with ...c5 and keep ...Qb6 in reserve.
+# Against the model game
+1. d4 d5 {You take the centre.} 2. Bf4 Nf6 3. e3 c5 {The move that bothers the pyramid most. You've seen it from White's side.} 4. c3 Nc6 {Another attacker on d4.} 5. Nd2 e6 6. Ngf3 Bd6 {Offers to trade their star bishop.} 7. Bg3 O-O 8. Bd3 b6 {Your c8 bishop will go to b7.} 9. Ne5 Bb7 10. f4 Ne7 {The knight goes to f5 or g6 to defend the king.}
+# Nf3 before e3
+1. d4 d5 2. Bf4 Nf6 3. Nf3 c5 {Same move, same idea.} 4. e3 Nc6 5. c3 Qb6 {Here b2 is weak and Nd2 hasn't been played.} 6. Qb3 c4 {Gains space on the queen.} 7. Qc2 Bf5 {Their b1 knight hasn't moved: if they take your bishop, ...Qxb2 wins the a1 rook. Always check whether Nd2 has been played.}
+# The Jobava London, with Nc3
+1. d4 d5 2. Nc3 Nf6 3. Bf4 {Prepares Nb5 and aims at c7.} a6 {A little move that stops it all.} 4. e3 e6 5. Nf3 c5 {And you attack the centre.}
+% s2|Against 2.Nf3
+! When White is quiet, you play your pyramid: ...Bf5, ...e6, ...c6. It's exactly your London, with colours reversed.
+# The black pyramid
+1. d4 d5 2. Nf3 Nf6 3. e3 Bf5 {Your very own “Bf4”. Before ...e6, of course.} 4. Bd3 e6 {Let them trade: after ...exf5, your pawn controls e4.} 5. O-O Be7 {You prepare to castle.} 6. c4 c6 {The pyramid is complete.}
+# They play c4 next
+1. d4 d5 2. Nf3 Nf6 3. e3 Bf5 4. c4 c6 {You hold d5 with a pawn.} 5. Nc3 e6 {Pyramid complete.} 6. Nh4 Be4 {Provoke f3 before giving up the bishop.}
+# They play g3
+1. d4 d5 2. Nf3 Nf6 3. g3 Bf5 {Take the good diagonal.} 4. Bg2 e6 5. O-O Be7 {Simple and solid.} 6. c4 c6 {Their g2 bishop bites on your pyramid.}
+# They play Bg5
+1. d4 d5 2. Nf3 Nf6 3. Bg5 Ne4 {Your knight attacks the bishop from a central square.} 4. Bf4 c5 {And you hit d4.} 5. e3 Qb6 {Their bishop has left c1: b2 is weak.}
+# They play c4 on move three
+1. d4 d5 2. Nf3 Nf6 3. c4 c6 {One c-pawn attacks, one c-pawn defends: you're in the Slav.}
+# Nc3 after Nf3
+1. d4 d5 2. Nf3 Nf6 3. Nc3 Bf5 {The bishop comes out, as always.} 4. Bf4 e6 {Pyramid.}
+% s2b|Against 2.e3 and 2.Nc3
+! Cautious openings or a clumsy gambit. You keep ...Nf6 and your bishop coming out early. One exception: if they play Bd3, your bishop loses f5, so you take space with ...c5.
+# e3 on move two
+1. d4 d5 2. e3 Nf6 3. Bd3 c5 {They stop Bf5, so you take space.} 4. c3 Nc6 5. f4 Bg4 {Against their wall of pawns, bring this bishop out before ...e6.}
+# e3 then Nf3
+1. d4 d5 2. e3 Nf6 3. Nf3 Bf5 {And you're back to the pyramid.}
+# e3 then c4
+1. d4 d5 2. e3 Nf6 3. c4 c6 {The same reply.}
+# Nc3 then e4, the gambit
+1. d4 d5 2. Nc3 Nf6 3. e4 dxe4 {Take.} 4. f3 exf3 5. Nxf3 Bf5 {The same construction as against the Caro-Kann gambits.}
+% s3|Against the Queen's Gambit, 2.c4
+! White attacks d5. You hold it with ...c6: the same first gesture as in the Caro-Kann. Then you take on c4 at the right moment to bring your bishop out to f5.
+# The main Slav
+1. d4 d5 2. c4 c6 {Holds d5 without locking in the c8 bishop.} 3. Nc3 Nf6 4. Nf3 dxc4 {Now! Their knights are out, e4 isn't coming yet.} 5. a4 {They stop ...b5.} Bf5 {The bishop comes out and controls e4.} 6. e3 e6 {The pyramid, bishop outside.} 7. Bxc4 Bb4 {Pins or pesters c3: e4 becomes difficult.} 8. O-O O-O {You're perfectly developed.}
+# They leave the pawn
+1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Nf3 dxc4 5. e3 b5 {Without a4, you keep the pawn.} 6. a4 b4 {Attacks the knight. Your structure holds.}
+# They play e4
+1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Nf3 dxc4 5. e4 b5 {Defend your pawn.} 6. e5 Nd5 {A lovely central square.} 7. a4 e6 {Solid: you're a pawn up and they have something to prove.}
+# Nf3 first
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 {The order changes, the position is the same.}
+% s3b|The Slav, the other plans
+! They trade, bring the bishop to g5 or f4, or play e3. Two ideas are enough: take on c4 when their bishop has left c1, and copy their moves when they trade.
+# With Bg5
+1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Bg5 dxc4 {Their bishop has left c1: c4 and b2 are hard to defend.} 5. e4 b5 {Keep the pawn.} 6. e5 h6 {The key move: attack the pinning bishop.} 7. Bh4 g5 {And you win the piece back.}
+# The exchange on d5
+1. d4 d5 2. c4 c6 3. cxd5 cxd5 {Symmetrical and quiet.} 4. Nc3 Nf6 5. Nf3 Nc6 6. Bf4 Bf5 {Copy them: it works here.} 7. e3 e6 8. Bd3 Bxd3 9. Qxd3 Bd6 {Everything gets traded, the game is equal.}
+# With Bf4
+1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Bf4 dxc4 {Same idea: there's no bishop on c1 to hold the wing.} 5. e3 b5 {You keep the pawn.}
+# With e3
+1. d4 d5 2. c4 c6 3. e3 Nf6 4. Nf3 Bf5 {They've locked in their bishop, bring yours out.} 5. Nc3 e6 {Pyramid.}
+# cxd5 later
+1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. cxd5 cxd5 5. Bf4 Nc6 6. e3 Bf5 {Copying still works.}
+% s4|Against 1.c4 and 2.e4
+! When they start differently, you still play ...d5 and ...c6 or ...Bf5. Nothing new to learn, just positions to recognise.
+# 2.e4, the gambit that turns into a Caro-Kann
+1. d4 d5 2. e4 c6 {The trick: you're back in your Caro-Kann.}
+# The English, 1.c4
+1. c4 c6 {The same first move as against e4.} 2. Nc3 d5 3. cxd5 cxd5 4. d4 Nf6 {It's the Exchange Slav.}
+# 1.c4 then d4
+1. c4 c6 2. d4 d5 {The Slav, by another road.}
+# 1.c4 then g3
+1. c4 c6 2. g3 d5 3. Bg2 Nf6 {Let them come.} 4. Nf3 dxc4 {Take: they'll have to run after their pawn.} 5. O-O Nbd7 {Prepares ...Nb6 to keep it.}
+# 1.c4 then e4
+1. c4 c6 2. e4 d5 {You've already seen this in the Caro-Kann.}
+% s4b|Against 1.Nf3 and rare moves
+! 1.Nf3, 1.b3, 1.f4: you play ...d5 and build your house. Recognise the position, you already know what comes next.
+# 1.Nf3 then g3
+1. Nf3 d5 {The centre, always.} 2. g3 Nf6 3. Bg2 Bf5 {The pyramid.} 4. O-O e6 5. d3 h6 {A square on h7 for the bishop, in case of Nh4.}
+# 1.Nf3 then c4
+1. Nf3 d5 2. c4 c6 {The Slav, always.} 3. e3 Nf6 4. Nc3 Bf5 {Same setup.}
+# 1.Nf3 then d4
+1. Nf3 d5 2. d4 Nf6 {You're back in the step on 2.Nf3.}
+# 1.Nf3 then e4
+1. Nf3 d5 2. e4 c6 {Decline the gambit and go back to your Caro-Kann.}
+# 1.b3
+1. b3 d5 2. Bb2 Bf5 {Your pyramid doesn't care about their bishop.} 3. e3 e6 4. Nf3 Nf6 {A healthy position.}
+# 1.f4
+1. f4 d5 2. Nf3 Bf5 {Take control of e4.} 3. e3 e6 4. Be2 Nf6 5. O-O Be7 {Simple and solid.}
+# 1.Nc3
+1. Nc3 d5 2. e4 c6 {Yet another Caro-Kann.}

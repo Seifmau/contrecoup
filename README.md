@@ -22,6 +22,7 @@ Il n'y a pas de serveur. Stockfish tourne dans ton navigateur et tes analyses y 
 
 ## Limites connues
 
+- En français ou en anglais, avec les coups notés à la française (Cf3) ou à l'anglaise (Nf3), au choix. *English available in Réglages > Langue.*
 - Sept coachs en pixels, chacun avec son caractère, et un thème sombre ou clair.
 - Les explications viennent de règles vérifiées sur l'échiquier et des suites de Stockfish. Quand rien de concret n'explique une note, ton coach le dit.
 - Le niveau estimé est un ordre de grandeur, surtout sur peu de parties.

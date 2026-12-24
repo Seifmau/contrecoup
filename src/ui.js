@@ -6,7 +6,7 @@ export const $=(s,r=document)=>r.querySelector(s)
 export function h(tag,at,...kids){const[t0,...cl]=tag.split('.'),[t,id]=t0.split('#'),e=document.createElement(t||'div');if(id)e.id=id;if(cl.length)e.className=cl.join(' ')
   for(const k in at||{}){const v=at[k];if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style')e.style.cssText=v;else if(k in e&&typeof v!=='string')e[k]=v;else e.setAttribute(k,v===true?'':v)}
   e.append(...kids.flat(9).filter(x=>x!=null&&x!==false));return e}
-export const fr=s=>s?s.replace(/[KQRBN]/g,c=>({K:'R',Q:'D',R:'T',B:'F',N:'C'}[c])):''
+export{fr}from'./i18n.js'
 export const num=(x,d=1)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})
 export const evalTxt=e=>e.mate!=null?(e.mate>0?'':'-')+'M'+Math.abs(e.mate):(e.cp>0?'+':e.cp<0?'−':'')+num(Math.abs(e.cp)/100)
 export const badge=k=>h('i.bd.k-'+k,{title:K[k][1],'aria-label':K[k][1]},K[k][0])

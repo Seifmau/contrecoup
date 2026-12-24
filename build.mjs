@@ -1,6 +1,16 @@
 import crypto from 'crypto';import fs from 'fs';import{build}from'esbuild'
+import{scan,rewrite}from'./i18n/scan.mjs'
 const cache='data/book.json' // positions et noms tirés de lichess-org/chess-openings (CC0)
-const r=await build({entryPoints:['src/app.js'],bundle:true,minify:true,write:false,format:'iife',target:'safari15',charset:'utf8'})
+// Traduction : chaque phrase connue devient $t(…) ; une phrase française oubliée arrête la compilation
+const EN=JSON.parse(fs.readFileSync('i18n/en.json','utf8')),used={'':new Set,explain:new Set},lost=[]
+const SAME=/^(×$|abandonné$|\{0\}: \{1\} contre|\[Event|Mona|Marcel|Zoé|Naïm|Enzo|Tous$|Français|la |le |l’|une $|un $|zéro|[st](a|on) $|Tu$|Il$|les (Blancs|Noirs)|menaçait|créait|attaquait|clouait|( : )?(derrière|devant)|Autre|Rapide|Classique|Corr|Système)/
+const i18n={name:'i18n',setup(b){b.onResolve({filter:/^i18n-en$/},()=>({path:'en',namespace:'i18n'}));b.onLoad({filter:/.*/,namespace:'i18n'},()=>({contents:JSON.stringify(EN),loader:'json'}))
+  b.onLoad({filter:/\/src\/\w+\.js$/},a=>{const f=a.path.split('/').pop(),src=fs.readFileSync(a.path,'utf8');if(f==='i18n.js')return{contents:src,loader:'js'}
+    const sec=f==='explain.js'?'explain':'',has=k=>{const s=sec&&k in EN[sec]?sec:k in EN['']?'':null;if(s!=null)used[s].add(k);return s!=null}
+    if(f!=='tree.js')for(const{key}of scan(src))if(!has(key)&&/[À-ÿ’]| (de|et|la|le|les|des|est|pas|sur|ton|tes|avec|contre) /.test(key)&&!SAME.test(key)&&!SAME.test(key.trim()))lost.push(f+' : '+key)
+    const t=rewrite(src,has,sec);return{contents:(t!==src?"import{$t,$f}from'./i18n.js'\n":'')+t,loader:'js',resolveDir:'src'}})}}
+const r=await build({plugins:[i18n],entryPoints:['src/app.js'],bundle:true,minify:true,write:false,format:'iife',target:'safari15',charset:'utf8'})
+if(lost.length){console.error('Phrases sans traduction :\n'+lost.join('\n'));process.exit(1)}
 const css0=fs.readFileSync('node_modules/chessground/assets/chessground.cburnett.css','utf8')
 const L={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q',king:'k'}
 const pcs=[...css0.matchAll(/piece\.(\w+)\.(\w+)\s*\{\s*background-image:\s*(url\('[^']+'\))/g)].map(m=>`.pc.${m[2][0]}${L[m[1]]}{background-image:${m[3]}}`)
@@ -16,7 +26,7 @@ const html=`<!DOCTYPE html>
 <title>Contrecoup</title>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(fs.readFileSync('logo/tight.svg','utf8'))}">
 <style>:root{--mona:${png('coachs')};--pieces:${png('pieces')};--tp:${png('tampons')};--ic:${png('fins')}}:root[data-theme=clair]{--pieces:${png('pieces-clair')}}${fs.readFileSync('src/style.css','utf8')}${pcs.join('')}.mark{width:32px;height:32px;background:url("data:image/svg+xml,${encodeURIComponent(fs.readFileSync('logo/tight.svg','utf8'))}") center/contain}</style></head><body><div id="app"></div>
-${data('sf-js',fs.readFileSync(B+'.js','utf8'))}${data('sf-wasm',fs.readFileSync(B+'.wasm').toString('base64'))}${data('courses',fs.readFileSync('src/courses.txt','utf8'))}${data('rep',fs.readFileSync('src/repertoire.txt','utf8'))}${data('repx',fs.readFileSync('data/repx.json','utf8'))}${data('book',fs.readFileSync(cache,'utf8'))}
+${data('sf-js',fs.readFileSync(B+'.js','utf8'))}${data('sf-wasm',fs.readFileSync(B+'.wasm').toString('base64'))}${data('courses',fs.readFileSync('src/courses.txt','utf8'))}${data('rep',fs.readFileSync('src/repertoire.txt','utf8'))}${data('courses-en',fs.readFileSync('i18n/courses.en.txt','utf8'))}${data('rep-en',fs.readFileSync('i18n/repertoire.en.txt','utf8'))}${data('repx',fs.readFileSync('data/repx.json','utf8'))}${data('book',fs.readFileSync(cache,'utf8'))}
 <script>${main}</script></body></html>`
 fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/Contrecoup.html',html);console.log((html.length/1e6).toFixed(2)+' Mo')
 // Version à héberger : même page, plus l'installation sur l'écran d'accueil et l'usage hors connexion
