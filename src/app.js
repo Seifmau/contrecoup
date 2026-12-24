@@ -12,7 +12,7 @@ import{cleanGame,cleanSet,chessLink}from'./clean.js'
 import{explain,ouv}from'./explain.js'
 import{face,coach as who,setCoach,coachPick,quip}from'./coach.js'
 import{ending}from'./ending.js'
-import{perf,level,counts,enough,groupOf}from'./level.js'
+import{setRef,lastRating,perf,level,counts,enough,groupOf}from'./level.js'
 import{REP,repView,lessonView,sparView,bookView,bookStep,dueCount,deviation}from'./rep.js'
 const LOUD=['brilliant','great','inaccuracy','mistake','miss','blunder']
 /* ---------- Stockage ---------- */
@@ -61,7 +61,7 @@ const known1=()=>!!(set.user?.trim()||set.cc?.trim()),SITE={li:'Lichess',cc:'che
 export const outcome=(g,c)=>g.h.Result==='1/2-1/2'?'d':g.h.Result==='1-0'?(c==='w'?'v':'l'):g.h.Result==='0-1'?(c==='b'?'v':'l'):null
 const rating=(g,c)=>+g.h[c==='w'?'WhiteElo':'BlackElo']||null
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2}
-const elo=(g,c)=>{const v=c&&perf(g,c);return v?Math.round(v/10)*10:null}
+const elo=(g,c)=>{const v=c&&perf(g,c,c===me(g));return v?Math.round(v/10)*10:null}
 
 /* ---------- Import ---------- */
 async function importText(text,quiet){
@@ -115,7 +115,7 @@ export let route={v:'home'};let ply=0,tab='bilan',line=null,filt='Tous',shown=40
 export function go(v,id,at){clearTimeout(OP.t);clearTimeout(REP.t);live(null);rankStop();route={v,id};line=null;ply=0;tab='bilan';if(v==='game'){const g=cur();bd.flip=mine(g)==='b'||g.side==='b';if(at){ply=at;tab='coups'}}render();scrollTo(0,0);if(v==='game')run()}
 const cur=()=>games.find(g=>g.id===route.id)
 const picker=h('input',{type:'file',accept:'.pgn,.txt',multiple:true,hidden:true,onchange:e=>{importFiles(e.target.files);e.target.value=''}})
-export function render(){document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
+export function render(){setRef(lastRating(games.filter(mine).map(g=>[g,mine(g)])),!!set.cc?.trim()||!set.user?.trim());document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
   root.replaceChildren(header(),({home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
 function header(){const tab=(v,l,on)=>h('button',{'aria-current':on.includes(route.v)?'page':null,onclick:()=>go(v)},l)
   return h('header',{},h('button.logo',{onclick:()=>go('home'),title:'Retour à mes parties'},h('span.mark'),'Contrecoup'),
