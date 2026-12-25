@@ -27,7 +27,6 @@
 "Choisis ton coach": "Choose your coach",
 "Choisir": "Choose",
 "Sauvegarde Contrecoup": "Contrecoup backup",
-"La sauvegarde automatique n'a pas pu écrire dans son fichier. Réactive-la depuis tes parties.": "The automatic backup couldn’t write to its file. Turn it back on from your games.",
 "Sauvegarde automatique activée": "Automatic backup is on",
 "Chrome n’a pas pu créer ce fichier. Choisis un autre dossier, par exemple Documents.": "Chrome couldn’t create this file. Choose another folder, such as Documents.",
 "Sauvegarde automatique réactivée": "Automatic backup is back on",
@@ -984,7 +983,11 @@
 "Je compte tes parties des 6 derniers mois…": "Counting your games from the last 6 months…",
 "Toutes tes parties des 6 derniers mois, tous sites et cadences confondus.": "All your games from the last 6 months, across every site and time control.",
 "Compté sur tes {0} parties importées. ": "Counted from your {0} imported games. ",
-"Compter toutes mes parties": "Count all my games"
+"Compter toutes mes parties": "Count all my games",
+"La sauvegarde automatique n'a pas pu écrire dans son fichier. Réactive-la depuis le tableau de bord.": "Automatic backup couldn’t write to its file. Turn it back on from the dashboard.",
+"Tableau de bord": "Dashboard",
+"Progrès": "Progress",
+"Retour": "Back"
 },
 "explain": {
 "pion": "pawn",
