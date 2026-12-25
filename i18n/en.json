@@ -141,7 +141,6 @@
 "{0} nulle{1}": "{0} draw{1}",
 "{0} trop courte{1}": "{0} too short",
 "Comment c’est calculé": "How this is worked out",
-"Trois mesures combinées selon leur fiabilité : ton classement, tes résultats face au niveau de tes adversaires, et la qualité de tes coups comparée à celle de vrais joueurs à la même cadence. Une partie seule (les carrés) varie beaucoup, la courbe est le bon repère.": "Three measures, combined by how reliable they are: your rating, your results against the level of your opponents, and the quality of your moves compared with real players at the same time control. A single game (the squares) varies a lot; the line is what to look at.",
 "Une partie": "One game",
 "Ton niveau": "Your level",
 "La courbe apparaît à partir de trois parties gagnées ou perdues.": "The line appears after three games won or lost.",
@@ -1001,7 +1000,8 @@
 "Ne plus compter": "Stop counting",
 "Ne pas compter cette partie": "Don’t count this game",
 "Cette partie n’est pas comptée dans ta progression. ": "This game isn’t counted in your progress. ",
-"Pas de nouvelle partie": "No new games"
+"Pas de nouvelle partie": "No new games",
+"Trois mesures combinées selon leur fiabilité : ton classement, tes résultats face au niveau de tes adversaires, et la qualité de tes coups comparée à celle de vrais joueurs à la même cadence. Une partie seule (les carrés) ne fait bouger l’estimation que d’un peu autour de ton niveau. Sur un compte récent, le classement de départ est peu fiable : l’app attend qu’il se stabilise.": "Three measures, combined by how reliable they are: your rating, your results against the level of your opponents, and the quality of your moves compared with real players at the same time control. A single game (the squares) only moves the estimate a little around your level. On a new account the starting rating isn’t reliable, so the app waits for it to settle."
 },
 "explain": {
 "pion": "pawn",

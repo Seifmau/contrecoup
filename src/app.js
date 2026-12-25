@@ -13,7 +13,7 @@ import{cleanGame,cleanSet,chessLink}from'./clean.js'
 import{explain,ouv}from'./explain.js'
 import{face,coach as who,setCoach,coachPick,quips,quipFree,opener,greet}from'./coach.js'
 import{ending}from'./ending.js'
-import{setRef,lastRating,perf,level,counts,enough,groupOf}from'./level.js'
+import{setMine,perf,level,counts,enough,groupOf}from'./level.js'
 import{REP,repView,lessonView,sparView,bookView,bookStep,dueCount,deviation}from'./rep.js'
 const LOUD=['brilliant','great','inaccuracy','mistake','miss','blunder']
 /* ---------- Stockage ---------- */
@@ -121,7 +121,7 @@ export function go(v,id,at){clearTimeout(OP.t);clearTimeout(REP.t);live(null);ra
 const leave=()=>go(route.v==='game'?from:'home')
 const cur=()=>games.find(g=>g.id===route.id)
 const picker=h('input',{type:'file',accept:'.pgn,.txt',multiple:true,hidden:true,onchange:e=>{importFiles(e.target.files);e.target.value=''}})
-export function render(){setRef(lastRating(games.filter(g=>mine(g)&&!g.out).map(g=>[g,mine(g)])),!!set.cc?.trim()||!set.user?.trim());document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
+export function render(){setMine(games.filter(g=>mine(g)&&!g.out).map(g=>[g,mine(g)]),!!set.cc?.trim()||!set.user?.trim());document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
   root.replaceChildren(header(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
 function header(){const tab=(v,l,on)=>h('button',{'aria-current':on.includes(route.v)?'page':null,onclick:()=>go(v)},l)
   return h('header',{},h('button.logo',{onclick:leave,title:route.v==='game'?'Retour':'Tableau de bord'},h('span.mark'),'Contrecoup'),
@@ -220,7 +220,7 @@ function progress(me,short,list){
         now?h('span.dim',{},past&&`${now.v-past.v>=0?'+':'−'}${Math.abs(r10(now.v)-r10(past.v))} en 20 parties, `,`entre ${r10(now.v-1.3*now.sd)} et ${r10(now.v+1.3*now.sd)}`):h('span.dim',{},'Il faut au moins 3 parties gagnées ou perdues.'),
         comp.length>1&&h('div.comp',{},comp.map(([l,v])=>h('div',{},h('span.dim',{},l),h('b',{},String(r10(v)))))),
         (others.length>0||nul>0||short>0)&&h('p.dim.small',{},others.length>0&&`Ailleurs : ${others.map(([k,l])=>`≈ ${r10(l.v)} ${nm1(k)}`).join(', ')}. `,(nul>0||short>0)&&`Non comptées : ${[nul>0&&`${nul} nulle${nul>1?'s':''}`,short>0&&`${short} trop courte${short>1?'s':''}`].filter(Boolean).join(' et ')}.`),
-        h('details.why',{},h('summary',{},'Comment c’est calculé'),h('p.dim.small',{},'Trois mesures combinées selon leur fiabilité : ton classement, tes résultats face au niveau de tes adversaires, et la qualité de tes coups comparée à celle de vrais joueurs à la même cadence. Une partie seule (les carrés) varie beaucoup, la courbe est le bon repère.'))),
+        h('details.why',{},h('summary',{},'Comment c’est calculé'),h('p.dim.small',{},'Trois mesures combinées selon leur fiabilité : ton classement, tes résultats face au niveau de tes adversaires, et la qualité de tes coups comparée à celle de vrais joueurs à la même cadence. Une partie seule (les carrés) ne fait bouger l’estimation que d’un peu autour de ton niveau. Sur un compte récent, le classement de départ est peu fiable : l’app attend qu’il se stabilise.'))),
       GM.length>2?lineChart({height:250,labels:GM.map(([g])=>lab(g)),dots:{name:'Une partie',v:GM.map(([g,c])=>elo(g,c))},lines:[{name:'Ton niveau',v:LV.map(l=>l&&r10(l.v)),c:'var(--s1)'}],onpick:pick}):h('p.dim.well',{},'La courbe apparaît à partir de trois parties gagnées ou perdues.'))),
     regular(),
     box('fou','Précision','.six',h('div.lead2',{},h('b.big-n',{},num(A)+' %'),h('span.dim',{},`sur ${few}`,delta(A,A0,1,' pt'))),
