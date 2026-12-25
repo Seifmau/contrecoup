@@ -1,4 +1,5 @@
 import{splitPgn,parseGame,speed,review,win,matesIn1,pvLine,judge,sanOf,liId,VERSION}from'./core.js'
+import{daysBox,heads,since6}from'./days.js'
 import{analyse,resetPool,live,known,rank,rankStop}from'./engine.js'
 import{epd}from'./core.js'
 import{EN,LANG,NOTE,keep}from'./i18n.js'
@@ -99,7 +100,7 @@ async function pull(max,quiet){
   if(!known1())return settings();if(fetching)return;fetching=true;render();const bad=[];let t=''
   for(const[k,f]of[['user',pullLi],['cc',pullCc]])if(set[k]?.trim())try{t+=(await f(max,quiet)).trim()+'\n\n\n'}catch(e){bad.push(e.message)}
   fetching=false;if(t.trim())await importText(t,quiet);else if(!quiet&&!bad.length)toast('Pas de partie trouvée pour '+[set.user,set.cc].filter(x=>x?.trim()).join(' et '))
-  if(bad.length&&!quiet)toast(bad.join(' '),true);if(route.v==='home')render()}
+  if(bad.length&&!quiet)toast(bad.join(' '),true);if(route.v==='home')render();if(!bad.length)pullHist()}
 
 export async function addGame(pgn,side){const g=parseGame(splitPgn(pgn)[0]);g.added=Date.now();g.side=side;if(!games.some(x=>x.id===g.id)){games.push(g);await save(g);sort()}go('game',g.id)}
 
@@ -171,6 +172,22 @@ function tally(L){const N={v:0,d:0,l:0},E={v:{},l:{}};let k=0;for(const g of L){
   return box('tour','Tes résultats','.six',h('div.lead2',{},h('b.big-n',{},Math.round((N.v+N.d/2)/k*100)+' %'),h('span.dim',{},`des points gagnés, sur ${pl(k,'partie')}`)),
     h('div.vdl',{role:'img','aria-label':[pl(N.v,'victoire'),pl(N.d,NUL),pl(N.l,'défaite')].join(', ')},[['v',N.v],['d',N.d],['l',N.l]].map(([c,n])=>n>0&&h('i.'+c,{style:`flex:${n}`}))),
     h('div.how',{},[['v',N.v,'victoire',how(E.v)],['d',N.d,NUL,''],['l',N.l,'défaite',how(E.l)]].map(([c,n,w,t])=>n>0&&h('div',{},h('i.tp.sm.tp-'+c,{'aria-hidden':'true'}),h('b',{},pl(n,w)),h('span.dim',{},t)))))}
+/* Décompte léger des 6 derniers mois : dates et résultats, sans les coups. Repart de la dernière fois. */
+let hist=null,histBusy=false
+const histWho=()=>[set.user,set.cc].map(x=>(x||'').trim().toLowerCase()).join('|')
+async function pullHist(loud){if(histBusy||!known1())return;histBusy=true;if(route.v==='home')render()
+  const who=histWho(),H=hist?.who===who?{...hist,g:{...hist.g}}:{who,g:{},from:since6(),li:0,cc:0},t0=Date.now(),u=set.user?.trim(),c=set.cc?.trim(),safe=36e5*6
+  try{if(u){const q=new URLSearchParams({moves:'false',max:'3000',since:String(Math.max(since6(),H.li-safe)),perfType:'ultraBullet,bullet,blitz,rapid,classical,correspondence'})
+      Object.assign(H.g,heads(await(await ask(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?${q}`,'Lichess',u,{headers:{Accept:'application/x-chess-pgn'}})).text(),u));H.li=t0}
+    if(c){const{archives=[]}=await(await ask(`https://api.chess.com/pub/player/${encodeURIComponent(c.toLowerCase())}/games/archives`,'chess.com',c)).json(),lim=new Date(Math.max(since6(),H.cc-safe)),ym=lim.getUTCFullYear()*100+lim.getUTCMonth()+1
+      for(const a of archives){const m=/\/(\d{4})\/(\d\d)$/.exec(a);if(!m||+m[1]*100+ +m[2]<ym||!a.startsWith('https://api.chess.com/pub/player/'))continue
+        for(const g of(await(await ask(a,'chess.com',c)).json()).games||[])if(g.rules==='chess'&&g.pgn)Object.assign(H.g,heads(g.pgn,c))}
+      H.cc=t0}
+    H.from=since6();for(const t in H.g)if(+t<H.from)delete H.g[t]
+    if(who===histWho()){hist=H;await setKey('hist',H)}}
+  catch(e){if(loud)toast(e.message,true)}
+  histBusy=false;if(route.v==='home')render()}
+const regular=()=>daysBox(box,games.filter(mine).map(g=>[g.date,outcome(g,mine(g))]),hist?.who===histWho()?hist:null,{busy:histBusy,count:known1()&&(()=>pullHist(true))})
 /* Un encadré du tableau de bord, avec sa petite pièce en pixels */
 const box=(piece,title,cls,...k)=>h('div.panel.box'+cls,{},h('div.ph',{},h('h2',{},title),h('i.px.px-'+piece,{'aria-hidden':'true'})),...k)
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null
@@ -204,6 +221,7 @@ function progress(me,short,list){
         (others.length>0||nul>0||short>0)&&h('p.dim.small',{},others.length>0&&`Ailleurs : ${others.map(([k,l])=>`≈ ${r10(l.v)} ${nm1(k)}`).join(', ')}. `,(nul>0||short>0)&&`Non comptées : ${[nul>0&&`${nul} nulle${nul>1?'s':''}`,short>0&&`${short} trop courte${short>1?'s':''}`].filter(Boolean).join(' et ')}.`),
         h('details.why',{},h('summary',{},'Comment c’est calculé'),h('p.dim.small',{},'Trois mesures combinées selon leur fiabilité : ton classement, tes résultats face au niveau de tes adversaires, et la qualité de tes coups comparée à celle de vrais joueurs à la même cadence. Une partie seule (les carrés) varie beaucoup, la courbe est le bon repère.'))),
       GM.length>2?lineChart({height:250,labels:GM.map(([g])=>lab(g)),dots:{name:'Une partie',v:GM.map(([g,c])=>elo(g,c))},lines:[{name:'Ton niveau',v:LV.map(l=>l&&r10(l.v)),c:'var(--s1)'}],onpick:pick}):h('p.dim.well',{},'La courbe apparaît à partir de trois parties gagnées ou perdues.'))),
+    regular(),
     box('fou','Précision','.six',h('div.lead2',{},h('b.big-n',{},num(A)+' %'),h('span.dim',{},`sur ${few}`,delta(A,A0,1,' pt'))),
       me.length>1?lineChart({height:180,labels,min:0,max:100,unit:' %',dots:{name:'Une partie',v:S.map(s=>s.acc)},lines:[{name:'Moyenne sur 10 parties',v:roll(s=>s.acc),c:'var(--s2)'}],onpick:pick}):h('p.dim.well',{},'La courbe apparaît à partir de deux parties analysées.')),
     box('couche','Erreurs et gaffes','.six',h('div.lead2',{},h('b.big-n',{},num(ER)),h('span.dim',{},'par partie',delta(ER,ER0,1,''))),
@@ -366,6 +384,6 @@ let dg=0;addEventListener('dragenter',e=>{e.preventDefault();dg++;document.body.
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dg=0;document.body.classList.remove('drag');if(e.dataTransfer.files.length)importFiles(e.dataTransfer.files);else{const t=e.dataTransfer.getData('text');if(t)importText(t)}})
 addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.clipboardData.getData('text');if(/\d\.\s*\S/.test(t))importText(t).then(f=>f.length===1&&go('game',f[0].id))})
 ;(async()=>{document.body.append(picker,rest,h('div#toast',{role:'status'}),h('div.veil',{},'Lâche le fichier pour ajouter tes parties'))
-  try{db=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};await OP.load();await REP.load();const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.()}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
+  try{db=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};hist=await tx('set','readonly',s=>s.get('hist'))||null;await OP.load();await REP.load();const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.()}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
   await fixLi();for(const g of games)if(g.evals&&g.rev?.v!==VERSION){g.rev=review(g,g.evals,book);save(g)}
   if(relang())return;look();sort();render();run();if(set.auto&&known1())pull(set.max||30,true)})()
