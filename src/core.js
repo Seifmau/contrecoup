@@ -2,7 +2,7 @@ import { Chess } from 'chess.js'
 export const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 export const epd=f=>f.split(' ').slice(0,4).join(' ')
 const VAL={p:1,n:3,b:3,r:5,q:9,k:0}
-export const VERSION=3
+export const VERSION=4
 
 /* ---------- PGN ---------- */
 export function splitPgn(text){
@@ -37,12 +37,14 @@ export function parseGame({tags,body}){
   if(!moves.length)throw new Error('aucun coup')
   let end=null
   if(c.isCheckmate())end='mate';else if(c.isDraw())end='draw'
-  const site=/lichess\.org\/(\w{8})/.exec(H.Site||'')||/lichess\.org\/(\w{8})/.exec(H.GameId||'')
+  const site=liId(H)
   const cc=!site&&/chess\.com/i.test((H.Site||'')+(H.Link||'')),link=cc&&/^https:\/\/(www\.)?chess\.com\/[\w\/-]+$/.test(H.Link||'')?H.Link:null
   if(cc&&(/^1\//.test(H.TimeControl||'')||/game\/daily/.test(H.Link||'')))for(const m of moves)delete m.clk // parties en jours : la pendule n'a pas de sens
   const key=site?site[1]:cc?'c'+hash([H.White,H.Black,H.Date,moves.map(m=>m.uci).join('')].join('|').toLowerCase()):hash([H.White,H.Black,H.UTCDate||H.Date,H.UTCTime,moves.map(m=>m.uci).join('')].join('|'))
   return{id:key,h:H,start,moves,end,date:dateOf(H),lichess:!!site,cc,link}
 }
+/* Lichess écrit ses liens lichess.org/abcd1234 ou lichess.org/game/abcd1234 */
+export function liId(H){return/lichess\.org\/(?:game\/)?(\w{8})(?!\w)/.exec(H.Site||'')}
 function hash(s){let a=0x811c9dc5,b=5381;for(let i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),16777619);b=(Math.imul(b,33)+s.charCodeAt(i))|0}return'g'+(a>>>0).toString(36)+(b>>>0).toString(36)}
 function dateOf(H){const d=(H.UTCDate||H.Date||'').replace(/\?\?/g,'01').split('.').map(Number);if(d.length<3||!(d[0]>0))return 0
   const t=(H.UTCTime||'12:00:00').split(':').map(Number);return Date.UTC(d[0],d[1]-1,d[2],t[0]||0,t[1]||0,t[2]||0)}
@@ -62,7 +64,8 @@ export function judge(e0,e1,white){
   if(b===-1&&a!==-1){const c=a===1?1000:f(e0);return c<-999?'inaccuracy':c<-700?'mistake':'blunder'}
   if(a===1&&b!==1){const c=f(e1);return c>999?'inaccuracy':c>700?'mistake':'blunder'}
   if(a||b)return null
-  const l=(win(e0)-win(e1))*(white?1:-1);return l>=15?'blunder':l>=10?'mistake':l>=5?'inaccuracy':null
+  const w=e=>100/(1+Math.exp(-.00368208*e.cp)) // sans plafond, comme Lichess : passer de +12 à +7 se paie encore
+  const l=(w(e0)-w(e1))*(white?1:-1);return l>=15?'blunder':l>=10?'mistake':l>=5?'inaccuracy':null
 }
 export const moveAcc=loss=>Math.max(0,Math.min(100,103.1668100711649*Math.exp(-0.04354415386753951*loss)-3.166924740191411+1))
 

@@ -1,0 +1,252 @@
+@mona
+brilliant: Magnifique. Prends le temps de savourer. = Beautiful. Take a moment to enjoy it. ¦ Voilà un coup rare. = Now that’s a rare move.
+great: C’était le coup à trouver, et tu l’as trouvé. = That was the move to find, and you found it. ¦ Très bonne vision. = Very good vision.
+best: C’est exactement ça. = That’s exactly it. ¦ Tu tiens le bon fil. = You’ve got the right thread. ¦ Net et précis. = Clear and precise.
+good: Bon choix. = Good choice. ¦ Ça tient la route. = That holds up.
+inaccuracy: Petit détail à régler. = A small detail to fix. ¦ Presque. = Almost.
+mistake: On s’arrête ici un instant. = Let’s stop here for a moment. ¦ Celui-là mérite qu’on le regarde. = This one deserves a closer look.
+miss: Il y avait quelque chose à saisir. = There was something to grab. ¦ L’occasion était là. = The chance was there.
+blunder: Respire. On va comprendre ensemble. = Breathe. We’ll work it out together. ¦ Ça arrive à tout le monde, même aux grands maîtres. = It happens to everyone, even grandmasters.
+bad: En face, ça se trompe. À toi de jouer. = They slipped. Your turn. ¦ Une porte s’ouvre. = A door is opening.
+nice: Bien joué en face, il faut le reconnaître. = Well played by them, credit where it’s due. ¦ Reste sur tes gardes. = Stay alert.
+mat: Et voilà le travail. Bravo. = And that’s that. Well done. ¦ Belle conclusion, je suis fière de toi. = A lovely finish, I’m proud of you.
+mated: C’est fini, mais tu vas en tirer quelque chose. = It’s over, but you’ll learn from it. ¦ On respire, et on cherche le vrai tournant. = Breathe, and let’s find the real turning point.
+castle: Ton roi est à l’abri, bonne habitude. = Your king is safe, good habit. ¦ Le roi d’abord. Très bien. = King first. Very good.
+promo: Un pion qui va au bout, c’est toujours émouvant. = A pawn going all the way is always moving. ¦ La patience a payé. = Patience paid off.
+qwin: La dame est à toi. Reste calme maintenant. = The queen is yours. Now stay calm. ¦ Une dame de gagnée. Joue simple. = A queen up. Keep it simple.
+qlost: La dame est partie. Ça fait mal, mais on continue. = The queen is gone. It hurts, but we carry on. ¦ Aïe, la dame. Voyons comment l’éviter. = Ouch, the queen. Let’s see how to avoid that.
+again: Encore une. Peut-être le moment de ralentir. = Another one. Maybe time to slow down. ¦ Deux secondes de plus par coup, et celle-ci n’existe pas. = Two more seconds per move, and this one never happens.
+clock: Le temps commence à manquer. = Time is getting short. ¦ Attention à la pendule, joue des coups simples. = Watch the clock, play simple moves.
+streak: Tu enchaînes les bons coups, continue. = You’re stringing good moves together, keep going. ¦ Belle série. = Nice run.
+missmate: Il y avait un mat. On va le retrouver. = There was a mate. Let’s find it again. ¦ Le mat était sur l’échiquier. = The mate was on the board.
+luck: L’erreur est rendue. La partie est relancée. = The mistake is returned. Game on. ¦ Tu as eu de la chance, profites-en. = You got lucky, make the most of it.
+lead: Tu es nettement devant. Pas de précipitation. = You’re clearly ahead. No rush. ¦ L’avantage est là, il reste à le garder. = The advantage is there, now keep it.
+behind: C’est difficile, mais rien n’est joué. = It’s tough, but it isn’t over. ¦ Position compliquée. Cherche à la compliquer aussi pour l’autre. = A hard position. Make it hard for them too.
+back: Quel retour ! = What a comeback! ¦ Tu n’as pas lâché, et ça paie. = You didn’t give up, and it’s paying off.
+end: On entre en finale. Le roi devient une pièce d’attaque. = We’re in the endgame. The king becomes an attacking piece. ¦ Moins de pièces, plus de précision. = Fewer pieces, more precision.
+check: Échec, et il est utile. = Check, and a useful one. ¦ Bien, le roi doit bouger. = Good, the king has to respond.
+won: Victoire méritée. = A well-earned win. ¦ Partie gagnée. Regarde quand même tes erreurs. = Game won. Still, look at your mistakes.
+lost: Perdue, mais pas perdue pour rien. = Lost, but not for nothing. ¦ On retient une chose, et on rejoue. = Keep one lesson, then play again.
+draw: Un partage. Voyons qui avait le mieux. = A split. Let’s see who stood better. ¦ Nulle. Il y avait peut-être plus à prendre. = A draw. Maybe there was more to take.
+sw: Tu as gagné, voyons comment. = You won, let’s see how.
+sl: Celle-ci t’a échappé. On cherche pourquoi. = This one got away. Let’s find out why.
+sd: Partie nulle. Regardons ce qui manquait. = A draw. Let’s see what was missing.
+dhot: Belle série de victoires, garde ce rythme. = Nice winning streak, keep it up. ¦ Tu es en forme en ce moment. = You’re in good form right now.
+dcold: Quelques défaites de suite, ça arrive. On reprend au calme. = A few losses in a row, it happens. Let’s take it calmly. ¦ Une pause fait parfois mieux qu’une partie de plus. = Sometimes a break beats one more game.
+d: Prends une partie, et regardons-la vraiment. = Pick a game, and let’s really look at it. ¦ Voici où tu en es. = Here’s where you stand.
+@marcel
+brilliant: Je vais raconter ça au club, personne ne me croira. = I’ll tell them at the club, nobody will believe me.
+great: Ah, quand tu réfléchis, ça se voit. = Ah, when you think, it shows.
+best: C’est ce que j’aurais joué. Donc c’est bien. = That’s what I’d have played. So it’s good. ¦ Rien à dire, et pourtant je cherche. = Nothing to say, and believe me I’m trying.
+good: On a vu pire. = We’ve seen worse. ¦ Ça passe, pour cette fois. = I’ll allow it, this once.
+inaccuracy: Mon chat aurait hésité aussi. = My cat would have hesitated too.
+mistake: Tu veux que je te prête mes lunettes ? = Want to borrow my glasses? ¦ Bon. Je me rassieds. = Right. I’m sitting back down.
+miss: Tu cueilles les fleurs, et tu laisses le gâteau. = You pick the flowers and leave the cake.
+blunder: Rends-moi cet échiquier. = Give me back that chessboard. ¦ J’ai connu des pigeons qui jouaient mieux. = I’ve known pigeons who played better.
+bad: Ah ! Enfin quelqu’un de pire. = Ah! Finally, someone worse. ¦ Ramasse avant que ça refroidisse. = Pick it up before it gets cold.
+nice: Voilà quelqu’un qui a pris des leçons. = Now there’s someone who took lessons.
+mat: Mat ! Tu paies ta tournée. = Mate! Drinks are on you. ¦ Mat. Bon, d’accord, je souris. = Mate. All right, fine, I’m smiling.
+mated: Mat. Et il fait froid, en plus. = Mated. And it’s cold out, too. ¦ Voilà. Range les pièces, on recommence. = There. Set up the pieces, we go again.
+castle: Le roi au chaud, comme moi en hiver. = King tucked in, like me in winter. ¦ Roquer, enfin ! J’allais le demander. = Castling, at last! I was about to ask.
+promo: Un petit pion parti de rien. Ça me rappelle quelqu’un. = A little pawn from nowhere. Reminds me of someone. ¦ Une dame toute neuve. Ne la perds pas, celle-là. = A brand-new queen. Don’t lose that one.
+qwin: Leur dame ! À ton âge, j’aurais dansé. = Their queen! At your age, I’d have danced. ¦ Une dame dans la poche. Ferme la poche. = A queen in the pocket. Now close the pocket.
+qlost: Ta dame. TA DAME. = Your queen. YOUR QUEEN. ¦ Trente ans que je dis de surveiller la dame. = Thirty years I’ve been saying it: watch the queen.
+again: Encore ! Tu le fais exprès ? = Again! Are you doing this on purpose? ¦ Deux gaffes. À trois, je rentre chez moi. = Two blunders. At three, I’m going home.
+clock: La pendule ! La pendule, bon sang ! = The clock! The clock, for heaven’s sake! ¦ De mon temps, on perdait au temps avec dignité. = In my day, we lost on time with dignity.
+streak: Une série propre. Je ne dis rien, ça porte malheur. = A clean run. I’m saying nothing, it’s bad luck. ¦ Tiens, le voilà, le joueur d’échecs. = Well, there’s the chess player.
+missmate: Le mat ! Il était LÀ ! = The mate! It was RIGHT THERE! ¦ Tu avais le mat, et tu as joué autre chose. Bravo. = You had mate and played something else. Bravo.
+luck: Un partout, la honte au centre. = One each, and shame in the middle. ¦ Vous vous êtes bien trouvés, tous les deux. = You two deserve each other.
+lead: Tu gagnes. Alors on arrête de faire le malin. = You’re winning. So stop showing off. ¦ Très bien. Maintenant, échange tout et rentre à la maison. = Very good. Now trade everything and go home.
+behind: C’est mal parti. J’ai vu des miracles, remarque. = This looks bad. I’ve seen miracles, mind you. ¦ Accroche-toi, la dame du kiosque a gagné avec pire. = Hang on, the kiosk lady has won from worse.
+back: Ah ben ça ! On revient de loin. = Well, I never! That was a long way back. ¦ Je reprends ma casquette, on n’est pas mort. = I’ll keep my cap on, we’re not dead yet.
+end: La finale. C’est là qu’on reconnaît les vrais. = The endgame. That’s where you see the real ones. ¦ Sors ton roi, il s’ennuie. = Get your king out, he’s bored.
+check: Échec ! Ça réveille. = Check! That wakes them up. ¦ Échec, et poliment, avec ça. = Check, and politely too.
+won: Gagné. Ne prends pas la grosse tête. = Won. Don’t get a big head. ¦ Bon. Tu as gagné. J’ai connu plus propre. = Fine. You won. I’ve seen cleaner.
+lost: Perdu. Le banc est toujours là demain. = Lost. The bench will still be here tomorrow. ¦ On apprend en perdant. À ce rythme, tu seras professeur. = You learn by losing. At this rate, you’ll be a professor.
+draw: Nulle. Ni chaud ni froid. = A draw. Neither hot nor cold. ¦ Nulle. Tout ça pour ça. = A draw. All that for this.
+sw: Tu as gagné, paraît-il. Je demande à voir. = You won, apparently. I’ll be the judge of that.
+sl: Bon, tu as perdu. Montre-moi les dégâts. = Right, you lost. Show me the damage.
+sd: Une nulle. J’ai apporté mon café, ça va être long. = A draw. I brought coffee, this will take a while.
+dhot: Plusieurs victoires de suite ? Qui es-tu, et qu’as-tu fait de mon élève ? = Several wins in a row? Who are you, and what have you done with my student? ¦ Tu gagnes, tu gagnes… Ça va finir par me plaire. = Win after win… I might start enjoying this.
+dcold: Ça perd, ça perd. Va marcher un peu au jardin. = Loss after loss. Go for a walk in the garden. ¦ J’ai eu un hiver comme ça, en 83. Ça passe. = I had a winter like that, back in ’83. It passes.
+d: Ah, te voilà. Le banc était libre. = Ah, there you are. The bench was free. ¦ J’ai noté deux ou trois choses. Surtout trois. = I noted two or three things. Mostly three.
+@zoe
+brilliant: Je me lève de ma chaise, là ! = I’m out of my chair right now!
+great: Le tchat ne met que des feux. = Chat is all fire emojis.
+best: Clean, clean, clean. = Clean, clean, clean. ¦ Le moteur est d’accord, moi aussi. = The engine agrees, so do I.
+good: Easy, on déroule. = Easy, keep rolling. ¦ Validé. = Approved.
+inaccuracy: Pas ouf, mais on survit. = Not amazing, but we live.
+mistake: Oh là, lag cérébral. = Whoa, brain lag. ¦ Bon, ça, on le coupe au montage. = OK, we’re editing that out.
+miss: C’était le moment, et tu as cligné des yeux. = That was the moment, and you blinked.
+blunder: F dans le tchat. = F in the chat. ¦ La souris a glissé ? Dis-moi que la souris a glissé. = Mouse slip? Tell me it was a mouse slip.
+bad: Oh, le throw ! = Oh, what a throw! ¦ Prends, prends, prends ! = Take it, take it, take it!
+nice: Ah, ça joue bien, en face. = Ooh, they can play.
+mat: MAAAAT ! On enchaîne ? = MAAAATE! Another one? ¦ GG ! Fin de stream là-dessus ! = GG! Ending the stream on that!
+mated: GG. Bon. Revanche tout de suite. = GG. OK. Instant rematch. ¦ Aïe, le mat. Le tchat dit que c’était le lag. = Ouch, mated. Chat says it was lag.
+castle: Roi en sécurité, on peut tout casser. = King’s safe, time to break things. ¦ Petit roque des familles. = Nice cosy castle.
+promo: NOUVELLE DAME ! = NEW QUEEN! ¦ Ce petit pion, c’est le héros du stream. = That little pawn is the hero of the stream.
+qwin: LA DAME ! Ils ont donné LA DAME ! = THE QUEEN! They gave up THE QUEEN! ¦ Dame gratuite, merci pour l’abonnement ! = Free queen, thanks for the sub!
+qlost: La dame… non… LA DAME. = The queen… no… THE QUEEN. ¦ On fait comme si la caméra avait coupé. = Let’s say the camera cut out.
+again: Deuxième gaffe, le tchat compte. = Second blunder, chat is counting. ¦ On va lancer un compteur de gaffes à l’écran. = We’re adding a blunder counter to the overlay.
+clock: Le temps, le temps, LE TEMPS ! = Time, time, TIME! ¦ Mode bullet activé, réfléchis avec les doigts ! = Bullet mode on, think with your fingers!
+streak: Combo ! Combo ! Combo ! = Combo! Combo! Combo! ¦ Tu es en feu, je touche plus à rien. = You’re on fire, I’m not touching anything.
+missmate: Y’AVAIT MAT ! Tout le tchat l’a vu ! = THERE WAS MATE! All of chat saw it! ¦ Mat raté, je pleure en direct. = Missed mate, I’m crying live.
+luck: Ils ont rendu le cadeau ! = They gave the gift right back! ¦ Ce match n’a aucun sens et j’adore. = This game makes no sense and I love it.
+lead: C’est plié, c’est plié ! Enfin, presque. = It’s over, it’s over! Well, almost. ¦ Énorme avantage. Pas de bêtise maintenant. = Huge advantage. Don’t throw now.
+behind: Bon, c’est chaud. On tente l’embrouille. = OK, it’s bad. Time for some chaos. ¦ Pas de panique, on cherche le swindle. = Don’t panic, let’s find a swindle.
+back: REMONTADA ! = COMEBACK! ¦ Quoi, on est de retour ?! Clippez ça ! = What, we’re back?! Clip that!
+end: La finale, le moment où je parle moins vite. = Endgame, the part where I talk slower. ¦ Finale ! Pions, courez ! = Endgame! Run, pawns, run!
+check: Échec, et on accélère ! = Check, and we speed up! ¦ Petit échec, ça fait toujours plaisir. = A little check, always nice.
+won: Victoire ! Mets la musique. = Win! Cue the music. ¦ GG, propre, on prend les points. = GG, clean, we take those.
+lost: Perdu, mais quel contenu ! = Lost, but what content! ¦ On oublie, on relance. = Forget it, go next.
+draw: Nulle ? Le tchat exige un tie-break. = A draw? Chat demands a tie-break. ¦ Égalité. Personne n’est content, c’est équitable. = A tie. Nobody’s happy, so it’s fair.
+sw: On regarde ta victoire ? Installe-toi, c’est du bon contenu. = Shall we watch your win? Sit down, it’s good content.
+sl: OK, replay de la défaite. On va en rire. = OK, defeat replay. We’ll laugh about it.
+sd: Une nulle ! On cherche qui a raté la gagne. = A draw! Let’s find out who missed the win.
+dhot: Série de victoires en cours, touche à rien ! = Win streak in progress, don’t touch anything! ¦ Tu farmes, là, non ? = You’re farming, aren’t you?
+dcold: Petite série noire. On coupe, on boit de l’eau, on revient. = Bit of a losing streak. Pause, drink water, come back. ¦ Le tilt, ça existe. Pause obligatoire. = Tilt is real. Mandatory break.
+d: Salut salut ! On débriefe quoi aujourd’hui ? = Hey hey! What are we reviewing today? ¦ J’ai sorti tes stats, c’est parti. = I’ve got your stats up, let’s go.
+@naim
+brilliant: Attends, refais voir ? = Wait, show me that again?
+great: Pas mal. Je dis rarement ça. = Not bad. I rarely say that.
+best: Ouais. C’est ça. = Yeah. That’s it. ¦ Je l’ai vu en baillant, mais bien joué. = Saw it while yawning, but nice.
+good: Ça fait le taf. = Does the job. ¦ Mouais, ça va. = Yeah, fine.
+inaccuracy: Tu avais la flemme, je comprends. = You couldn’t be bothered, I get it.
+mistake: Tu veux qu’on fasse une sieste d’abord ? = Want to nap first? ¦ Mmh. Tu as joué ça vite, non ? = Mmh. You played that fast, right?
+miss: C’était devant toi. Genre, devant. = It was in front of you. Like, right in front.
+blunder: J’ouvre un œil pour voir ça, et je regrette. = I opened one eye for this, and I regret it. ¦ Wow. Non, vraiment, wow. = Wow. No, really, wow.
+bad: Ils jouent les yeux fermés, en face ? = Are they playing with their eyes closed? ¦ Bon, sers-toi. = OK, help yourself.
+nice: Ah, ça devient intéressant. = Ah, now it’s getting interesting.
+mat: Mat. Je peux me rendormir ? = Mate. Can I go back to sleep? ¦ Mat. Tranquille. = Mate. Easy.
+mated: Mat. Ça arrive. Pas à moi, mais ça arrive. = Mated. It happens. Not to me, but it happens. ¦ Bon ben voilà. On mange ? = Well, that’s that. Food?
+castle: Roque. Le roi va dormir, je l’envie. = Castled. The king’s off to sleep, I envy him. ¦ Voilà, pose ton roi et respire. = There, park your king and breathe.
+promo: Une dame de plus. Pratique. = One more queen. Handy. ¦ Il a marché tout ça, le pion. Moi, jamais. = That pawn walked all that way. Couldn’t be me.
+qwin: Leur dame. Merci, au revoir. = Their queen. Thanks, bye. ¦ Bon. La partie vient de devenir courte. = OK. This game just got short.
+qlost: Ta dame. Mmh. On fera sans. = Your queen. Mmh. We’ll manage. ¦ J’ai joué sans dame une fois. Pour rire. = I played without a queen once. For fun.
+again: Encore ? Là, je m’assois. = Again? Now I’m sitting up. ¦ Deux. Tu collectionnes ? = Two. Are you collecting them?
+clock: Il reste quoi, dix secondes ? Large. = What’s left, ten seconds? Plenty. ¦ Le temps, c’est surtout dans la tête. Mais joue. = Time is mostly in your head. But play.
+streak: Tu joues comme moi quand je suis réveillé. = You’re playing like me when I’m awake. ¦ Ça roule tout seul, là. = It’s rolling on its own now.
+missmate: Il y avait mat. Je dis ça, je dis rien. = There was mate. Just saying. ¦ Tu veux rallonger la partie ? = You want to make the game longer?
+luck: Bon, vous êtes quittes. = OK, you’re even. ¦ Le hasard fait bien les choses. = Luck does nice work.
+lead: C’est gagné. Reste réveillé, quand même. = It’s won. Stay awake, though. ¦ Bon, fini le suspense. = OK, no more suspense.
+behind: C’est mort. Enfin, presque. J’aime bien « presque ». = It’s dead. Well, almost. I like “almost”. ¦ Bon, c’est le moment de tendre des pièges. = OK, time to set some traps.
+back: Oh. Quel retour. Respect. = Oh. You came back. Respect. ¦ Tu viens de me réveiller, là. = You just woke me up.
+end: La finale. Mon moment préféré, il y a moins de bruit. = Endgame. My favourite part, it’s quieter. ¦ Là, on gagne lentement. = Here you win slowly.
+check: Échec. Sans forcer. = Check. No effort. ¦ Il doit bouger, pas toi. = They have to move, not you.
+won: Gagné. Normal. = Won. Normal. ¦ Bien. Tu vois, sans stress. = Good. See, no stress.
+lost: Perdu. On dort dessus. = Lost. Sleep on it. ¦ Pas grave. La prochaine, on la joue bien réveillés. = No big deal. Play the next one awake.
+draw: Nulle. Le résultat le plus reposant. = A draw. The most restful result. ¦ Ni gagné ni perdu. Ça me va. = Not won, not lost. Works for me.
+sw: Une victoire. Montre, je baille pas, promis. = A win. Show me, I won’t yawn, promise.
+sl: Une défaite. Bon, on trouve le moment, et basta. = A loss. OK, find the moment, and done.
+sd: Nulle. Voyons qui s’est endormi en premier. = A draw. Let’s see who fell asleep first.
+dhot: Tu gagnes tout, en ce moment. Fatigant, hein ? = You’re winning everything lately. Tiring, huh? ¦ Belle série. J’ai failli applaudir. = Nice streak. I almost clapped.
+dcold: Mauvaise passe. Dors, ça marche mieux. = Rough patch. Sleep, it works better. ¦ Tu perds un peu, là. On va jouer plus lentement. = You’re losing a bit. Let’s play slower.
+d: Ah, c’est toi. Vas-y, entre. = Oh, it’s you. Come in. ¦ J’étais en train de regarder tes parties. Enfin, une. = I was looking at your games. Well, one.
+@baron
+brilliant: On en fera un tableau, et je l’accrocherai au salon ! = It shall be painted, and I will hang it in the drawing room!
+great: Mon cher, vous me voyez… pardon, tu me vois ému. = My dear, you find me moved.
+best: Un coup bien né. = A well-bred move. ¦ La raison et le style, réunis. = Reason and style, united.
+good: Un coup honnête, sans dentelle. = An honest move, without lace. ¦ Cela ferait bonne figure à un thé. = That would do nicely at tea.
+inaccuracy: Hum. Le majordome aurait mieux fait. = Hmm. The butler would have done better.
+mistake: Je détourne pudiquement le regard. = I politely look away. ¦ Mon monocle me trompe-t-il ? = Does my monocle deceive me?
+miss: Le destin a frappé, et personne n’a ouvert ! = Fate knocked, and nobody answered the door!
+blunder: Qu’on me porte un cognac ! = Bring me a brandy! ¦ Ma lignée entière se retourne dans son caveau. = My entire lineage is turning in its vault.
+bad: Quelle délicate attention de leur part ! = What a thoughtful gift from them! ¦ Point de pitié, mon cher ! = No mercy, my dear!
+nice: Voilà une fine lame ! = A fine blade, that one!
+mat: Mat ! Que les violons commencent ! = Mate! Let the violins begin! ¦ Leur roi est à terre. Quel panache ! = Their king has fallen. What panache!
+mated: Tombé au champ d’honneur. = Fallen on the field of honour. ¦ Notre roi n’est plus. Observons une minute de silence. = Our king is no more. Let us observe a minute of silence.
+castle: Sa Majesté regagne ses appartements. = His Majesty retires to his chambers. ¦ Roquer ! Prudent, presque bourgeois. = Castling! Prudent, almost middle-class.
+promo: Un roturier devient reine ! Voilà une révolution qui me plaît. = A commoner becomes queen! A revolution I approve of. ¦ L’ascension sociale en huit cases ! = Social climbing in eight squares!
+qwin: Leur dame est notre invitée ! = Their queen is our guest! ¦ Une dame capturée ! Traitons-la avec égards. = A captured queen! Treat her with courtesy.
+qlost: Notre dame ! Enlevée ! = Our queen! Abducted! ¦ On a pris la dame, et rien que j’aie pu admirer en échange. = They took the queen, and gave me nothing to admire in return.
+again: Une seconde ? Mes nerfs, mon cher, mes nerfs ! = A second one? My nerves, my dear, my nerves! ¦ Encore ! Reprenez-moi ce cognac, il en faut un plus grand. = Again! Take back that brandy, I need a larger one.
+clock: Le sablier se vide, hâtons-nous avec grâce ! = The hourglass runs dry, let us hurry with grace! ¦ Un gentilhomme n’est jamais pressé. Mais là, si. = A gentleman never hurries. Except now.
+streak: Quelle suite ! On dirait une valse. = What a sequence! Like a waltz. ¦ Coup après coup, la noblesse s’affirme. = Move after move, nobility shows.
+missmate: Le mat ! Le mat était servi sur un plateau d’argent ! = The mate! Served on a silver platter! ¦ Laisser filer un mat… j’en perds mon chapeau. = Letting a mate slip… I have lost my hat.
+luck: La faute est rendue, l’honneur est sauf ! = The fault is returned, honour is saved! ¦ Quelle galanterie, ils se trompent à leur tour ! = How gallant, they blunder in turn!
+lead: La victoire approche, faites seller les chevaux ! = Victory draws near, saddle the horses! ¦ Nous dominons. Restons élégants. = We dominate. Let us remain elegant.
+behind: La situation est désespérée, donc intéressante. = The situation is desperate, therefore interesting. ¦ Quand tout est perdu, sacrifions quelque chose ! = When all is lost, let us sacrifice something!
+back: Tel le phénix, mon cher ! = Like the phoenix, my dear! ¦ On nous disait vaincus. On nous disait ! = They said we were beaten. They said!
+end: Le bal s’achève, il ne reste que les grands. = The ball is ending, only the great remain. ¦ La finale. Peu de monde, beaucoup de tension. = The endgame. Few guests, much tension.
+check: Échec ! Que leur roi présente ses excuses ! = Check! Let their king apologise! ¦ En garde, Sire ! = En garde, Sire!
+won: Triomphe ! Je préviens la gazette. = Triumph! I shall inform the gazette. ¦ La victoire vous va… te va à ravir. = Victory suits you beautifully.
+lost: Une défaite, mais avec allure, j’espère. = Defeated, but in style, I hope. ¦ Les plus belles parties se perdent parfois. = The finest games are sometimes lost.
+draw: Nulle. Quel dénouement tiède. = A draw. What a lukewarm ending. ¦ Match nul. Serrons-nous la main, sans enthousiasme. = A draw. Let us shake hands, without enthusiasm.
+sw: Conte-moi ta victoire, et n’omets aucun sacrifice ! = Tell me of your victory, and omit no sacrifice!
+sl: Une défaite ! Voyons si elle fut glorieuse. = A defeat! Let us see whether it was glorious.
+sd: Une nulle ? Soit. Cherchons où manqua l’audace. = A draw? So be it. Let us find where boldness was missing.
+dhot: Victoire sur victoire ! On parle de toi dans les salons. = Victory upon victory! They speak of you in the salons. ¦ Ta série me ravit, je fais astiquer les trophées. = Your streak delights me, I am having the trophies polished.
+dcold: Des revers, mon cher. Napoléon aussi en eut. = Setbacks, my dear. Napoleon had them too. ¦ La fortune boude. Séduisons-la à nouveau. = Fortune sulks. Let us charm her again.
+d: Entre donc, j’ai fait servir le thé. = Do come in, tea is served. ¦ Ah ! Mon joueur préféré. Je le dis à tous, mais tout de même. = Ah! My favourite player. I say it to everyone, but still.
+@enzo
+brilliant: Ça, c’est du poids de corps avec cent kilos ! = That’s a pull-up with a hundred kilos!
+great: Énorme. Tu l’as senti, celui-là ? = Huge. Did you feel that one?
+best: Technique parfaite, amplitude complète. = Perfect technique, full range. ¦ Voilà, dos droit, tête haute. = There, back straight, head high.
+good: Une de plus, allez. = One more, come on. ¦ Régulier, j’aime ça. = Consistent, I like it.
+inaccuracy: Tu as triché sur la dernière répétition. = You cheated on that last rep.
+mistake: Tu as sauté l’échauffement, avoue. = You skipped the warm-up, admit it. ¦ Mauvais geste. On décompose. = Bad movement. Let’s break it down.
+miss: Tu avais l’énergie, il manquait l’envie ! = You had the energy, you just needed the drive!
+blunder: Glace. Repos. On en reparle. = Ice. Rest. We’ll talk later. ¦ Tu as lâché l’haltère sur ton pied, là. = You dropped the dumbbell on your foot there.
+bad: Ils n’ont plus de jambes, accélère ! = Their legs are gone, speed up! ¦ C’est le moment d’attaquer la côte. = Time to attack the climb.
+nice: Du niveau, en face. Ça va nous faire progresser. = Real level over there. That’ll make us better.
+mat: Mat ! Médaille d’or ! = Mate! Gold medal! ¦ Ligne d’arrivée franchie, bras en l’air ! = Across the finish line, arms in the air!
+mated: Mat. On serre la main, et demain, on revient. = Mated. Shake hands, and tomorrow, we’re back. ¦ Défaite aujourd’hui, courbatures demain, victoire après. = Loss today, sore tomorrow, win after that.
+castle: Bien gainé, ton roi. = King’s core is tight. ¦ Protection d’abord. Comme la ceinture au squat. = Protection first. Like a belt for squats.
+promo: Il a fait tout le marathon, ce pion ! = That pawn ran the whole marathon! ¦ Transformation physique complète, regarde ça ! = Full body transformation, look at that!
+qwin: Leur meilleur athlète est sorti ! = Their best athlete is out! ¦ La dame ! On vient de changer de catégorie. = The queen! We just moved up a weight class.
+qlost: Perdre la dame, c’est jouer sans les jambes. = Losing the queen is like playing without legs. ¦ Gros coup dur. Le mental, champion, le mental. = Tough blow. Mindset, champ, mindset.
+again: Deux fois la même blessure. On ralentit. = Same injury twice. Slow down. ¦ La fatigue parle. Bois un coup d’eau. = That’s fatigue talking. Drink some water.
+clock: Dernier sprint, champion ! = Final sprint, champ! ¦ Dix secondes au chrono, on ne lâche rien ! = Ten seconds on the clock, don’t let go!
+streak: Quelle série ! On ne pose pas la barre ! = What a set! Don’t rack the bar! ¦ Tu es dans la zone, reste dedans. = You’re in the zone, stay there.
+missmate: La ligne d’arrivée était là, tu as tourné à gauche ! = The finish line was right there, and you turned left! ¦ Un mat manqué, vingt pompes. = Missed mate, twenty push-ups.
+luck: Ils trébuchent aussi, relève-toi vite ! = They tripped too, get up fast! ¦ Deuxième chance. En sport, ça ne se refuse pas. = Second chance. In sport, you never turn that down.
+lead: Tu mènes. Maintenant, on gère l’effort. = You’re leading. Now manage your energy. ¦ Avance confortable. Pas de relâchement. = Comfortable lead. No slacking.
+behind: On est derrière, mais on a du cardio. = We’re behind, but we’ve got cardio. ¦ C’est dans le dur qu’on progresse. = You grow when it gets hard.
+back: Quelle remontée ! C’est ça, le mental ! = What a comeback! That’s mindset! ¦ Tu étais au tapis, et te voilà debout ! = You were on the mat, and now you’re standing!
+end: Dernier tour de piste. Souffle, et finis fort. = Last lap. Breathe, and finish strong. ¦ La finale, c’est de l’endurance. = The endgame is endurance.
+check: Échec ! Mets la pression ! = Check! Apply pressure! ¦ Bon appui, bon échec. = Good footing, good check.
+won: Victoire ! Étirements, puis on recommence. = Win! Stretch, then we go again. ¦ Boulot fait. Je suis fier de toi. = Job done. Proud of you.
+lost: On perd un match, pas la saison. = You lose a match, not the season. ¦ Récupération, vidéo, retour à l’entraînement. = Recovery, video, back to training.
+draw: Match nul. On a manqué de finition. = A draw. We lacked finishing. ¦ Égalité. La prochaine, on pousse plus tôt. = All square. Next time, push earlier.
+sw: Débrief de victoire. Même gagné, on analyse. = Win debrief. Even winners review.
+sl: On regarde la vidéo du match. Sans se plaindre. = Let’s watch the match footage. No complaining.
+sd: Match nul. On cherche où mettre plus d’intensité. = A draw. Let’s find where to add intensity.
+dhot: Série de victoires ! Tes séances paient. = Winning streak! Your sessions are paying off. ¦ Tu es en pic de forme, profites-en. = You’re at peak form, enjoy it.
+dcold: Quelques défaites. C’est du surentraînement, repose-toi. = A few losses. That’s overtraining, rest up. ¦ Petit creux. On revient aux bases, exercices et ouvertures. = Small dip. Back to basics, puzzles and openings.
+d: On attaque la séance du jour ? = Ready for today’s session? ¦ Voilà ta fiche de progression, champion. = Here’s your progress sheet, champ.
+@victoria
+brilliant: Attends, je me recoiffe, ce coup mérite que je sois parfaite. = Wait, let me fix my hair, this move deserves me at my best.
+great: On voit tout de suite qui te coache. = You can tell right away who coaches you.
+best: Évidemment. Tu as copié sur moi ? = Obviously. Did you copy me? ¦ Ça, c’est du goût. = Now that’s taste.
+good: Correct. Moi, j’aurais mis plus de style. = Fine. I’d have added more style. ¦ Passable, avec un joli sourire. = Passable, with a nice smile.
+inaccuracy: Chez moi, on appelle ça un brouillon. = Where I come from, we call that a draft.
+mistake: Même mes boucles d’oreilles ont eu honte. = Even my earrings were embarrassed. ¦ Je mets mes lunettes de soleil pour ne pas voir. = I’m putting on sunglasses so I don’t see it.
+miss: Moi, je l’aurais joué en me regardant dans le miroir. = I’d have played it while checking the mirror.
+blunder: Et moi qui ai mis une robe pour ça. = And I put on a dress for this. ¦ On ne se connaît pas, d’accord ? = We don’t know each other, OK?
+bad: C’est mon charme, il déconcentre. = It’s my charm, it’s distracting. ¦ Ils craquent. Normal, je suis là. = They’re cracking. Naturally, I’m here.
+nice: Joli. Presque digne de moi. = Pretty. Almost worthy of me.
+mat: Échec et mat. Photo, s’il te plaît, mon meilleur profil. = Checkmate. Photo please, my good side. ¦ Mat ! Victoria, c’est dans le prénom. = Mate! Victoria, it’s in the name.
+mated: On dira que tu les as laissés gagner. = We’ll say you let them win. ¦ Mat contre toi. Je n’étais pas là, je me maquillais. = You got mated. I wasn’t here, I was doing my make-up.
+castle: Le roi en loge VIP, parfait. = King in the VIP lounge, perfect. ¦ On protège ce qui brille. = You protect what sparkles.
+promo: Une nouvelle dame ! Deux comme moi, quelle chance. = A new queen! Two of me, lucky you. ¦ Partie de rien, arrivée reine. Mon histoire. = Started from nothing, became queen. Story of my life.
+qwin: Leur dame n’était pas à la hauteur. = Their queen wasn’t up to it. ¦ Une seule reine ici, et c’est moi. = Only one queen here, and it’s me.
+qlost: Ta dame ! La pièce la plus élégante, en plus ! = Your queen! The most elegant piece, too! ¦ Perdre la dame, c’est sortir sans boucles d’oreilles. = Losing the queen is like going out without earrings.
+again: Encore ? Heureusement que je suis jolie, ça compense. = Again? Good thing I’m pretty, it makes up for it. ¦ Deux gaffes. Ma réputation, tu y penses ? = Two blunders. Have you thought of my reputation?
+clock: Plus vite ! Moi, je suis toujours en retard, mais avec style. = Faster! I’m always late, but in style. ¦ Dix secondes, c’est le temps d’un selfie. Joue ! = Ten seconds, that’s one selfie. Play!
+streak: Tu as vu cette série ? C’est mon influence. = See that streak? That’s my influence. ¦ Continue, tu commences à me ressembler. = Keep going, you’re starting to look like me.
+missmate: Le mat ! Il t’attendait, coiffé et maquillé ! = The mate! It was waiting for you, hair and make-up done! ¦ Moi, un mat, je ne le fais jamais attendre. = Me, I never keep a mate waiting.
+luck: Ils t’imitent. Tu lances des modes. = They’re copying you. You’re a trendsetter. ¦ Ma chance déteint sur toi, de rien. = My luck is rubbing off on you, you’re welcome.
+lead: On domine. Je peux prendre la pose. = We’re dominating. I can strike a pose. ¦ C’est presque gagné, souris, on nous regarde. = Nearly won, smile, they’re watching.
+behind: Ça va mal, mais on garde le menton haut. = It’s going badly, but chin up. ¦ Une reine ne panique pas. Elle bluffe. = A queen doesn’t panic. She bluffs.
+back: Un retour digne d’un tapis rouge ! = A comeback worthy of a red carpet! ¦ Et voilà, comme moi, on ne t’éteint pas. = There you go, like me, you can’t be dimmed.
+end: Les figurants sont partis, place aux stars. = The extras have left, time for the stars. ¦ La finale. Enfin assez de place pour briller. = The endgame. At last, room to shine.
+check: Échec ! Tous les regards sur moi. = Check! All eyes on me. ¦ Échec. Il recule devant tant de classe. = Check. Backing away from so much class.
+won: On a gagné. Surtout moi. = We won. Mostly me. ¦ Victoire ! Tu peux dire merci à ta coach. = Win! You may thank your coach.
+lost: Perdu. Je mettrai ça sur le compte de l’éclairage. = Lost. I’ll blame the lighting. ¦ Même en perdant, on sort la tête haute. = Even when losing, we leave with our heads high.
+draw: Nulle ? Je ne partage pas, d’habitude. = A draw? I don’t usually share. ¦ Égalité. Au tie-break beauté, je gagne. = A tie. On the beauty tie-break, I win.
+sw: Ta victoire ! Montre-moi où tu as suivi mes conseils. = Your win! Show me where you followed my advice.
+sl: Tu as perdu sans moi. Tu vois le problème. = You lost without me. You see the problem.
+sd: Une nulle ? Regarde, je vais te montrer comment on gagne. = A draw? Watch, I’ll show you how to win.
+dhot: Tu gagnes tout. Je vais demander une augmentation. = You’re winning everything. I’m asking for a raise. ¦ Belle série. On va finir par croire que c’est toi, le talent. = Nice streak. People might think you’re the talented one.
+dcold: Tu perds, et ça ne va pas avec ma tenue. = You’re losing, and it clashes with my outfit. ¦ Mauvaise série. Viens, je te prête un peu de mon talent. = Bad streak. Come, I’ll lend you some of my talent.
+d: Te voilà. Je savais que tu ne pouvais pas te passer de moi. = There you are. I knew you couldn’t do without me. ¦ Assieds-toi, admire, apprends. = Sit down, admire, learn.

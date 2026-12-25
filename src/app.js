@@ -1,4 +1,4 @@
-import{splitPgn,parseGame,speed,review,win,matesIn1,pvLine,judge,sanOf,VERSION}from'./core.js'
+import{splitPgn,parseGame,speed,review,win,matesIn1,pvLine,judge,sanOf,liId,VERSION}from'./core.js'
 import{analyse,resetPool,live,known,rank,rankStop}from'./engine.js'
 import{epd}from'./core.js'
 import{EN,LANG,NOTE,keep}from'./i18n.js'
@@ -10,7 +10,7 @@ import{bd,buildBoard,mini,place,clearMarks,mark,arrow,addArrow}from'./board.js'
 import{openingsView,courseView,trainView,importStudy,OP,courseFor,openCourse}from'./openings.js'
 import{cleanGame,cleanSet,chessLink}from'./clean.js'
 import{explain,ouv}from'./explain.js'
-import{face,coach as who,setCoach,coachPick,quip}from'./coach.js'
+import{face,coach as who,setCoach,coachPick,quips,quipFree,opener,greet}from'./coach.js'
 import{ending}from'./ending.js'
 import{setRef,lastRating,perf,level,counts,enough,groupOf}from'./level.js'
 import{REP,repView,lessonView,sparView,bookView,bookStep,dueCount,deviation}from'./rep.js'
@@ -20,6 +20,10 @@ export let games=[];let db,set={user:'',cc:'',depth:15,auto:false}
 const openDb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('contrecoup',2);r.onblocked=()=>toast("Ferme les autres onglets de Contrecoup pour terminer la mise à jour.",true);r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('games'))d.createObjectStore('games',{keyPath:'id'});for(const n of['set','train'])if(!has(n))d.createObjectStore(n);if(!has('courses'))d.createObjectStore('courses',{keyPath:'id'})};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>ko(r.error)})
 export const tx=(s,m,f)=>new Promise((ok,ko)=>{if(!db)return ok();const t=db.transaction(s,m),r=f(t.objectStore(s));t.oncomplete=()=>{if(m==='readwrite'&&s!=='set')changed();ok(r?.result)};t.onerror=()=>ko(t.error)})
 const save=g=>tx('games','readwrite',s=>s.put(g))
+/* Parties Lichess enregistrées avant que l'app connaisse les liens lichess.org/game/… : on leur rend leur vrai numéro */
+async function fixLi(){for(const g of [...games]){const m=!g.lichess&&!g.cc&&liId(g.h);if(!m)continue;const old=g.id,twin=games.find(x=>x!==g&&x.id===m[1])
+  try{if(twin&&(twin.evals||!g.evals))games=games.filter(x=>x!==g);else{if(twin)games=games.filter(x=>x!==twin);g.id=m[1];g.lichess=true;await save(g)}
+  if(old!==m[1])await tx('games','readwrite',s=>s.delete(old))}catch(e){console.warn(e)}}}
 const saveSet=()=>tx('set','readwrite',s=>s.put(set,'set'))
 const book=JSON.parse(document.getElementById('book').textContent);book.pos=new Set([...book.pos,...Object.keys(book.names)])
 
@@ -45,7 +49,7 @@ async function pickBk(){try{const h=await showSaveFilePicker({id:'contrecoup',st
 async function wakeBk(){try{if(await bk.h.requestPermission({mode:'readwrite'})==='granted'){bk.ok=true;bk.err=false;await writeBk();if(bk.ok)toast('Sauvegarde automatique réactivée')}}catch{return pickBk()}if(route.v==='home')render()}
 async function restoreText(t){const j=JSON.parse(t);if(j.app!=='contrecoup')throw 0;let n=0
   for(const raw of(Array.isArray(j.games)?j.games:[]).slice(0,5000)){const g=cleanGame(raw);if(!g)continue;const i=games.findIndex(x=>x.id===g.id);if(g.evals)g.rev=review(g,g.evals,book);if(i<0){games.push(g);n++;await save(g)}else if(!games[i].rev&&g.rev&&games[i]!==busy){games[i]=g;await save(g)}}
-  await OP.restore(j);await REP.restore(j.rep);if(!set.user&&!set.cc&&j.set){set={...set,...cleanSet(j.set)};look()}saveSet();sort();document.querySelector('dialog')?.close();render();run();toast(`${n} partie${n>1?'s':''} restaurée${n>1?'s':''}`)}
+  await fixLi();await OP.restore(j);await REP.restore(j.rep);if(!set.user&&!set.cc&&j.set){set={...set,...cleanSet(j.set)};look()}saveSet();sort();document.querySelector('dialog')?.close();render();run();toast(`${n} partie${n>1?'s':''} restaurée${n>1?'s':''}`)}
 async function restorePick(){if(!canFile)return rest.click()
   try{const[h]=await showOpenFilePicker({id:'contrecoup',types:ftype});await restoreText(await(await h.getFile()).text());if(!bk.h&&await h.requestPermission({mode:'readwrite'})==='granted')await useFile(h);if(route.v==='home')render()}
   catch(e){if(e?.name!=='AbortError')toast("Ce fichier n'est pas une sauvegarde Contrecoup.",true)}}
@@ -172,6 +176,8 @@ const box=(piece,title,cls,...k)=>h('div.panel.box'+cls,{},h('div.ph',{},h('h2',
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null
 const spd=s=>EN?{Rapide:String.raw`Rapid`,Classique:String.raw`Classical`,Correspondance:String.raw`Correspondence`,Autre:String.raw`Other`}[s]||s:s
 const RAP={Bullet:'en bullet',Blitz:'en blitz',Rapide:'en rapide',Classique:'en classique',Correspondance:'par correspondance',Autre:''}
+/* Victoires (+) ou défaites (−) d'affilée, en partant de la dernière partie */
+function runOf(L){let n=0;for(const g of L){const c=mine(g),r=c&&outcome(g,c);if(!r)continue;const s=r==='v'?1:r==='l'?-1:0;if(!s||n*s<0)break;n+=s}return n}
 function progress(me,short,list){
   const S=me.map(g=>g.rev[mine(g)]),N=10,last=S.slice(-N),before=S.slice(-2*N,-N)
   const A=avg(last.map(s=>s.acc)),A0=before.length>=5?avg(before.map(s=>s.acc)):null,ok=me.filter(g=>counts(g,mine(g))).map(g=>[g,mine(g)]),grp={}
@@ -191,7 +197,7 @@ function progress(me,short,list){
   const word=weak&&ph.length>1?`En ce moment, c’est ${{ouv:'l’ouverture',milieu:'le milieu de jeu',fin:'la finale'}[weak.k]} qui te coûte le plus : ${num(weak.a)} % de précision.`:'Joue encore quelques parties, et je te dirai où tu perds le plus de points.'
   const L20=me.slice(-20),pick=id=>go('game',id),cn=(...k)=>L20.map(g=>k.reduce((n,x)=>n+(g.rev[mine(g)].counts[x]||0),0))
   return h('section.dash',{},
-    h('div.panel.word',{},face('smile'),h('div.wt',{},h('span.dim',{},who().dash),h('b',{},word)),h('div.row',{},lastBad&&h('button.main',{onclick:()=>go('game',lastBad[0].id,lastBad[1]+1)},'Revoir ma dernière gaffe'),h('button',{onclick:pickCoach},'Changer de coach'))),
+    h('div.panel.word',{},face('smile'),h('div.wt',{},h('span.dim',{},greet(runOf(list))),h('b',{},word)),h('div.row',{},lastBad&&h('button.main',{onclick:()=>go('game',lastBad[0].id,lastBad[1]+1)},'Revoir ma dernière gaffe'),h('button',{onclick:pickCoach},'Changer de coach'))),
     box('roi','Niveau actuel '+(main?nm1(main):''),'.lvl',h('div.lv',{},h('div.lvn',{},h('b.big-n.xl',{},now?'≈ '+r10(now.v):'–'),
         now?h('span.dim',{},past&&`${now.v-past.v>=0?'+':'−'}${Math.abs(r10(now.v)-r10(past.v))} en 20 parties, `,`entre ${r10(now.v-1.3*now.sd)} et ${r10(now.v+1.3*now.sd)}`):h('span.dim',{},'Il faut au moins 3 parties gagnées ou perdues.'),
         comp.length>1&&h('div.comp',{},comp.map(([l,v])=>h('div',{},h('span.dim',{},l),h('b',{},String(r10(v)))))),
@@ -298,7 +304,7 @@ function talkFree(g,k,e){const i=line.i,m=line.m[i],prev=i?line.m[i-1]:g.moves[l
   try{return explain({f0:f,uci:m.uci,prev:capOf(prev),e0,e1:e,k,me:me(g),ply:line.base+i})}catch(e){console.warn(e);return null}}
 const bubble=(mood,k,...kids)=>h('div.mona',{},face(mood,k),h('div.bub',{},...kids))
 const head=(k,san,ev)=>h('div.verdict',{},k?badge(k):h('i.bd.k-forced',{},'…'),h('p',{},h('b',{},fr(san)),k?` est ${K[k][2]}.`:' : calcul en cours…'),ev&&h('span.ev',{},ev))
-const phrases=(x,k,own,n)=>[k&&quip(k,own,n)&&h('p.quip',{},quip(k,own,n)),x?.t.length>0&&h('p',{},x.t.join(' ')),x?.tip&&h('p.tipm',{},h('b',{},'À retenir : '),x.tip)]
+const phrases=(x,q)=>[q&&h('p.quip',{},q),x?.t.length>0&&h('p',{},x.t.join(' ')),x?.tip&&h('p.tipm',{},h('b',{},'À retenir : '),x.tip)]
 /* Combien de coups faisaient mieux, ou aussi bien ? r = tous les coups classés ; best = meilleur coup selon l'analyse */
 function tallyMoves(r,uci,k,best){const me=r.find(x=>x.u===uci),top=['best','great','brilliant'].includes(k);if(!me||r.length<2)return null
   let L=r.filter(x=>x.u!==uci&&(top?x.w>=me.w-1.5:x.w>me.w+1));if(!top&&best&&best!==uci&&!L.some(x=>x.u===best)){const b=r.find(x=>x.u===best);if(b)L.unshift(b)}
@@ -320,17 +326,17 @@ function lineCoach(g,k,e){const out=[],mv=line.m[line.i],hide=line.quiz&&!line.t
   if(line.say)out.push(bubble(line.say.mood,line.k,head(line.k,line.san),...phrases(line.say)))
   else if(hide)out.push(bubble('calm',null,h('p',{},h('b',{},`À toi : trouve mieux que ${fr(g.moves[line.base].san)}.`),' Joue ton coup sur l’échiquier.')))
   else if(mv){const x=talkFree(g,k,e),ok=line.quiz&&!line.given&&line.i===0,good=k==='best'||k==='excellent'
-    out.push(bubble(x?.mood||'calm',k,head(k,mv.san,e&&(e.over||evalTxt(e))),ok&&good&&h('p',{},h('b',{},'Bien trouvé !')),...phrases(x),x&&freeRank(g,mv.uci,k),ok&&k&&!good&&h('p',{},'Tu peux revenir en arrière et réessayer.')))}
+    out.push(bubble(x?.mood||'calm',k,head(k,mv.san,e&&(e.over||evalTxt(e))),ok&&good&&h('p',{},h('b',{},'Bien trouvé !')),...phrases(x,x&&!(ok&&good)&&quipFree(k,!me(g)||mv.color===me(g),line.base+line.i)),x&&freeRank(g,mv.uci,k),ok&&k&&!good&&h('p',{},'Tu peux revenir en arrière et réessayer.')))}
   else out.push(bubble('calm',null,h('p',{},'Joue un coup sur l’échiquier, je te dirai ce que j’en pense.')))
   if(line.m.length)out.push(h('p.pv',{},h('span.dim',{},line.say?'La suite : ':'Ta variante : '),chips(g)))
   if(!hide&&!e?.over&&!line.say)out.push(h('p.pv',{},h('span.dim',{},'Stockfish jouerait : '),e?.pv?pvLine(here(),e.pv).slice(0,6).map((v,i,a)=>h('button.link',{onclick:()=>{line.m=[...line.m.slice(0,line.i+1),...a.slice(0,i+1)];line.i+=i+1;line.free=true;sync()}},fr(v.san))):h('span.dim',{},'calcul…')))
   out.push(h('div.row',{},hide?h('button',{onclick:()=>{line.tried=line.given=true;sync()}},'Voir la solution'):line.say?h('button',{onclick:()=>{const x=line.say;line=null;demo(g,x)},disabled:!!line.auto},line.auto?'Je te montre…':'Rejouer la suite'):[!e?.over&&h('button',{onclick:hint},'Jouer le meilleur coup'),h('button',{'aria-pressed':String(arrows),onclick:()=>{arrows=!arrows;sync()}},arrows?'Masquer la flèche':'Montrer la flèche')]))
   return out}
-function coach(g,r){if(!ply)return[bubble('smile',null,h('p',{},who().go+' ','Avance avec les boutons sous l’échiquier'+(matchMedia('(pointer:coarse)').matches?'':' ou la flèche droite du clavier')+' : je commente chaque coup.')),h('div.row',{},h('button.main',{onclick:nextKey},'Premier moment clé'))]
+function coach(g,r){if(!ply)return[bubble('smile',null,h('p',{},opener(g,me(g))+' ','Avance avec les boutons sous l’échiquier'+(matchMedia('(pointer:coarse)').matches?'':' ou la flèche droite du clavier')+' : je commente chaque coup.')),h('div.row',{},h('button.main',{onclick:nextKey},'Premier moment clé'))]
   if(!r&&!line)return[]
   r=g.rev.moves[ply-1];const m=g.moves[ply-1],e0=g.evals[ply-1],e1=g.evals[ply],bad=['inaccuracy','mistake','miss','blunder'].includes(r.k),x=talk(g,ply-1)
   const m0=ply,base=ply>1?g.moves[ply-2].fen:g.start,pv=e0.pv?.length?pvLine(base,e0.pv).slice(0,8):[]
-  return[bubble(x?.mood||'calm',r.k,head(r.k,m.san,g.end==='mate'&&ply===g.moves.length?'Mat':evalTxt(e1)),...phrases(x,r.k,!me(g)||m.color===me(g),ply),rankLine(base,m.uci,r.k,e0.best,v=>openLine([v],0,ply-1),g.rk?.[ply],o=>{if(o){(g.rk??={})[m0]=o;saveSoon(g)}}),bad&&h('p.dim.small.tight',{},`Chances de gain : de ${Math.round(r.before)} à ${Math.round(r.after)}&nbsp;%.`.replace("&nbsp;","\u00a0"))),
+  return[bubble(x?.mood||'calm',r.k,head(r.k,m.san,g.end==='mate'&&ply===g.moves.length?'Mat':evalTxt(e1)),...phrases(x,quips(g,me(g))[ply-1]),rankLine(base,m.uci,r.k,e0.best,v=>openLine([v],0,ply-1),g.rk?.[ply],o=>{if(o){(g.rk??={})[m0]=o;saveSoon(g)}}),bad&&h('p.dim.small.tight',{},`Chances de gain : de ${Math.round(r.before)} à ${Math.round(r.after)}&nbsp;%.`.replace("&nbsp;","\u00a0"))),
     pv.length>1&&r.k!=='book'&&h('p.pv',{},h('span.dim',{},'Suite conseillée : '),pv.map((v,i)=>h('button.link',{onclick:()=>openLine(pv,i,ply-1)},fr(v.san)))),
     h('div.row',{},x?.demo?.pv.length>0&&h('button.main',{onclick:()=>demo(g,x)},x.demo.l),bad&&h('button'+(x?.demo?'':'.main'),{onclick:()=>{line={m:[],i:-1,base:ply-1,quiz:true};sync()}},'Chercher mieux'),h('button',{onclick:nextKey},'Moment clé suivant'))].filter(Boolean)}
 /* ---------- Fenêtres ---------- */
@@ -361,5 +367,5 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.clipboardData.getData('text');if(/\d\.\s*\S/.test(t))importText(t).then(f=>f.length===1&&go('game',f[0].id))})
 ;(async()=>{document.body.append(picker,rest,h('div#toast',{role:'status'}),h('div.veil',{},'Lâche le fichier pour ajouter tes parties'))
   try{db=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};await OP.load();await REP.load();const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.()}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
-  for(const g of games)if(g.evals&&g.rev?.v!==VERSION){g.rev=review(g,g.evals,book);save(g)}
+  await fixLi();for(const g of games)if(g.evals&&g.rev?.v!==VERSION){g.rev=review(g,g.evals,book);save(g)}
   if(relang())return;look();sort();render();run();if(set.auto&&known1())pull(set.max||30,true)})()

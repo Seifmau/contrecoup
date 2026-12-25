@@ -9,7 +9,7 @@ const i18n={name:'i18n',setup(b){b.onResolve({filter:/^i18n-en$/},()=>({path:'en
     const sec=f==='explain.js'?'explain':'',has=k=>{const s=sec&&k in EN[sec]?sec:k in EN['']?'':null;if(s!=null)used[s].add(k);return s!=null}
     if(f!=='tree.js')for(const{key}of scan(src))if(!has(key)&&/[À-ÿ’]| (de|et|la|le|les|des|est|pas|sur|ton|tes|avec|contre) /.test(key)&&!SAME.test(key)&&!SAME.test(key.trim()))lost.push(f+' : '+key)
     const t=rewrite(src,has,sec);return{contents:(t!==src?"import{$t,$f}from'./i18n.js'\n":'')+t,loader:'js',resolveDir:'src'}})}}
-const r=await build({plugins:[i18n],entryPoints:['src/app.js'],bundle:true,minify:true,write:false,format:'iife',target:'safari15',charset:'utf8'})
+const r=await build({plugins:[i18n],entryPoints:['src/app.js'],loader:{'.txt':'text'},bundle:true,minify:true,write:false,format:'iife',target:'safari15',charset:'utf8'})
 if(lost.length){console.error('Phrases sans traduction :\n'+lost.join('\n'));process.exit(1)}
 const css0=fs.readFileSync('node_modules/chessground/assets/chessground.cburnett.css','utf8')
 const L={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q',king:'k'}
