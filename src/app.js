@@ -1,4 +1,4 @@
-import{splitPgn,parseGame,speed,review,win,pvLine,judge,sanOf,VERSION}from'./core.js'
+import{splitPgn,parseGame,speed,review,win,matesIn1,pvLine,judge,sanOf,VERSION}from'./core.js'
 import{analyse,resetPool,live,known,rank,rankStop}from'./engine.js'
 import{epd}from'./core.js'
 import{EN,LANG,NOTE,keep}from'./i18n.js'
@@ -258,7 +258,7 @@ function free(m){const g=cur()
 function hint(){const e=evAt(cur(),here());if(!e?.best)return;const v=pvLine(here(),[e.best])[0];if(v)free(v)}
 function nextKey(){const g=cur(),i=g.rev.moves.findIndex((r,i)=>i+1>ply&&LOUD.includes(r.k)&&r.k!=='inaccuracy');if(i<0)return toast('C’était le dernier moment clé de la partie');line=null;live(null);ply=i+1;sync()}
 function judgeFree(g){if(!line||line.i<0)return null;const before=line.i?line.m[line.i-1].fen:fenAt(g,line.base),m=line.m[line.i],e0=evAt(g,before),e1=evAt(g,m.fen);if(!e0||m.fen===undefined)return null
-  if(e0.best===m.uci)return'best';if(!e1)return null;const w=m.color==='w';return judge(e0,e1,w)||((win(e0)-win(e1))*(w?1:-1)<=2?'excellent':'good')}
+  if(e0.best===m.uci||m.san?.endsWith('#'))return'best';if(!e1)return null;const w=m.color==='w';return judge(e0,e1,w)||((win(e0)-win(e1))*(w?1:-1)<=2?'excellent':'good')}
 const moveNo=(g,i)=>{const f=g.start.split(' '),k=i+(f[1]==='b'?1:0);return+f[5]+Math.floor(k/2)+(g.moves[i].color==='w'?'. ':'… ')}
 /* Si la variante retombe sur la partie jouée, on revient dans la partie */
 function rejoin(g){if(!line||line.i<0||line.say||line.quiz)return;const q=line.base+line.i+1;if(q<=g.moves.length&&epd(line.m[line.i].fen)===epd(fenAt(g,q))){ply=q;line=null;live(null)}}
@@ -307,7 +307,8 @@ function rankLine(fen,uci,k,best,open,saved,keep){if(!k||k==='book'||k==='forced
   const p=h('p.rank',{},h('span.dim',{},'Je compare avec tous les autres coups…')),fill=o=>{if(!o)return p.remove();const names=o.l.map(u=>pvLine(fen,[u])[0]).filter(Boolean),s=o.n>1,few=o.n<=4
     const t=o.top?(o.n?`${o.n===1?'Un autre coup était':o.n+' autres coups étaient'} aussi bon${s?'s':''}`:'Aucun autre coup ne valait celui-là'):k==='excellent'?`${o.n===1?'Un seul coup faisait':o.n+' coups faisaient'} un peu mieux`:`${o.n===1?'Un seul coup était':o.n+' coups étaient'} meilleur${s?'s':''}`
     p.replaceChildren(...[h('b',{},t),`, sur ${o.t} possibles`,o.n?[few?' : ':', dont ',names.map((v,i)=>[i?i===names.length-1?' et ':', ':'',h('button.link',{title:'Voir ce coup',onclick:()=>open(v)},fr(v.san))])]:'','.'].flat(9))}
-  if(saved)fill(saved);else rank(fen,r=>{const o=tallyMoves(r,uci,k,best);keep?.(o);fill(o)});return p}
+  if(pvLine(fen,[uci])[0]?.san.endsWith('#')){const m=matesIn1(fen),l=m.l.filter(u=>u!==uci);if(m.t<2)return null;fill({n:l.length,t:m.t,l:l.slice(0,4),top:true})}
+  else if(saved)fill(saved);else rank(fen,r=>{const o=tallyMoves(r,uci,k,best);keep?.(o);fill(o)});return p}
 let rkT;const saveSoon=g=>{clearTimeout(rkT);rkT=setTimeout(()=>save(g),1500)}
 /* Joue une suite toute seule sur l'échiquier */
 let demoT

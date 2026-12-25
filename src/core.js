@@ -2,7 +2,7 @@ import { Chess } from 'chess.js'
 export const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 export const epd=f=>f.split(' ').slice(0,4).join(' ')
 const VAL={p:1,n:3,b:3,r:5,q:9,k:0}
-export const VERSION=2
+export const VERSION=3
 
 /* ---------- PGN ---------- */
 export function splitPgn(text){
@@ -97,7 +97,7 @@ export function review(g,evals,book){
     const white=m.color==='w',pov=x=>white?x:100-x
     const before=pov(W[i]),after=pov(W[i+1]),e=evals[i]
     let loss=Math.max(0,before-after)
-    const isBest=m.uci===e.best; if(isBest)loss=0
+    const mated=i===g.moves.length-1&&g.end==='mate',isBest=mated||m.uci===e.best; if(isBest)loss=0 // rien ne vaut mieux qu'un mat
     const key=epd(fens[i+1])
     if(inBook&&book.pos.has(key)){if(book.names[key])opening=book.names[key]}else inBook=false
     const c=new Chess(fens[i]),legal=c.moves().length
@@ -105,10 +105,9 @@ export function review(g,evals,book){
     const cap=mv.captured?VAL[mv.captured]:0
     const second=e.second?pov(win(capped(e.second))):null
     const prev=res[i-1],recapture=prev&&mv.captured&&g.moves[i-1].uci.slice(2,4)===mv.to&&prev.cap
-    const mated=i===g.moves.length-1&&g.end==='mate'
     let k
     const bad=isBest?null:judge(e,evals[i+1],white)
-    if(inBook&&!['mistake','blunder'].includes(bad))k='book'
+    if(inBook&&!mated&&!['mistake','blunder'].includes(bad))k='book'
     else if(legal===1)k='forced'
     else{
       k=isBest?'best':bad||(loss<=2?'excellent':'good')
@@ -125,6 +124,8 @@ export function review(g,evals,book){
   return{v:VERSION,moves:res,w:side('w'),b:side('b'),opening}
 }
 export function sanOf(fen,uci){try{return new Chess(fen).move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]}).san}catch{return null}}
+/* Tous les coups qui matent tout de suite, et le nombre de coups possibles */
+export function matesIn1(fen){const L=new Chess(fen).moves({verbose:true});return{t:L.length,l:L.filter(m=>m.san.endsWith('#')).map(m=>m.from+m.to+(m.promotion||''))}}
 export function pvLine(fen,pv){const c=new Chess(fen),o=[];for(const u of pv){try{const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});o.push({san:m.san,uci:u,fen:c.fen(),color:m.color})}catch{break}}return o}
 
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length
