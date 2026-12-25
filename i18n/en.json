@@ -987,7 +987,21 @@
 "La sauvegarde automatique n'a pas pu écrire dans son fichier. Réactive-la depuis le tableau de bord.": "Automatic backup couldn’t write to its file. Turn it back on from the dashboard.",
 "Tableau de bord": "Dashboard",
 "Progrès": "Progress",
-"Retour": "Back"
+"Retour": "Back",
+"dont {0} non comptée{1}": "{0} not counted",
+"Non comptée": "Not counted",
+"Ne plus compter ou supprimer": "Stop counting or delete",
+"Ne plus compter ou supprimer la partie contre ": "Stop counting or delete the game against ",
+"Cette partie ne compte plus dans ta progression": "This game no longer counts towards your progress",
+"Cette partie compte à nouveau": "This game counts again",
+"Que faire de cette partie ?": "What should happen to this game?",
+"La partie contre {0} n’est pas comptée. Tu peux la compter à nouveau, ou l’effacer avec son analyse.": "The game against {0} isn’t counted. You can count it again, or delete it with its analysis.",
+"Contre {0}. Si tu ne la comptes plus, elle reste dans ta liste avec son analyse, mais ne joue plus sur ton niveau ni sur tes graphiques. Si tu la supprimes, elle disparaît.": "Against {0}. If you stop counting it, it stays in your list with its analysis but no longer affects your level or charts. If you delete it, it’s gone.",
+"Compter à nouveau": "Count it again",
+"Ne plus compter": "Stop counting",
+"Ne pas compter cette partie": "Don’t count this game",
+"Cette partie n’est pas comptée dans ta progression. ": "This game isn’t counted in your progress. ",
+"Pas de nouvelle partie": "No new games"
 },
 "explain": {
 "pion": "pawn",

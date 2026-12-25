@@ -22,7 +22,7 @@ const plural=(n,s,p=s+'s')=>`${n} ${n>1?p:s}`
 /* ---------- Lien avec les parties ---------- */
 const nameOf=g=>(g.rev?.opening||'').split('|')[1]||g.h.Opening||''
 export const courseFor=g=>{const s=mine(g)||'w',n=nameOf(g);return n&&base().find(c=>c.side===s&&c.match.some(m=>n.startsWith(m)))}
-const record=c=>{const L=games.filter(g=>mine(g)===c.side&&c.match?.some(m=>nameOf(g).startsWith(m))&&courseFor(g)===c);if(!L.length)return null
+const record=c=>{const L=games.filter(g=>!g.out&&mine(g)===c.side&&c.match?.some(m=>nameOf(g).startsWith(m))&&courseFor(g)===c);if(!L.length)return null
   return{n:L.length,p:L.reduce((s,g)=>{const o=outcome(g,c.side);return s+(o==='v'?1:o==='d'?.5:0)},0)/L.length*100}}
 
 /* ---------- Études ---------- */

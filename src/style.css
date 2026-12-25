@@ -150,3 +150,6 @@ body[data-v=game] .nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:1
 @media(max-width:760px) and (min-height:720px){body[data-v=game] .review .left{position:sticky;top:0;z-index:6;background:var(--bg)}}
 /* Téléphone à l'horizontale */
 @media(max-height:520px) and (min-width:600px){header{flex-wrap:nowrap}nav{order:0;width:auto;margin-left:14px;margin-right:auto}.review.train .left{padding-top:0}.review,.review.sp,.bk.review{grid-template-columns:minmax(0,calc(100vh - 66px)) minmax(0,1fr);gap:16px;align-items:start}.review .left{margin:0;position:sticky;top:0}header{padding-top:6px;padding-bottom:4px}.side-p{height:auto;min-height:0;margin-top:0}.moves{max-height:none}main{padding-top:4px}.strip{height:26px}.ebar{margin:26px 0}}
+
+.game.out .open{opacity:.55}.lh small{font-size:14px;font-weight:400;color:var(--dim);margin-left:10px}button.danger{color:var(--blunder)}
+@media(max-width:480px){dialog .row.end{flex-wrap:wrap}}

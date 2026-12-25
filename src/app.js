@@ -69,14 +69,14 @@ const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[n>>1]:(s[n
 const elo=(g,c)=>{const v=c&&perf(g,c,c===me(g));return v?Math.round(v/10)*10:null}
 
 /* ---------- Import ---------- */
-async function importText(text,quiet){
+async function importText(text,quiet,pulled){
   if(/^\[StudyName /m.test(text)){try{await importStudy(text)}catch(e){toast(e.message,true)}return[]}
   const parts=splitPgn(text);let add=0,dup=0;const bad=[],fresh=[]
-  for(const p of parts){try{const g=parseGame(p);if(games.some(x=>x.id===g.id)){dup++;continue}g.added=Date.now();games.push(g);fresh.push(g);add++;await save(g)}catch(e){bad.push(e.message)}}
+  for(const p of parts){try{const g=parseGame(p);if(games.some(x=>x.id===g.id)){dup++;continue}if(set.gone?.includes(g.id)){if(pulled)continue;set.gone=set.gone.filter(x=>x!==g.id);saveSet()}g.added=Date.now();games.push(g);fresh.push(g);add++;await save(g)}catch(e){bad.push(e.message)}}
   if(!known1()&&fresh.length>=2){const cc=fresh[0].cc,n={};for(const g of games)if(!!g.cc===!!cc)for(const p of[g.h.White,g.h.Black])if(p&&p!=='?')n[p]=(n[p]||0)+1
     const top=Object.entries(n).sort((a,b)=>b[1]-a[1]);if(top[0]&&top[0][1]>(top[1]?.[1]||0)){set[cc?'cc':'user']=top[0][0];saveSet()}}
-  sort();if(add||!quiet){let m=add?`${add} partie${add>1?'s':''} ajoutée${add>1?'s':''}`:parts.length&&dup?'Ces parties sont déjà dans ton historique':'Aucune partie trouvée dans ce fichier'
-    if(add&&dup)m+=`, ${dup} déjà présente${dup>1?'s':''}`;if(bad.length)m+=`, ${bad.length} ignorée${bad.length>1?'s':''} (${bad[0]})`;toast(m,!add&&!dup)}
+  sort();if(add||!quiet){let m=add?`${add} partie${add>1?'s':''} ajoutée${add>1?'s':''}`:parts.length&&dup?'Ces parties sont déjà dans ton historique':pulled?'Pas de nouvelle partie':'Aucune partie trouvée dans ce fichier'
+    if(add&&dup)m+=`, ${dup} déjà présente${dup>1?'s':''}`;if(bad.length)m+=`, ${bad.length} ignorée${bad.length>1?'s':''} (${bad[0]})`;toast(m,!add&&!dup&&!pulled)}
   if(atHome())render();run();return fresh}
 const sort=()=>games.sort((a,b)=>b.date-a.date||b.added-a.added)
 async function importFiles(fs){let t='';for(const f of fs)t+=await f.text()+'\n\n';const fresh=await importText(t);if(fresh.length===1)go('game',fresh[0].id)}
@@ -99,7 +99,7 @@ async function pullCc(max,quiet){const u=set.cc.trim(),since=quiet&&set.ccFor===
 async function pull(max,quiet){
   if(!known1())return settings();if(fetching)return;fetching=true;render();const bad=[];let t=''
   for(const[k,f]of[['user',pullLi],['cc',pullCc]])if(set[k]?.trim())try{t+=(await f(max,quiet)).trim()+'\n\n\n'}catch(e){bad.push(e.message)}
-  fetching=false;if(t.trim())await importText(t,quiet);else if(!quiet&&!bad.length)toast('Pas de partie trouvée pour '+[set.user,set.cc].filter(x=>x?.trim()).join(' et '))
+  fetching=false;if(t.trim())await importText(t,quiet,true);else if(!quiet&&!bad.length)toast('Pas de partie trouvée pour '+[set.user,set.cc].filter(x=>x?.trim()).join(' et '))
   if(bad.length&&!quiet)toast(bad.join(' '),true);if(atHome())render();if(!bad.length)pullHist()}
 
 export async function addGame(pgn,side){const g=parseGame(splitPgn(pgn)[0]);g.added=Date.now();g.side=side;if(!games.some(x=>x.id===g.id)){games.push(g);await save(g);sort()}go('game',g.id)}
@@ -121,7 +121,7 @@ export function go(v,id,at){clearTimeout(OP.t);clearTimeout(REP.t);live(null);ra
 const leave=()=>go(route.v==='game'?from:'home')
 const cur=()=>games.find(g=>g.id===route.id)
 const picker=h('input',{type:'file',accept:'.pgn,.txt',multiple:true,hidden:true,onchange:e=>{importFiles(e.target.files);e.target.value=''}})
-export function render(){setRef(lastRating(games.filter(mine).map(g=>[g,mine(g)])),!!set.cc?.trim()||!set.user?.trim());document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
+export function render(){setRef(lastRating(games.filter(g=>mine(g)&&!g.out).map(g=>[g,mine(g)])),!!set.cc?.trim()||!set.user?.trim());document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
   root.replaceChildren(header(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
 function header(){const tab=(v,l,on)=>h('button',{'aria-current':on.includes(route.v)?'page':null,onclick:()=>go(v)},l)
   return h('header',{},h('button.logo',{onclick:leave,title:route.v==='game'?'Retour':'Tableau de bord'},h('span.mark'),'Contrecoup'),
@@ -131,7 +131,7 @@ function header(){const tab=(v,l,on)=>h('button',{'aria-current':on.includes(rou
 /* ---------- Palmarès ---------- */
 let pal={k:'brilliant',scope:'all'}
 function palmares(){
-  const all=games.filter(g=>g.rev&&mine(g)),src=pal.scope==='last'?all.slice(0,1):all,L=[]
+  const all=games.filter(g=>g.rev&&mine(g)&&!g.out),src=pal.scope==='last'?all.slice(0,1):all,L=[]
   for(const g of src){const c=mine(g);g.rev.moves.forEach((m,i)=>{if(m.k===pal.k&&g.moves[i].color===c)L.push([g,i])})}
   const seg=(key,o)=>h('div.seg',{role:'group'},o.map(([v,l])=>h('button',{'aria-pressed':String(pal[key]===v),onclick:()=>{pal[key]=v;palN=24;render()}},l)))
   const what=pal.k==='brilliant'?'coup brillant':'très fort coup',pl=pal.k==='brilliant'?'coups brillants':'très forts coups'
@@ -159,14 +159,14 @@ function home(){
   if(!games.length)return welcome()
   const speeds=['Tous',...['Bullet','Blitz','Rapide','Classique','Correspondance','Autre'].filter(s=>games.some(g=>speed(g.h)===s))];if(!speeds.includes(filt))filt='Tous'
   const two=games.some(g=>g.cc)&&games.some(g=>g.lichess);if(!two)plat='all'
-  const list=games.filter(g=>(filt==='Tous'||speed(g.h)===filt)&&(plat==='all'||(plat==='cc')===!!g.cc)),done=list.filter(g=>g.rev&&mine(g)),me=done.filter(g=>enough(g,mine(g))).reverse()
+  const list=games.filter(g=>(filt==='Tous'||speed(g.h)===filt)&&(plat==='all'||(plat==='cc')===!!g.cc)),done=list.filter(g=>g.rev&&mine(g)&&!g.out),aside=list.filter(g=>g.out).length,me=done.filter(g=>enough(g,mine(g))).reverse()
   return h('main',{},
     h('div#queue.queue',{hidden:true},h('span#qt'),h('button.link',{onclick:()=>{paused=!paused;render();run()}},paused?'Reprendre':'Mettre en pause après cette partie')),
     route.v==='home'&&(favNote()||bkNote()),
     (two||speeds.length>2)&&h('div.filters',{},two&&h('div.seg',{role:'group','aria-label':'Site'},[['all','Tous les sites'],['li','Lichess'],['cc','chess.com']].map(([k,l])=>h('button',{'aria-pressed':String(k===plat),onclick:()=>{plat=k;shown=40;render()}},l))),
       speeds.length>2&&h('div.seg',{role:'group','aria-label':'Cadence'},speeds.map(s=>h('button',{'aria-pressed':String(s===filt),onclick:()=>{filt=s;shown=40;render()}},s==='Tous'?'Toutes':spd(s))))),
-    route.v==='games'?h('section',{},h('h2.lh',{},`${list.length} partie${list.length>1?'s':''} jouée${list.length>1?'s':''}`),h('div.list',{},list.slice(0,shown).map(row)),list.length>shown&&h('button',{onclick:()=>{shown+=60;render()}},`Afficher plus (${list.length-shown})`)):
-    me.length?progress(me,done.length-me.length,list):h('section.panel.note',{},known1()?`Ta progression s'affichera ici après l'analyse de tes parties. Pseudo suivi : ${[set.user,set.cc].filter(Boolean).join(' et ')}.`:'Indique ton pseudo pour suivre ta progression.',' ',h('button.link',{onclick:settings},known1()?'Changer de pseudo':'Ajouter mon pseudo')))}
+    route.v==='games'?h('section',{},h('h2.lh',{},`${list.length} partie${list.length>1?'s':''} jouée${list.length>1?'s':''}`,aside>0&&h('small',{},`dont ${aside} non comptée${aside>1?'s':''}`)),h('div.list',{},list.slice(0,shown).map(row)),list.length>shown&&h('button',{onclick:()=>{shown+=60;render()}},`Afficher plus (${list.length-shown})`)):
+    me.length?progress(me,done.length-me.length,list.filter(g=>!g.out)):h('section.panel.note',{},known1()?`Ta progression s'affichera ici après l'analyse de tes parties. Pseudo suivi : ${[set.user,set.cc].filter(Boolean).join(' et ')}.`:'Indique ton pseudo pour suivre ta progression.',' ',h('button.link',{onclick:settings},known1()?'Changer de pseudo':'Ajouter mon pseudo')))}
 /* Combien de parties, et comment elles se finissent */
 function tally(L){const N={v:0,d:0,l:0},E={v:{},l:{}};let k=0;for(const g of L){const c=mine(g),r=c&&outcome(g,c);if(!r)continue;k++;N[r]++;const e=ending(g);if(E[r]&&e?.p)E[r][e.p]=(E[r][e.p]||0)+1}
   if(!k)return null;const NUL=EN?String.raw`draw`:String.raw`nulle`,pl=(n,w)=>`${n} ${w}${n>1?(w.endsWith('s')?'es':'s'):''}`,how=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`${n} ${p}`).join(', ')
@@ -234,15 +234,17 @@ function progress(me,short,list){
 const opp=g=>{const c=mine(g);return(c==='w'?g.h.Black:c==='b'?g.h.White:`${g.h.White} – ${g.h.Black}`)||'?'}
 function row(g){const c=mine(g),r=c&&outcome(g,c),s=c&&g.rev?.[c],o=g.rev?.opening?ouvName(g.rev.opening):g.h.Opening||'',e=ending(g),n=Math.ceil(g.moves.length/2),el=c&&rating(g,c==='w'?'b':'w')
   const how=!e?.t?'Terminée':e.k==='temps'?(r==='v'?'Gagné au temps':r==='l'?'Perdu au temps':'Au temps'):e.t,ic={mat:'mat',abandon:'abandon',temps:'temps',tempsnul:'temps',rep:'rep',quit:'quit'}[e?.k]||(r==='d'?String.raw`nulle`:null)
-  return h('div.game',{},h('button.open',{onclick:()=>go('game',g.id)},h('i.tp.tp-'+(r||'x'),{role:'img','aria-label':{v:'Victoire',l:'Défaite',d:'Nulle'}[r]||g.h.Result||'',title:{v:'Victoire',l:'Défaite',d:'Nulle'}[r]||''}),
+  return h('div.game'+(g.out?'.out':''),{},h('button.open',{onclick:()=>go('game',g.id)},h('i.tp.tp-'+(r||'x'),{role:'img','aria-label':{v:'Victoire',l:'Défaite',d:'Nulle'}[r]||g.h.Result||'',title:{v:'Victoire',l:'Défaite',d:'Nulle'}[r]||''}),
     h('span.g2.g-op',{},h('b',{},c&&h('i.side.'+c,{title:c==='w'?'Tu avais les blancs':'Tu avais les noirs'}),opp(g),el&&h('small',{},String(el))),h('span.dim',{},o||'Ouverture non reconnue')),
     h('span.g2.g-end',{},h('b',{},ic&&h('i.ic.ic-'+ic),how),h('span.dim',{},`${n} coup${n>1?'s':''}`)),
     h('span.g2.g-when',{},h('b',{},day(g.date)),h('span.dim',{},[speed(g.h)!=='Autre'&&spd(speed(g.h)),games.some(x=>x.cc)&&(g.cc?'chess.com':g.lichess&&'Lichess')].filter(Boolean).join(', '))),
     g.rev?[h('span.ks',{},['brilliant','great','mistake','miss','blunder'].map(k=>{const n=c?s.counts[k]:(g.rev.w.counts[k]||0)+(g.rev.b.counts[k]||0);return n?h('span',{},badge(k),String(n)):null})),
-      h('span.nums',{},s?.acc!=null?[h('b',{},num(s.acc)+' %'),h('span.dim',{},!enough(g,c)?'Partie courte':'≈ '+elo(g,c)+' Elo')]:h('span.dim',{},'Analysée'))]
+      h('span.nums',{},s?.acc!=null?[h('b',{},num(s.acc)+' %'),h('span.dim',{},g.out?'Non comptée':!enough(g,c)?'Partie courte':'≈ '+elo(g,c)+' Elo')]:h('span.dim',{},'Analysée'))]
      :g.err?h('span.dim.st',{},'Analyse échouée'):busy===g?h('span.pbar.st',{'data-prog':g.id},h('b',{},'0 %')):h('span.dim.st',{},'En attente')),
-    h('button.x',{title:'Supprimer cette partie','aria-label':'Supprimer la partie contre '+opp(g),onclick:()=>del(g)},'×'))}
-function del(g){dialog('Supprimer cette partie ?',h('p',{},`La partie contre ${opp(g)} et son analyse seront effacées de ton historique.`),[['Supprimer',async()=>{games=games.filter(x=>x!==g);await tx('games','readwrite',s=>s.delete(g.id));render()}]])}
+    h('button.x',{title:'Ne plus compter ou supprimer','aria-label':'Ne plus compter ou supprimer la partie contre '+opp(g),onclick:()=>del(g)},'×'))}
+async function aside(g){g.out=!g.out;await save(g);toast(g.out?'Cette partie ne compte plus dans ta progression':'Cette partie compte à nouveau');render()}
+function del(g){dialog('Que faire de cette partie ?',h('p',{},mine(g)?(g.out?`La partie contre ${opp(g)} n’est pas comptée. Tu peux la compter à nouveau, ou l’effacer avec son analyse.`:`Contre ${opp(g)}. Si tu ne la comptes plus, elle reste dans ta liste avec son analyse, mais ne joue plus sur ton niveau ni sur tes graphiques. Si tu la supprimes, elle disparaît.`):`La partie contre ${opp(g)} et son analyse seront effacées de ton historique.`),
+  [['Supprimer',async()=>{games=games.filter(x=>x!==g);set.gone=[...new Set([...(set.gone||[]),g.id])].slice(-2000);saveSet();await tx('games','readwrite',s=>s.delete(g.id));render()},mine(g)?'.danger':'.main'],mine(g)&&[g.out?'Compter à nouveau':'Ne plus compter',()=>aside(g)]].filter(Boolean))}
 
 /* ---------- Analyse d'une partie ---------- */
 function gameView(){if(tab==='bilan'&&cur().rev&&line){line=null;live(null)}const g=cur(),top=bd.flip?'w':'b',R=g.rev
@@ -260,7 +262,7 @@ function bilan(g){const R=g.rev,cols=['w','b'],nm=c=>g.h[c==='w'?'White':'Black'
     h('tr.bigr',{},h('th',{scope:'row'},'Précision'),cols.map(c=>h('td',{},R[c].acc==null?'–':num(R[c].acc)+' %'))),h('tr.bigr',{},h('th',{scope:'row',title:'Ton niveau de jeu sur cette seule partie, à prendre comme un ordre de grandeur'},'Elo estimé'),cols.map(c=>h('td',{},elo(g,c)?'≈ '+elo(g,c):'–'))),
     h('tr.capr',{},h('th',{scope:'row'},'Pièces mangées'),cols.map(c=>h('td',{},h('span.cap',{},capNodes(g.start,g.moves.at(-1).fen,c))))),
     Object.keys(K).filter(k=>k!=='forced').map(k=>h('tr',{},h('th',{scope:'row'},badge(k),K[k][1]),cols.map(c=>h('td',{},R[c].counts[k]?h('button.link',{title:'Aller au coup',onclick:()=>jump(k,c)},String(R[c].counts[k])):h('span.dim',{},'0')))))),
-    endLine(g),theory(g),key.length>0&&h('button.main',{onclick:()=>{line=null;ply=key[0]+1;tab='coups';render()}},'Revoir les moments clés'))}
+    endLine(g),theory(g),key.length>0&&h('button.main',{onclick:()=>{line=null;ply=key[0]+1;tab='coups';render()}},'Revoir les moments clés'),mine(g)&&h('p.dim',{},g.out&&'Cette partie n’est pas comptée dans ta progression. ',h('button.link',{onclick:()=>aside(g)},g.out?'Compter à nouveau':'Ne pas compter cette partie')))}
 const ouvName=o=>{const n=o.split('|')[1];if(/London System/.test(n))return'Système de Londres';const[f,...v]=n.split(':');return ouv(n).replace(/^(la|le|l’) ?/,'').replace(/^./,c=>c.toUpperCase())+(v.length?` (${v.join(':').trim()})`:'')}
 function endLine(g){const e=ending(g),r=g.h.Result,l=r==='1-0'?'Black':r==='0-1'?'White':null,w=l&&g.h[l==='White'?'Black':'White'],n=e&&`${e.n} coup${e.n>1?'s':''}`;if(!e?.t)return null
   const L=l&&(g.h[l]||'?');return h('p',{},{mat:`${w} gagne par échec et mat en ${n}.`,abandon:`${L} a abandonné après ${n}.`,temps:`${L} a perdu au temps après ${n}.`,quit:`${L} a quitté la partie après ${n}.`}[e.k]||`${e.t}, après ${n}.`)}
@@ -359,7 +361,7 @@ function coach(g,r){if(!ply)return[bubble('smile',null,h('p',{},opener(g,me(g))+
     pv.length>1&&r.k!=='book'&&h('p.pv',{},h('span.dim',{},'Suite conseillée : '),pv.map((v,i)=>h('button.link',{onclick:()=>openLine(pv,i,ply-1)},fr(v.san)))),
     h('div.row',{},x?.demo?.pv.length>0&&h('button.main',{onclick:()=>demo(g,x)},x.demo.l),bad&&h('button'+(x?.demo?'':'.main'),{onclick:()=>{line={m:[],i:-1,base:ply-1,quiz:true};sync()}},'Chercher mieux'),h('button',{onclick:nextKey},'Moment clé suivant'))].filter(Boolean)}
 /* ---------- Fenêtres ---------- */
-function dialog(title,body,acts){const d=h('dialog',{onclose:()=>d.remove()},h('h2',{},title),body,h('div.row.end',{},h('button',{onclick:()=>d.close()},'Annuler'),acts.map(([l,f])=>h('button.main',{onclick:async()=>{if(await f(d)!==false)d.close()}},l))));document.body.append(d);d.showModal();return d}
+function dialog(title,body,acts){const d=h('dialog',{onclose:()=>d.remove()},h('h2',{},title),body,h('div.row.end',{},h('button',{onclick:()=>d.close()},'Annuler'),acts.map(([l,f,k])=>h('button'+(k||'.main'),{onclick:async()=>{if(await f(d)!==false)d.close()}},l))));document.body.append(d);d.showModal();return d}
 const lk=(u,t)=>h('a',{href:u,target:'_blank',rel:'noreferrer'},t)
 function settings(){let cid=who().id;const f=h('div.form',{},
   h('label',{},'Pseudo Lichess',h('input',{id:'s-u',value:set.user,autocomplete:'off',autocapitalize:'off',spellcheck:'false'})),h('label',{},'Pseudo chess.com',h('input',{id:'s-c',value:set.cc||'',autocomplete:'off',autocapitalize:'off',spellcheck:'false'})),
