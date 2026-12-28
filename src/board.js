@@ -3,6 +3,8 @@ import{h,badge}from'./ui.js'
 const NS='http://www.w3.org/2000/svg',F='abcdefgh'
 export const bd={flip:false}
 const squares=(b,flip)=>{for(let i=0;i<64;i++){const f=i%8,r=i>>3,sq=F[flip?7-f:f]+(flip?r+1:8-r);b.append(h('div.sq'+((f+r)%2?'.dk':''),{'data-sq':sq},f===0&&h('u.r',{},sq[1]),r===7&&h('u.f',{},sq[0])))}}
+/* Échiquier vide, sans coordonnées */
+export function blank(flip,fen){const b=h('div.board.czbd',{role:'group','aria-label':'Échiquier sans coordonnées'});squares(b,flip);b.querySelectorAll('u').forEach(u=>u.remove());if(fen){const l=b.appendChild(h('div.pcs',{'aria-hidden':'true'}));for(const[s,p]of parse(fen)){const[x,y]=xy(s,flip);l.append(h('div.pc.'+p,{style:`transform:translate(${x*100}%,${y*100}%)`}))}}return b}
 export function xy(sq,fl=bd.flip){const x=F.indexOf(sq[0]),y=8-+sq[1];return fl?[7-x,7-y]:[x,y]}
 const parse=fen=>{const o=new Map;let r=8,f=0;for(const c of fen.split(' ')[0]){if(c==='/'){r--;f=0}else if(c>'0'&&c<'9')f+=+c;else o.set(F[f++]+r,(c<'a'?'w':'b')+c.toLowerCase())}return o}
 export function mini(fen,flip,uci,k){const b=h('div.board.mini',{'aria-hidden':'true'});squares(b,flip);const l=b.appendChild(h('div.pcs'))
