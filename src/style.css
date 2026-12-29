@@ -167,3 +167,4 @@ body[data-v=game] .nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:1
 .czr1{margin-top:12px;display:grid}.czr1 .main{padding:13px;font-size:16px}@media(max-width:760px){.czr1{margin:10px 14px 0}}
 .czm .face{flex:none;zoom:.7}
 .czbd .pcs{pointer-events:none}.czbd .czno,.czbd .czok{z-index:3}.czbd .czok{opacity:.8}.czv{z-index:5}
+.czk{display:block;font-size:17px}.czbar{position:relative;height:12px;border-radius:6px;background:var(--bg);overflow:hidden}.czbar span{display:block;height:100%;background:var(--s1);border-radius:6px}.cznx{margin:0}.czp .seg{justify-self:start}

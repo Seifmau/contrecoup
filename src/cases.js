@@ -14,7 +14,15 @@ export const CZ={d:{s:'m',r:[]},
 /* Une manche : t = date, s = côté, m = [[case, millisecondes, erreurs] × 10] */
 function clean(x){if(!x||!Array.isArray(x.r))return null;const ok=v=>typeof v==='number'&&isFinite(v)&&v>=0
   return{s:side(x.s),r:x.r.filter(a=>a&&ok(a.t)&&Array.isArray(a.m)&&a.m.length===N&&a.m.every(m=>Array.isArray(m)&&/^[a-h][1-8]$/.test(m[0])&&ok(m[1])&&ok(m[2]))).slice(-500).map(a=>({t:a.t,s:side(a.s),m:a.m.map(m=>[m[0],m[1],m[2]])}))}}
-const mean=a=>a.reduce((t,m)=>t+m[1],0)/a.length,errs=a=>a.reduce((t,m)=>t+m[2],0),sec=(ms,d=2)=>num(ms/1000,d)+' s'
+const mean=a=>a.reduce((t,m)=>t+m[1],0)/a.length,sec=(ms,d=2)=>num(ms/1000,d)+' s'
+/* Indice sans maximum : 1000 divisé par le temps moyen par case, en secondes. Deux fois plus vite = deux fois plus de points.
+   Chaque erreur ajoute 2 secondes à la case. */
+const PEN=2000,avg=a=>a.reduce((x,y)=>x+y,0)/a.length
+export const score=m=>1e6/avg(m.map(x=>x[1]+PEN*x[2]))
+const precise=m=>100*m.filter(x=>!x[2]).length/m.length
+// indice de progression : moyenne des 5 dernières manches, pour lisser la chance
+const idx=(R,i=R.length)=>avg(R.slice(Math.max(0,i-5),i).map(a=>score(a.m)))
+let view='i'
 /* on : attente, 3-2-1, jeu, fin */
 let G={on:'idle'},el=null,tm=0,raf=0
 const stop=()=>{clearTimeout(tm);cancelAnimationFrame(raf)}
@@ -33,13 +41,13 @@ function hit(e){if(G.on!=='play'||!G.t0||e.button)return;e.preventDefault()
   if(sq!==want){G.e++;flash(sq,'czno',sq);return}
   G.m.push([sq,Math.max(1,Math.round((e.timeStamp||performance.now())-G.t0)),G.e]);flash(sq,'czok');if(G.m.length<N){if(!G.V.includes(G.m.length))return next()
     G.on='turn';G.f=!G.f;const o=el.b;el.b=board(G.f);o.replaceWith(el.b);paint();tm=setTimeout(next,700);return}
-  const a={t:Date.now(),s:G.s,m:G.m},old=CZ.d.r.filter(x=>x.s===a.s),best=old.length?Math.min(...old.map(x=>mean(x.m))):null
+  const a={t:Date.now(),s:G.s,m:G.m},old=CZ.d.r.filter(x=>x.s===a.s),best=old.length?Math.max(...old.map(x=>score(x.m))):null
   G={on:'done',a,best,f:G.f};CZ.d.r=[...CZ.d.r,a].slice(-500);CZ.save();render();scrollTo(0,0)}
 const chips=m=>{const t=m.map(x=>x[1]),lo=Math.min(...t),hi=Math.max(...t),done=m.length===N
   return h('ol.czl',{},Array.from({length:N},(_,i)=>{const x=m[i];return h('li'+(!x?'.no':done&&x[1]===lo?'.lo':done&&x[1]===hi?'.hi':''),{},h('b',{},x?x[0]:'–'),h('span',{},x?sec(x[1]):''),x?.[2]>0&&h('small',{},`${x[2]} erreur${x[2]>1?'s':''}`))}))}
 /* Met à jour l'annonce, le voile et la liste sans redessiner l'échiquier, pour ne pas ralentir le jeu */
 function paint(){if(!el)return;const p=G.on==='play',d=G.on==='done',k=G.m?.length||0
-  el.say.replaceChildren(...(p?[h('b.czgo',{},G.L[k]),h('span.dim',{},`${k+1} sur ${N}`)]:G.on==='turn'?[h('b.czh',{},'L’échiquier se retourne'),h('span.dim',{},G.f?'Tu es côté noirs':'Tu es côté blancs')]:d?[h('b.czgo',{},sec(mean(G.a.m))),h('span.dim',{},'en moyenne')]:[h('b.czh',{},G.on==='count'?'Prépare-toi…':'La case s’affichera ici'),h('span.dim',{},G.on==='idle'&&CZ.d.s==='m'?'Le côté change au hasard':(G.on==='count'?G.f:CZ.d.s==='b')?'Tu es côté noirs':'Tu es côté blancs')]))
+  el.say.replaceChildren(...(p?[h('b.czgo',{},G.L[k]),h('span.dim',{},`${k+1} sur ${N}`)]:G.on==='turn'?[h('b.czh',{},'L’échiquier se retourne'),h('span.dim',{},G.f?'Tu es côté noirs':'Tu es côté blancs')]:d?[h('b.czgo',{},String(Math.round(score(G.a.m)))),h('span.dim',{},`points, ${sec(mean(G.a.m))} par case`)]:[h('b.czh',{},G.on==='count'?'Prépare-toi…':'La case s’affichera ici'),h('span.dim',{},G.on==='idle'&&CZ.d.s==='m'?'Le côté change au hasard':(G.on==='count'?G.f:CZ.d.s==='b')?'Tu es côté noirs':'Tu es côté blancs')]))
   el.veil.hidden=p||d||G.on==='turn';el.b.append(el.veil);el.veil.replaceChildren(...(G.on==='count'?[h('b',{},String(G.n))]:G.on==='idle'?[h('button.main',{onclick:startCases},'Commencer')]:[]))
   el.list.replaceChildren(chips(d?G.a.m:G.m||[]))}
 function board(f,bare){const b=blank(f,bare?null:START);b.addEventListener('pointerdown',hit);return b}
@@ -48,16 +56,22 @@ export function casesView(){const s=G.on==='idle'?CZ.d.s:G.on==='done'?G.a.s:G.s
   el={b,say:h('div.czs',{role:'status','aria-live':'assertive'}),veil:h('div.czv'),list:h('div')};
   if(d)for(const[q,t]of G.a.m){const c=b.querySelector(`[data-sq=${q}]`);c.classList.add('czr');c.append(h('b.czt',{},q),h('i.czn',{},num(t/1000,1)))}
   paint()
-  const M=R.map(a=>mean(a.m)),best=M.length?Math.min(...M):null,l10=R.slice(-10),slow=slowest(R),t=(l,v)=>h('div',{},h('span.dim',{},l),h('b',{},v))
-  let msg=null;if(d){const m=mean(G.a.m),e=errs(G.a.m);msg=G.best==null?'Première manche. Refais-en une pour voir si tu progresses.':m<G.best-5?`Nouveau record ! Tu gagnes ${sec(G.best-m)} par case.`:m<G.best?'Nouveau record, de très peu !':m<G.best*1.1?'Tout près de ton record.':e>=3?'Va un peu moins vite : les erreurs coûtent plus cher que la réflexion.':`Ton record est de ${sec(G.best)} de moyenne.`}
+  const M=R.map(a=>mean(a.m)),P=R.map(a=>score(a.m)),n=R.length,now=n?Math.round(idx(R)):0,was=n>=10?Math.round(idx(R,n-5)):null,first=n>=10?Math.round(idx(R,5)):null,lo=Math.floor(now/100)*100,l5=R.slice(-5),slow=slowest(R),t=(l,v)=>h('div',{},h('span.dim',{},l),h('b',{},v)),pc=v=>Math.round(v)+' %'
+  let msg=null;if(d){const m=G.a.m,v=Math.round(score(m)),b=G.best==null?null:Math.round(G.best),q=precise(m)
+    msg=b==null?'Première manche. Refais-en une pour voir si tu progresses.':v>b?`Nouveau record : ${v}, contre ${b} avant.`:q<80?'Va un peu moins vite : chaque erreur te coûte 2 secondes.':q===100&&mean(m)>2500?'Aucune erreur. Tu peux accélérer un peu.':v>=b*.95?`Tout près de ton record, ${b}.`:`Ton record est de ${b}.`}
   return h('main.cz',{},h('div.left',{},el.say,b,d&&h('div.czr1',{},h('button.main',{onclick:startCases},'Rejouer'))),
     h('div.czp',{},h('section.panel.box',{},h('div.ph',{},h('h2',{},d?'Ta manche':'Trouve la case')),
         d?h('div.czm',{},face('smile'),h('b',{},msg)):!busy&&h('p.dim',{},'Une case s’affiche, par exemple e4. Clique dessus le plus vite possible : l’échiquier n’a pas de coordonnées. Une manche compte 10 cases, et en mode mélangé l’échiquier se retourne de temps en temps.'),
-        d&&h('div.comp',{},t('La plus rapide',sec(Math.min(...G.a.m.map(x=>x[1])))),t('La plus lente',sec(Math.max(...G.a.m.map(x=>x[1])))),t('Erreurs',String(errs(G.a.m)))),
+        d&&h('div.comp',{},t('La plus rapide',sec(Math.min(...G.a.m.map(x=>x[1])))),t('La plus lente',sec(Math.max(...G.a.m.map(x=>x[1])))),t('Précision',pc(precise(G.a.m)))),
         el.list,
         !busy&&h('div.row.czb',{},h('div.seg',{role:'group','aria-label':'Ton côté'},[['m','Mélangé'],['w','Blancs'],['b','Noirs']].map(([v,l])=>h('button',{'aria-pressed':String(s===v),onclick:()=>{CZ.d.s=v;CZ.save();G={on:'idle'};render()}},l)))),
         busy&&h('button',{onclick:()=>{leaveCases();render()}},'Arrêter la manche')),
       R.length>0&&h('section.panel.box',{},h('div.ph',{},h('h2',{},s==='m'?'Ta progression, mélangé':s==='b'?'Ta progression, côté noirs':'Ta progression, côté blancs')),
-        h('div.comp',{},t('Record',sec(best)),t(l10.length<2?'Moyenne':`Moyenne, ${l10.length} manches`,sec(l10.reduce((x,a)=>x+mean(a.m),0)/l10.length)),t('Manches',String(R.length))),
-        R.length>1?lineChart({height:170,labels:R.slice(-60).map((a,i)=>({t:day(a.t),d:day(a.t),id:i})),fmt:v=>num(v/1000,1)+' s',lines:[{name:'Temps moyen par case',v:M.slice(-60),c:'var(--s2)'}]}):h('p.dim.well',{},'La courbe apparaît à partir de deux manches.'),
-        slow.length===3&&h('p.dim',{},'Les cases qui te ralentissent : ',h('b.ink',{},slow.map(([q,t])=>`${q} (${sec(t,1)})`).join(', '))))))}
+        h('div.lead2',{},h('b.big-n.xl',{},String(now)),h('span.dim',{},first!=null&&first!==now&&h('b.ink.czk',{},`${now>first?'+':'−'}${Math.abs(Math.round((now/first-1)*100))} % depuis tes débuts`),was!=null&&h('span.delta',{},now===was?'comme les 5 manches d’avant':`${now>was?'+':'−'}${Math.abs(now-was)} par rapport aux 5 manches d’avant`),n<5?`sur ${n} manche${n>1?'s':''}`:'sur tes 5 dernières manches')),
+        h('div.czbar',{role:'img','aria-label':`Prochain palier : ${lo+100}`},h('span',{style:`width:${now-lo}%`})),
+        h('p.dim.small.cznx',{},`Prochain palier : ${lo+100}. Encore ${lo+100-now} point${lo+100-now>1?'s':''}.`),
+        h('div.comp.c2',{},t('Record',String(Math.round(Math.max(...P)))),t('Temps moyen',sec(avg(l5.map(a=>mean(a.m))))),t('Précision',pc(avg(l5.map(a=>precise(a.m))))),t('Manches',String(n))),
+        n>1&&h('div.seg',{role:'group','aria-label':'Courbe'},[['i','Indice'],['t','Temps']].map(([v,l])=>h('button',{'aria-pressed':String(view===v),onclick:()=>{view=v;render()}},l))),
+        n>1?(L=>view==='i'?lineChart({height:180,labels:L,fmt:v=>String(Math.round(v)),dots:{name:'Une manche',v:P.slice(-60)},lines:[{name:'Ton indice',v:R.map((_,i)=>idx(R,i+1)).slice(-60),c:'var(--s1)'}]}):lineChart({height:180,labels:L,fmt:v=>num(v/1000,1)+' s',lines:[{name:'Temps moyen par case',v:M.slice(-60),c:'var(--s2)'}]}))(R.slice(-60).map((a,i)=>({t:day(a.t),d:day(a.t),id:i}))):h('p.dim.well',{},'La courbe apparaît à partir de deux manches.'),
+        slow.length===3&&h('p.dim',{},'Les cases qui te ralentissent : ',h('b.ink',{},slow.map(([q,t])=>`${q} (${sec(t,1)})`).join(', '))),
+        h('details.why',{},h('summary',{},'Comment c’est calculé'),h('p.dim.small',{},'Ton indice est 1000 divisé par ton temps moyen par case : 3 s donnent 333 points, 2 s donnent 500, 1 s donne 1000. Si tu vas deux fois plus vite, il double, et il n’a pas de maximum. Chaque erreur ajoute 2 secondes à la case. Il est calculé sur tes 5 dernières manches.')))))}
