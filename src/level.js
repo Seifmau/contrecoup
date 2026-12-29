@@ -7,7 +7,7 @@ let ref=null,ccScale=true,anchors=new Map // ref : niveau actuel de l'utilisateu
 /* Une partie seule déplace l'estimation autour du niveau connu : un peu vers le haut (une partie propre arrive à tout le monde),
    nettement plus vers le bas quand les coups sont mauvais. MID recentre pour que la moyenne reste égale au niveau. */
 const UP=[.2,150],DOWN=[.38,430],MID=25
-let known=false,disp='cc' // known : au moins un vrai classement ; disp : échelle affichée, cc | li | site
+let known=false,disp='li' // known : au moins un vrai classement ; disp : échelle affichée, cc | li | site
 // partie sans site connu (entraînement, PGN collé) : même échelle que le compte de l'utilisateur, chess.com par défaut
 const cc=g=>g.cc||(!g.lichess&&!/lichess/i.test(g.h.Site||'')&&ccScale)
 const pool=L=>{let a=0,b=0;for(const[x,s]of L){a+=x/s**2;b+=1/s**2}return a/b}
@@ -27,7 +27,7 @@ const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1]
 /* Un compte récent démarre avec un classement qui ne veut rien dire (souvent 800 à 1500), puis tombe ou monte par grands sauts.
    Pour chaque partie on prend donc le classement des parties suivantes, et on s'y fie d'autant moins qu'il bouge encore.
    G = [[partie, camp]…] de l'utilisateur, la plus récente en premier. */
-export function setMine(G,scale,d='cc'){ccScale=scale;disp=d;known=false;anchors=new Map;ref=null;const by={};let last=null
+export function setMine(G,scale,d='li'){ccScale=scale;disp=d;known=false;anchors=new Map;ref=null;const by={};let last=null
   for(const x of[...G].reverse())if(R(...x))(by[groupOf(x[0])]??=[]).push(x)
   for(const L of Object.values(by)){const r=L.map(([g,c])=>li(R(g,c),g)),J=L.map(([g,c],i)=>i?Math.max(Math.abs(D(g,c)),Math.min(400,Math.abs(R(g,c)-R(...L[i-1])))):Math.abs(D(g,c)))
     L.forEach(([g,c],i)=>{const next=r.slice(i,i+8),jl=J.slice(Math.max(1,i-2),i+8).filter(Boolean),m=jl.length?med(jl):D(g,c)?Math.abs(D(g,c)):30,sd=Math.max(45,Math.min(600,5*m))

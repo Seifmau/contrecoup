@@ -84,8 +84,8 @@ export const mine=g=>{const N=names(g),is=p=>N.includes((p||'').toLowerCase());r
 const known1=()=>!!(set.user?.trim()||set.cc?.trim()),SITE={li:'Lichess',cc:'chess.com'}
 export const outcome=(g,c)=>g.h.Result==='1/2-1/2'?'d':g.h.Result==='1-0'?(c==='w'?'v':'l'):g.h.Result==='0-1'?(c==='b'?'v':'l'):null
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2}
-const scale=()=>['li','site'].includes(set.scale)?set.scale:'cc'
-/* Échelle de l'Elo affiché : chess.com par défaut, celle du site de la partie, ou celle choisie dans les réglages */
+const scale=()=>['cc','site'].includes(set.scale)?set.scale:'li'
+/* Échelle de l'Elo affiché : Lichess par défaut, celle du site de la partie, ou celle choisie dans les réglages */
 const unit=g=>twin(1000,g).cc?'chess.com':'Lichess',elo2=(v,g)=>Math.round(twin(v,g).v/10)*10
 const elo=(g,c)=>{const v=c&&perf(g,c,c===me(g));return v?Math.round(v/10)*10:null}
 
@@ -437,7 +437,7 @@ function settings(){let cid=who().id;const f=h('div.form',{},
   h('label',{},"Précision de l'analyse",h('select',{id:'s-d'},[[12,'Rapide'],[15,'Normale'],[18,'Profonde, plus lente']].map(([n,l])=>h('option',{value:String(n),selected:set.depth===n},l)))),
   h('label.chk',{},h('input',{type:'checkbox',id:'s-a',checked:!!set.auto}),"Chercher mes nouvelles parties à chaque ouverture"),
   h('label',{},'Langue',h('select',{id:'s-l'},[['fr','Français'],['en','English']].map(([v,l])=>h('option',{value:v,selected:LANG===v},l)))),
-  h('label',{},'Elo affiché',h('select',{id:'s-e'},[['cc','Échelle chess.com'],['li','Échelle Lichess'],['site','Celle du site de chaque partie']].map(([v,l])=>h('option',{value:v,selected:scale()===v},l)))),
+  h('label',{},'Elo affiché',h('select',{id:'s-e'},[['li','Échelle Lichess'],['cc','Échelle chess.com'],['site','Celle du site de chaque partie']].map(([v,l])=>h('option',{value:v,selected:scale()===v},l)))),
   h('label',{},'Notation des coups',h('select',{id:'s-n'},[['fr','Française (Cf3, Dd4)'],['en','Anglaise (Nf3, Qd4)']].map(([v,l])=>h('option',{value:v,selected:NOTE===v},String(l))))),
   h('label',{},'Thème',h('select',{id:'s-t'},[['sombre','Sombre'],['clair','Clair'],['auto','Comme mon appareil']].map(([v,l])=>h('option',{value:v,selected:(set.theme||'sombre')===v},l)))),
   h('div.fs',{},h('span',{},'Ton coach'),coachPick(cid,x=>cid=x)),
