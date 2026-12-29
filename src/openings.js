@@ -2,7 +2,6 @@ import{cleanCourse,cleanTrain,studyLink}from'./clean.js'
 import{K,$,h,fr,num,toast}from'./ui.js'
 import{bd,buildBoard,mini,place,clearMarks,mark,arrow}from'./board.js'
 import{builtin,studyToCourse}from'./tree.js'
-import{tabs}from'./rep.js'
 import{lessonText}from'./i18n.js'
 import{tx,games,mine,outcome,route,go,render}from'./app.js'
 const DAY=864e5,GAP=[1,3,7,16,35,70]
@@ -48,7 +47,7 @@ export function openingsView(){
   const d=due(),B=base(),worst=B.map(c=>[c,record(c)]).filter(([,r])=>r&&r.n>=3).sort((a,b)=>a[1].p-b[1].p)[0]
   const grp=(t,L)=>L.length>0&&h('section',{},h('h2',{},t),h('div.cards',{},L.map(card)))
   const have=id=>OP.mine.some(c=>c.id==='s'+id)
-  return h('main',{},tabs('library'),
+  return h('main',{},
     h('div.head',{},h('h1',{},'Autres ouvertures'),d.length>0&&h('button.main',{onclick:()=>review(d)},`Réviser ${plural(d.length,'ligne')}`)),
     worst&&h('section.panel.note',{},`À travailler en priorité : ${worst[0].name}. Tu y marques ${Math.round(worst[1].p)} % des points sur ${worst[1].n} parties. `,h('button.link',{onclick:()=>openCourse(worst[0])},'Ouvrir le cours')),
     grp('Avec les blancs',B.filter(c=>c.side==='w')),grp('Avec les noirs',B.filter(c=>c.side==='b')),grp('Mes cours ajoutés',OP.mine),

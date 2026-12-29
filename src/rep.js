@@ -51,12 +51,12 @@ const no=(p,i)=>{const m=p[i];return Math.floor(i/2)+1+(m.color==='w'||i%2===0?'
 const line=(p,a=0,b=p.length)=>p.slice(a,b).map((m,i)=>((a+i)%2===0?no(p,a+i):i===0?Math.floor((a+i)/2)+1+'… ':'')+fr(m.san)).join(' ')
 
 /* ---------- Page du parcours ---------- */
-export const tabs=on=>h('div.seg.sub',{role:'group'},[['openings','Mon parcours'],['spar','Adversaire'],['book','Le livre'],['library','Autres ouvertures']].map(([v,l])=>h('button',{'aria-pressed':String(v===on),onclick:()=>{if(v==='spar')SP=null;go(v)}},l)))
+export const sparring=()=>!!SP,noSpar=()=>{SP=null}
 export function repView(){const all=cardsOf(),got=all.filter(([s,k])=>card(s,k)),firm=got.filter(([s,k])=>card(s,k).l>=4),due=dueCards(),nx=nextStep(),N=nx&&step(nx)
   const key=N&&(N.lines[0]?{fen:N.lines[0].moves.at(-1).fen,uci:null}:{fen:HOUSE[N.side].fen})
   const next=N&&h('div.hero',{},h('div.hb',{},mini(key.fen,N.side==='b')),h('div.ht',{},h('span.dim',{},`Étape ${ORDER.indexOf(nx)+1} sur ${ORDER.length}`,h('i.side.'+N.side,{style:'margin:0 0 0 10px'})),h('h1',{},N.name),h('p',{},N.idea),h('div.row',{},h('button.main.lg',{onclick:()=>startStep(nx)},'Commencer'),nx==='bw'&&h('button.link.dim',{onclick:()=>go('book')},'Voir tout le répertoire'))))
   const rev=due.length>0&&h('section.panel.due',{},h('div',{},h('b',{},`${plural(due.length,'coup')} à revoir aujourd’hui`),h('p.dim',{},`Environ ${plural(Math.max(1,Math.round(due.length*6/60)),'minute')}. Revoir au bon moment, c’est ce qui fait retenir par cœur.`)),h('button.main',{onclick:()=>startReview(due)},'Réviser'))
-  return h('main',{},tabs('openings'),rev,next||h('div.head',{},h('h1',{},'Parcours terminé')),
+  return h('main',{},rev,next||h('div.head',{},h('h1',{},'Parcours terminé')),
     got.length>0&&h('section.mem',{},h('div.membar',{role:'img','aria-label':`${got.length} coups appris sur ${all.length}, ${firm.length} bien ancrés`},h('span.firm',{style:`width:${firm.length/all.length*100}%`}),h('span.got',{style:`width:${(got.length-firm.length)/all.length*100}%`})),
       h('p',{},h('b',{},plural(got.length,'coup appris','coups appris')),` sur ${all.length}${firm.length?`, dont ${plural(firm.length,'bien ancré','bien ancrés')}`:''}.`,h('span.dim',{},' Un coup est ancré quand tu l’as retrouvé plusieurs fois, à des semaines d’écart.')),
       h('div.row',{},got.length>=6&&h('button',{onclick:startClock},`2 minutes chrono${REP.d.best?`, record ${REP.d.best}`:''}`),h('button',{onclick:()=>{SP=null;go('spar')}},'Jouer contre un adversaire'))),
@@ -189,7 +189,7 @@ let SP=null,pref={s:'w',lv:0,all:false}
 function newSpar(s){if(s)pref.s=s;SP={s:pref.s,m:[],book:true,msg:null,help:false,over:null,miss:0,id:Math.random()};S=null;go('spar');}
 export function sparView(){
   if(!SP){const opt=(k,v,l)=>h('button',{'aria-pressed':String(pref[k]===v),onclick:()=>{pref[k]=v;render()}},l),n=Object.keys(REP.d.cards).length
-    return h('main',{},tabs('spar'),h('div.hero',{},h('div.hb',{},mini(HOUSE[pref.s].fen,pref.s==='b')),h('div.ht',{},h('h1',{},'Joue tes ouvertures pour de vrai'),h('p',{},'L’adversaire choisit ses coups comme les joueurs de ton niveau, sans te prévenir. Tant que tu es dans ton répertoire, je te corrige. Ensuite, la partie continue contre Stockfish.'),
+    return h('main',{},h('div.hero',{},h('div.hb',{},mini(HOUSE[pref.s].fen,pref.s==='b')),h('div.ht',{},h('h1',{},'Joue tes ouvertures pour de vrai'),h('p',{},'L’adversaire choisit ses coups comme les joueurs de ton niveau, sans te prévenir. Tant que tu es dans ton répertoire, je te corrige. Ensuite, la partie continue contre Stockfish.'),
       h('div.opts',{},h('span',{},'Ta couleur'),h('div.seg',{},opt('s','w','Blancs'),opt('s','b','Noirs')),h('span',{},'Son niveau après l’ouverture'),h('div.seg',{},LV.map(([l],i)=>opt('lv',i,l))),h('span',{},'Ses ouvertures'),h('div.seg',{},opt('all',false,'Ce que j’ai appris'),opt('all',true,'Tout le répertoire'))),
       !n&&h('p.dim',{},'Tu n’as pas encore fait de leçon : il piochera dans tout le répertoire.'),h('div.row',{},h('button.main.lg',{onclick:()=>newSpar()},'Jouer')))))}
   bd.flip=SP.s==='b';const b=buildBoard();bd.can=c=>c===SP.s&&!SP.over&&!SP.wait;bd.onmove=sparOn;queueMicrotask(()=>{sparPaint();if(!SP.m.length&&SP.s==='b'&&!SP.wait)reply()})
@@ -224,7 +224,7 @@ async function analyse(){const c=new Chess;for(const m of SP.m)c.move(m.san);con
 /* ---------- Le livre ---------- */
 let B={s:'w',p:[]}
 export function bookView(){bd.flip=B.s==='b';const b=buildBoard();bd.can=()=>true;bd.onmove=m=>{const n=R().map[B.s][epd(bfen())],k=n?.kids[m.uci];if(k){B.p.push(k);bookPaint()}else{toast(`${fr(m.san)} n’est pas dans ton répertoire`);setTimeout(bookPaint,250)}};queueMicrotask(bookPaint)
-  return h('main',{},tabs('book'),h('div.review.train.bk',{},h('div.left',{},b,h('div.nav.t',{},h('button',{'aria-label':'Début',onclick:()=>{B.p=[];bookPaint()}},'⏮'),h('button',{'aria-label':'Coup précédent',onclick:()=>bookStep(-1)},'◀'),h('button',{'aria-label':'Coup suivant',onclick:()=>bookStep(1)},'▶'))),
+  return h('main',{},h('div.review.train.bk',{},h('div.left',{},b,h('div.nav.t',{},h('button',{'aria-label':'Début',onclick:()=>{B.p=[];bookPaint()}},'⏮'),h('button',{'aria-label':'Coup précédent',onclick:()=>bookStep(-1)},'◀'),h('button',{'aria-label':'Coup suivant',onclick:()=>bookStep(1)},'▶'))),
     h('aside.side-p',{},h('div.seg',{role:'group'},[['w','Blancs : Londres'],['b','Noirs : Caro-Kann et slave']].map(([s,l])=>h('button',{'aria-pressed':String(B.s===s),onclick:()=>{B={s,p:[]};render()}},l))),h('div#say'),h('div.log'))))}
 const bfen=()=>B.p.at(-1)?.fen||START
 export function bookStep(d){if(d<0)B.p.pop();else{const n=R().map[B.s][epd(bfen())];if(!n)return;const L=kidsBy(n);if(L[0])B.p.push(L[0])}bookPaint()}

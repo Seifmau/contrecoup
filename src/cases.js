@@ -5,7 +5,7 @@ import{lineChart}from'./charts.js'
 import{face}from'./coach.js'
 /* Trouve la case : une case est annoncée, il faut cliquer dessus sur un échiquier sans coordonnées. Manches de 10. */
 const N=10,F='abcdefgh',START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w'
-/* Côté : w, b, ou m = mélangé, l'échiquier se retourne au hasard pendant la manche */
+/* Côté : w, b, ou m = mélangé : avant chaque case, une chance sur deux d'être côté noirs */
 const side=s=>s==='w'||s==='b'?s:'m'
 export const CZ={d:{s:'m',r:[]},
   async load(){try{const x=clean(await tx('train','readonly',s=>s.get('cases')));if(x)CZ.d=x}catch{}},
@@ -22,35 +22,44 @@ export const score=m=>1e6/avg(m.map(x=>x[1]+PEN*x[2]))
 const precise=m=>100*m.filter(x=>!x[2]).length/m.length
 // indice de progression : moyenne des 5 dernières manches, pour lisser la chance
 const idx=(R,i=R.length)=>avg(R.slice(Math.max(0,i-5),i).map(a=>score(a.m)))
+// indice du mode choisi, pour le tableau de bord
+export const czIndex=()=>{const R=CZ.d.r.filter(a=>a.s===CZ.d.s);return R.length?String(Math.round(idx(R))):null}
 let view='i'
 /* on : attente, 3-2-1, jeu, fin */
 let G={on:'idle'},el=null,tm=0,raf=0
 const stop=()=>{clearTimeout(tm);cancelAnimationFrame(raf)}
 export function leaveCases(){stop();if(['count','play','turn'].includes(G.on))G={on:'idle'}}
 export const enterCases=()=>{if(G.on==='idle'||G.on==='done')startCases()}
-// deux à quatre retournements par manche, jamais avant la deuxième case
-function turns(){const a=[1,2,3,4,5,6,7,8,9],k=2+Math.floor(Math.random()*3),o=[];while(o.length<k)o.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return o}
+const coin=()=>Math.random()<.5
 function draw(){const all=[];for(const f of F)for(let r=1;r<9;r++)all.push(f+r);for(let i=0;i<N;i++){const j=i+Math.floor(Math.random()*(64-i));[all[i],all[j]]=[all[j],all[i]]}return all.slice(0,N)}
-export function startCases(){stop();G={on:'count',n:3,L:draw(),m:[],s:CZ.d.s,f:CZ.d.s==='m'?Math.random()<.5:CZ.d.s==='b',V:CZ.d.s==='m'?turns():[]};render();scrollTo(0,0);const tick=()=>{if(--G.n)paint();else return next();tm=setTimeout(tick,600)};tm=setTimeout(tick,600)}
+export function startCases(){stop();G={on:'count',n:3,L:draw(),m:[],s:CZ.d.s,f:CZ.d.s==='m'?coin():CZ.d.s==='b'};render();scrollTo(0,0);const tick=()=>{if(--G.n)paint();else return next();tm=setTimeout(tick,600)};tm=setTimeout(tick,600)}
 // le chrono part quand la case est vraiment affichée à l'écran
 function next(){G.on='play';G.e=0;G.t0=0;paint();raf=requestAnimationFrame(()=>{raf=requestAnimationFrame(t=>{G.t0=t})})}
-function flash(sq,cls,txt){const s=el.b.querySelector(`[data-sq=${sq}]`);s.classList.remove('czok','czno');s.replaceChildren();void s.offsetWidth;s.classList.add(cls);if(txt)s.append(h('b.czt',{},txt));setTimeout(()=>{if(G.on!=='done'){s.classList.remove(cls);s.replaceChildren()}},cls==='czno'?700:260)}
+/* La couleur est posée par-dessus l'échiquier : elle reste visible même si la case suivante s'affiche déjà */
+function flash(x,y,ok,txt){const f=h('div.czf'+(ok?'.ok':'.no'),{'aria-hidden':'true',style:`left:${x*12.5}%;top:${y*12.5}%`},txt);el.b.append(f);setTimeout(()=>f.remove(),ok?480:850)}
 function hit(e){if(G.on!=='play'||!G.t0||e.button)return;e.preventDefault()
   const r=el.b.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);if(x<0||y<0||x>7||y>7)return
   const b=G.f,sq=F[b?7-x:x]+(b?y+1:8-y),want=G.L[G.m.length]
-  if(sq!==want){G.e++;flash(sq,'czno',sq);return}
-  G.m.push([sq,Math.max(1,Math.round((e.timeStamp||performance.now())-G.t0)),G.e]);flash(sq,'czok');if(G.m.length<N){if(!G.V.includes(G.m.length))return next()
-    G.on='turn';G.f=!G.f;const o=el.b;el.b=board(G.f);o.replaceWith(el.b);paint();tm=setTimeout(next,700);return}
+  if(sq!==want){G.e++;flash(x,y,false,sq);return}
+  G.m.push([sq,Math.max(1,Math.round((e.timeStamp||performance.now())-G.t0)),G.e]);flash(x,y,true)
+  if(G.m.length<N){const f=G.s==='m'?coin():G.f;if(f===G.f)return next()
+    // le vert reste un instant, puis l'échiquier se retourne ; le chrono ne tourne pas pendant ce temps
+    G.on='turn';G.nf=f;paint();tm=setTimeout(()=>{G.f=f;const o=el.b;el.b=board(f);o.replaceWith(el.b);paint();tm=setTimeout(next,650)},300);return}
+  G.on='turn';G.last=true;paint();tm=setTimeout(end,480)}
+function end(){
   const a={t:Date.now(),s:G.s,m:G.m},old=CZ.d.r.filter(x=>x.s===a.s),best=old.length?Math.max(...old.map(x=>score(x.m))):null
   G={on:'done',a,best,f:G.f};CZ.d.r=[...CZ.d.r,a].slice(-500);CZ.save();render();scrollTo(0,0)}
 const chips=m=>{const t=m.map(x=>x[1]),lo=Math.min(...t),hi=Math.max(...t),done=m.length===N
   return h('ol.czl',{},Array.from({length:N},(_,i)=>{const x=m[i];return h('li'+(!x?'.no':done&&x[1]===lo?'.lo':done&&x[1]===hi?'.hi':''),{},h('b',{},x?x[0]:'–'),h('span',{},x?sec(x[1]):''),x?.[2]>0&&h('small',{},`${x[2]} erreur${x[2]>1?'s':''}`))}))}
 /* Met à jour l'annonce, le voile et la liste sans redessiner l'échiquier, pour ne pas ralentir le jeu */
 function paint(){if(!el)return;const p=G.on==='play',d=G.on==='done',k=G.m?.length||0
-  el.say.replaceChildren(...(p?[h('b.czgo',{},G.L[k]),h('span.dim',{},`${k+1} sur ${N}`)]:G.on==='turn'?[h('b.czh',{},'L’échiquier se retourne'),h('span.dim',{},G.f?'Tu es côté noirs':'Tu es côté blancs')]:d?[h('b.czgo',{},String(Math.round(score(G.a.m)))),h('span.dim',{},`points, ${sec(mean(G.a.m))} par case`)]:[h('b.czh',{},G.on==='count'?'Prépare-toi…':'La case s’affichera ici'),h('span.dim',{},G.on==='idle'&&CZ.d.s==='m'?'Le côté change au hasard':(G.on==='count'?G.f:CZ.d.s==='b')?'Tu es côté noirs':'Tu es côté blancs')]))
-  el.veil.hidden=p||d||G.on==='turn';el.b.append(el.veil);el.veil.replaceChildren(...(G.on==='count'?[h('b',{},String(G.n))]:G.on==='idle'?[h('button.main',{onclick:startCases},'Commencer')]:[]))
+  el.say.replaceChildren(...(p?[h('b.czgo',{},G.L[k]),h('span.dim',{},`${k+1} sur ${N}`)]:G.on==='turn'?G.last?[h('b.czh',{},'Terminé !')]:[h('b.czh',{},'L’échiquier se retourne'),h('span.dim',{},G.nf?'Tu es côté noirs':'Tu es côté blancs')]:d?[h('b.czgo',{},String(Math.round(score(G.a.m)))),h('span.dim',{},`points, ${sec(mean(G.a.m))} par case`)]:[h('b.czh',{},G.on==='count'?'Prépare-toi…':'La case s’affichera ici'),h('span.dim',{},G.on==='idle'&&CZ.d.s==='m'?'Le côté change au hasard':(G.on==='count'?G.f:CZ.d.s==='b')?'Tu es côté noirs':'Tu es côté blancs')]))
+  el.veil.hidden=p||d||G.on==='turn';el.b.append(el.veil);el.b.classList.toggle('czw',G.on==='turn'&&!G.last);el.veil.replaceChildren(...(G.on==='count'?[h('b',{},String(G.n))]:G.on==='idle'?[h('button.main',{onclick:startCases},'Commencer')]:[]))
   el.list.replaceChildren(chips(d?G.a.m:G.m||[]))}
-function board(f,bare){const b=blank(f,bare?null:START);b.addEventListener('pointerdown',hit);return b}
+function board(f,bare){const b=blank(f,bare?null:START);b.addEventListener('pointerdown',hit)
+  // iPhone : pendant une manche, deux appuis rapides ne doivent ni zoomer ni sélectionner
+  for(const t of['touchstart','touchend'])b.addEventListener(t,e=>{if(['count','play','turn'].includes(G.on)&&e.cancelable)e.preventDefault()},{passive:false})
+  return b}
 function slowest(R){const o={};for(const a of R.slice(-60))for(const[q,t]of a.m)(o[q]??=[]).push(t);return Object.entries(o).filter(([,v])=>v.length>1).map(([q,v])=>[q,v.reduce((x,y)=>x+y,0)/v.length]).sort((a,b)=>b[1]-a[1]).slice(0,3)}
 export function casesView(){const s=G.on==='idle'?CZ.d.s:G.on==='done'?G.a.s:G.s,d=G.on==='done',busy=['count','play','turn'].includes(G.on),b=board(d||busy?G.f:s==='b',d),R=CZ.d.r.filter(a=>a.s===s)
   el={b,say:h('div.czs',{role:'status','aria-live':'assertive'}),veil:h('div.czv'),list:h('div')};
@@ -61,7 +70,7 @@ export function casesView(){const s=G.on==='idle'?CZ.d.s:G.on==='done'?G.a.s:G.s
     msg=b==null?'Première manche. Refais-en une pour voir si tu progresses.':v>b?`Nouveau record : ${v}, contre ${b} avant.`:q<80?'Va un peu moins vite : chaque erreur te coûte 2 secondes.':q===100&&mean(m)>2500?'Aucune erreur. Tu peux accélérer un peu.':v>=b*.95?`Tout près de ton record, ${b}.`:`Ton record est de ${b}.`}
   return h('main.cz',{},h('div.left',{},el.say,b,d&&h('div.czr1',{},h('button.main',{onclick:startCases},'Rejouer'))),
     h('div.czp',{},h('section.panel.box',{},h('div.ph',{},h('h2',{},d?'Ta manche':'Trouve la case')),
-        d?h('div.czm',{},face('smile'),h('b',{},msg)):!busy&&h('p.dim',{},'Une case s’affiche, par exemple e4. Clique dessus le plus vite possible : l’échiquier n’a pas de coordonnées. Une manche compte 10 cases, et en mode mélangé l’échiquier se retourne de temps en temps.'),
+        d?h('div.czm',{},face('smile'),h('b',{},msg)):!busy&&h('p.dim',{},'Une case s’affiche, par exemple e4. Clique dessus le plus vite possible : l’échiquier n’a pas de coordonnées. Une manche compte 10 cases. En mode mélangé, tu as une chance sur deux d’être côté noirs à chaque case.'),
         d&&h('div.comp',{},t('La plus rapide',sec(Math.min(...G.a.m.map(x=>x[1])))),t('La plus lente',sec(Math.max(...G.a.m.map(x=>x[1])))),t('Précision',pc(precise(G.a.m)))),
         el.list,
         !busy&&h('div.row.czb',{},h('div.seg',{role:'group','aria-label':'Ton côté'},[['m','Mélangé'],['w','Blancs'],['b','Noirs']].map(([v,l])=>h('button',{'aria-pressed':String(s===v),onclick:()=>{CZ.d.s=v;CZ.save();G={on:'idle'};render()}},l)))),

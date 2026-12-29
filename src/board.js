@@ -23,7 +23,7 @@ export function buildBoard(){
     const o=bd.map.get(sq);if(o&&o.p[0]===bd.fen.split(' ')[1]&&bd.can(o.p[0])){e.preventDefault();const was=bd.sel===sq;select(sq);drag={sq,o,was};el.setPointerCapture(e.pointerId)}else select(null)})
   el.addEventListener('pointermove',e=>{if(!drag)return;const r=el.getBoundingClientRect(),s=r.width/8;drag.o.el.classList.add('drag');drag.o.el.style.transform=`translate(${e.clientX-r.left-s/2}px,${e.clientY-r.top-s/2}px)`;drag.moved=true})
   el.addEventListener('pointerup',e=>{if(!drag)return;const d=drag,sq=at(e);drop();if(sq&&sq!==d.sq){if(!attempt(d.sq,sq))select(null)}else if(d.was&&!d.moved)select(null)})
-  el.addEventListener('pointercancel',drop)
+  el.addEventListener('pointercancel',drop);el.addEventListener('touchend',e=>e.cancelable&&e.preventDefault(),{passive:false}) // pas de zoom au double appui
   return el}
 const legal=sq=>{try{return new Chess(bd.fen).moves({square:sq,verbose:true})}catch{return[]}}
 function select(sq){bd.sel=sq;bd.el.querySelectorAll('.sel,.dot-m').forEach(s=>s.classList.remove('sel','dot-m','cap'));if(!sq)return

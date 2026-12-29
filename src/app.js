@@ -13,9 +13,10 @@ import{cleanGame,cleanSet,chessLink}from'./clean.js'
 import{explain,ouv}from'./explain.js'
 import{face,coach as who,setCoach,coachPick,quips,quipFree,opener,greet}from'./coach.js'
 import{ending}from'./ending.js'
-import{setMine,perf,level,counts,enough,groupOf}from'./level.js'
-import{CZ,casesView,enterCases,leaveCases}from'./cases.js'
-import{REP,repView,lessonView,sparView,bookView,bookStep,dueCount,deviation}from'./rep.js'
+import{setMine,perf,level,counts,enough,groupOf,twin,blank}from'./level.js'
+import{CZ,casesView,enterCases,leaveCases,czIndex}from'./cases.js'
+import{PZ,puzzlesView,enterPuzzle}from'./puzzles.js'
+import{REP,repView,lessonView,sparView,bookView,bookStep,dueCount,deviation,sparring,noSpar}from'./rep.js'
 const LOUD=['brilliant','great','inaccuracy','mistake','miss','blunder']
 /* ---------- Stockage ---------- */
 export let games=[];let db,set={user:'',cc:'',depth:15,auto:false}
@@ -39,7 +40,7 @@ function pickCoach(){let id=who().id;dialog('Choisis ton coach',coachPick(id,x=>
 /* ---------- Fichier de sauvegarde sur le Mac, tenu à jour tout seul ---------- */
 const canFile='showSaveFilePicker'in window,ftype=[{description:'Sauvegarde Contrecoup',accept:{'application/json':['.json']}}]
 let bk={h:null,ok:false,at:0,t:0,busy:false,again:false}
-const dump=()=>JSON.stringify({app:'contrecoup',set,games,courses:OP.mine,train:OP.train,rep:REP.d,cases:CZ.d})
+const dump=()=>JSON.stringify({app:'contrecoup',set,games,courses:OP.mine,train:OP.train,rep:REP.d,cases:CZ.d,puzzles:PZ.d})
 const setKey=(k,v)=>tx('set','readwrite',s=>s.put(v,k))
 function changed(){if(!bk.ok)return;clearTimeout(bk.t);bk.t=setTimeout(writeBk,2500)}
 async function writeBk(){if(!bk.ok)return;if(bk.busy){bk.again=true;return}bk.busy=true
@@ -51,7 +52,7 @@ async function pickBk(){try{const h=await showSaveFilePicker({id:'contrecoup',st
 async function wakeBk(){try{if(await bk.h.requestPermission({mode:'readwrite'})==='granted'){bk.ok=true;bk.err=false;await writeBk();if(bk.ok)toast('Sauvegarde automatique réactivée')}}catch{return pickBk()}if(atHome())render()}
 async function restoreText(t){const j=JSON.parse(t);if(j.app!=='contrecoup')throw 0;let n=0
   for(const raw of(Array.isArray(j.games)?j.games:[]).slice(0,5000)){const g=cleanGame(raw);if(!g)continue;const i=games.findIndex(x=>x.id===g.id);if(g.evals)g.rev=review(g,g.evals,book);if(i<0){games.push(g);n++;await save(g)}else if(!games[i].rev&&g.rev&&games[i]!==busy){games[i]=g;await save(g)}}
-  await fixLi();await OP.restore(j);await REP.restore(j.rep);await CZ.restore(j.cases);if(!set.user&&!set.cc&&j.set){set={...set,...cleanSet(j.set)};look()}saveSet();sort();document.querySelector('dialog')?.close();render();run();toast(`${n} partie${n>1?'s':''} restaurée${n>1?'s':''}`)}
+  await fixLi();await OP.restore(j);await REP.restore(j.rep);await CZ.restore(j.cases);await PZ.restore(j.puzzles);if(!set.user&&!set.cc&&j.set){set={...set,...cleanSet(j.set)};look()}saveSet();sort();document.querySelector('dialog')?.close();render();run();toast(`${n} partie${n>1?'s':''} restaurée${n>1?'s':''}`)}
 async function restorePick(){if(!canFile)return rest.click()
   try{const[h]=await showOpenFilePicker({id:'contrecoup',types:ftype});await restoreText(await(await h.getFile()).text());if(!bk.h&&await h.requestPermission({mode:'readwrite'})==='granted')await useFile(h);if(atHome())render()}
   catch(e){if(e?.name!=='AbortError')toast("Ce fichier n'est pas une sauvegarde Contrecoup.",true)}}
@@ -67,6 +68,8 @@ const known1=()=>!!(set.user?.trim()||set.cc?.trim()),SITE={li:'Lichess',cc:'che
 export const outcome=(g,c)=>g.h.Result==='1/2-1/2'?'d':g.h.Result==='1-0'?(c==='w'?'v':'l'):g.h.Result==='0-1'?(c==='b'?'v':'l'):null
 const rating=(g,c)=>+g.h[c==='w'?'WhiteElo':'BlackElo']||null
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2}
+/* Échelle de l'Elo affiché : celle du site de la partie, ou celle choisie dans les réglages */
+const unit=g=>twin(1000,g).cc?'chess.com':'Lichess',elo2=(v,g)=>Math.round(twin(v,g).v/10)*10
 const elo=(g,c)=>{const v=c&&perf(g,c,c===me(g));return v?Math.round(v/10)*10:null}
 
 /* ---------- Import ---------- */
@@ -118,15 +121,24 @@ function paintProg(){document.querySelectorAll('[data-prog]').forEach(e=>{if(e.d
 
 /* ---------- Navigation ---------- */
 export let route={v:'home'};const atHome=()=>route.v==='home'||route.v==='games';let from='games',listY=0;let ply=0,tab='bilan',line=null,filt='Tous',shown=40
-export function go(v,id,at){clearTimeout(OP.t);clearTimeout(REP.t);live(null);rankStop();const was=route.v;if(was==='cases'&&v!=='cases')leaveCases();if(was==='games')listY=scrollY;if(v==='game'&&was!=='game')from=['home','palmares'].includes(was)?was:'games';route={v,id};line=null;ply=0;tab='bilan';if(v==='game'){const g=cur();bd.flip=mine(g)==='b'||g.side==='b';if(at){ply=at;tab='coups'}}render();scrollTo(0,v==='games'&&was==='game'?listY:0);if(v==='game')run()}
+export function go(v,id,at){clearTimeout(OP.t);clearTimeout(REP.t);live(null);rankStop();const was=route.v;if(was==='cases'&&v!=='cases')leaveCases();if(v==='puzzles'||v==='cases')jeu=v;if(was==='games')listY=scrollY;if(v==='game'&&was!=='game')from=['home','palmares'].includes(was)?was:'games';route={v,id};line=null;ply=0;tab='bilan';if(v==='game'){const g=cur();bd.flip=mine(g)==='b'||g.side==='b';if(at){ply=at;tab='coups'}}render();scrollTo(0,v==='games'&&was==='game'?listY:0);if(v==='game')run()}
 const leave=()=>go(route.v==='game'?from:'home')
 const cur=()=>games.find(g=>g.id===route.id)
 const picker=h('input',{type:'file',accept:'.pgn,.txt',multiple:true,hidden:true,onchange:e=>{importFiles(e.target.files);e.target.value=''}})
-export function render(){setMine(games.filter(g=>mine(g)&&!g.out).map(g=>[g,mine(g)]),!!set.cc?.trim()||!set.user?.trim());document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
-  root.replaceChildren(header(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView,cases:casesView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
+export function render(){setMine(games.filter(g=>mine(g)&&!g.out).map(g=>[g,mine(g)]),!!set.cc?.trim()||!set.user?.trim(),set.scale||'auto');document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
+  root.replaceChildren(header(),subnav(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView,cases:casesView,puzzles:puzzlesView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
+/* Quatre rubriques, chacune avec ses pages */
+let jeu='puzzles'
+const SECT=()=>[['home','Progrès','bilan',['home','palmares'],[['home','Tableau de bord'],['palmares','Coups brillants']]],
+  ['games',narrow()?'Parties':'Mes parties','parties',['games','game']],
+  ['openings','Ouvertures','livre',['openings','library','lesson','spar','book','course','train'],[['openings','Mon parcours'],['spar','Adversaire'],['book','Le livre'],['library','Autres ouvertures']]],
+  [jeu,'Jeux','jeux',['puzzles','cases'],[['puzzles','Puzzles'],['cases','Cases']]]]
+const narrow=()=>matchMedia('(max-width:760px)').matches
+function subnav(){const S=SECT().find(x=>x[4]?.some(([v])=>v===route.v));if(!S||route.v==='spar'&&sparring())return''
+  return h('div.subw',{},h('div.seg.sub',{role:'navigation','aria-label':S[1]},S[4].map(([v,l])=>h('button',{'aria-pressed':String(v===route.v),'aria-current':v===route.v?'page':null,onclick:()=>{if(v==='spar')noSpar();go(v)}},l))))}
 function header(){const tab=(v,l,on)=>h('button',{'aria-current':on.includes(route.v)?'page':null,onclick:()=>go(v)},l)
   return h('header',{},h('button.logo',{onclick:leave,title:route.v==='game'?'Retour':'Tableau de bord'},h('span.mark'),'Contrecoup'),
-  h('nav',{},tab('home',[h('span.hide-s',{},'Tableau de bord'),h('span.only-s',{},'Progrès')],['home']),tab('games',[h('span.hide-s',{},'Mes parties'),h('span.only-s',{},'Parties')],['games','game']),tab('openings',['Ouvertures',dueCount()>0&&h('span.cnt',{title:'Coups à revoir'},String(dueCount()))],['openings','library','lesson','spar','book','course','train']),tab('palmares',[h('span.hide-s',{},'Coups brillants'),h('span.only-s',{},'Brillants')],['palmares']),tab('cases','Cases',['cases'])),
+  h('nav',{'aria-label':'Rubriques'},SECT().map(([to,l,ic,on])=>tab(to,[h('i.ic.ic-'+ic,{'aria-hidden':'true'}),h('span',{},l),to==='openings'&&dueCount()>0&&h('span.cnt',{title:'Coups à revoir'},String(dueCount()))],on))),
   h('div.acts',{},games.length>0&&atHome()&&[h('button.hide-s',{onclick:()=>picker.click()},'Importer un PGN'),h('button.main',{onclick:()=>pull(set.max||30),disabled:fetching},fetching?'Recherche…':[h('span.hide-s',{},'Récupérer mes parties'),h('span.only-s',{},'Récupérer')])],h('button.th.hide-s',{title:isLight()?'Passer au thème sombre':'Passer au thème clair','aria-label':isLight()?'Passer au thème sombre':'Passer au thème clair',onclick:()=>{set.theme=isLight()?'sombre':'clair';saveSet();look();render()}},h('i.ic.ic-'+(isLight()?'lune':'soleil'))),h('button',{onclick:settings},'Réglages')))}
 
 /* ---------- Palmarès ---------- */
@@ -212,6 +224,7 @@ async function pullHist(loud){if(histBusy||!known1())return;histBusy=true;if(atH
   histBusy=false;if(atHome())render()}
 const regular=()=>daysBox(box,games.filter(mine).map(g=>[g.date,outcome(g,mine(g))]),hist?.who===histWho()?hist:null,{busy:histBusy,count:known1()&&(()=>pullHist(true))})
 /* Un encadré du tableau de bord, avec sa petite pièce en pixels */
+const jx=(v,t,n,d)=>h('div.jxi',{},h('div',{},h('b.jxt',{},t),n&&h('b.big-n',{},n),h('span.dim',{},d)),h('button'+(n?'':'.main'),{onclick:()=>go(v)},n?'Jouer':'Commencer'))
 const box=(piece,title,cls,...k)=>h('div.panel.box'+cls,{},h('div.ph',{},h('h2',{},title),h('i.px.px-'+piece,{'aria-hidden':'true'})),...k)
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null
 const spd=s=>EN?{Rapide:String.raw`Rapid`,Classique:String.raw`Classical`,Correspondance:String.raw`Correspondence`,Autre:String.raw`Other`}[s]||s:s
@@ -241,11 +254,13 @@ function progress(full,short,list){
     h('div.panel.word',{},face('smile'),h('div.wt',{},h('span.dim',{},greet(runOf(list))),h('b',{},word)),h('div.row',{},lastBad&&h('button.main',{onclick:()=>go('game',lastBad[0].id,lastBad[1]+1)},'Revoir ma dernière gaffe'),h('button',{onclick:pickCoach},'Changer de coach'))),
     box('roi',(R[1]>Date.now()?'Niveau actuel ':'Niveau à la fin de la période ')+(main?nm1(main):''),'.lvl',h('div.lv',{},h('div.lvn',{},h('b.big-n.xl',{},now?'≈ '+r10(now.v):'–'),
         now?h('span.dim',{},past&&(r10(now.v)===r10(past.v)?(all?'stable en 20 parties, ':'stable sur la période, '):`${now.v-past.v>=0?'+':'−'}${Math.abs(r10(now.v)-r10(past.v))} `+(all?'en 20 parties, ':'sur la période, ')),`entre ${r10(now.v-1.3*now.sd)} et ${r10(now.v+1.3*now.sd)}`):h('span.dim',{},'Il faut au moins 3 parties gagnées ou perdues.'),
+        now&&h('span.dim',{},now.inCc?`Échelle chess.com, soit ≈ ${r10(now.li)} sur Lichess.`:`Échelle Lichess, soit ≈ ${r10(now.cc)} sur chess.com.`),
         comp.length>1&&h('div.comp',{},comp.map(([l,v])=>h('div',{},h('span.dim',{},l),h('b',{},String(r10(v)))))),
         (others.length>0||nul>0||short>0)&&h('p.dim.small',{},others.length>0&&`Ailleurs : ${others.map(([k,l])=>`≈ ${r10(l.v)} ${nm1(k)}`).join(', ')}. `,(nul>0||short>0)&&`Non comptées : ${[nul>0&&`${nul} nulle${nul>1?'s':''}`,short>0&&`${short} trop courte${short>1?'s':''}`].filter(Boolean).join(' et ')}.`),
-        h('details.why',{},h('summary',{},'Comment c’est calculé'),h('p.dim.small',{},'Trois mesures combinées selon leur fiabilité : ton classement, tes résultats face au niveau de tes adversaires, et la qualité de tes coups comparée à celle de vrais joueurs à la même cadence. Une partie seule (les carrés) ne fait bouger l’estimation que d’un peu autour de ton niveau. Sur un compte récent, le classement de départ est peu fiable : l’app attend qu’il se stabilise.'))),
+        h('details.why',{},h('summary',{},'Comment c’est calculé'),h('p.dim.small',{},'Trois mesures combinées selon leur fiabilité : ton classement, tes résultats face au niveau de tes adversaires, et la qualité de tes coups comparée à celle de vrais joueurs à la même cadence. Une partie seule (les carrés) fait bouger l’estimation autour de ton niveau : un peu vers le haut si elle est propre, nettement vers le bas si les erreurs s’accumulent. Sur un compte récent, le classement de départ est peu fiable : l’app attend qu’il se stabilise. Lichess affiche 1500 aux comptes sans partie classée : ce chiffre est ignoré.'))),
       GM.length>(all?2:1)?lineChart({height:250,labels:GM.map(([g])=>lab(g)),dots:{name:'Une partie',v:GM.map(([g,c])=>elo(g,c))},lines:[{name:'Ton niveau',v:LV.map(l=>l&&r10(l.v)),c:'var(--s1)'}],onpick:pick}):h('p.dim.well',{},all?'La courbe apparaît à partir de trois parties gagnées ou perdues.':'Pas assez de parties gagnées ou perdues sur cette période pour tracer la courbe.'))),
     regular(),
+    box('cavalier','Tes jeux','.lvl',h('div.jx',{},jx('puzzles','Puzzles',PZ.d.n?String(PZ.d.e):null,PZ.d.n?`Elo, sur ${PZ.d.n} puzzle${PZ.d.n>1?'s':''}`:'Trouve le meilleur coup. Ton Elo monte ou descend à chaque puzzle.'),jx('cases','Cases',czIndex(),czIndex()?'Indice de vitesse et précision':'Trouve la case annoncée le plus vite possible.'))),
     box('fou','Précision','.six',h('div.lead2',{},h('b.big-n',{},num(A)+' %'),h('span.dim',{},`sur ${few}`,delta(A,A0,1,' pt'))),
       me.length>1?lineChart({height:180,labels,min:0,max:100,unit:' %',dots:{name:'Une partie',v:S.map(s=>s.acc)},lines:[{name:'Moyenne sur 10 parties',v:roll(s=>s.acc),c:'var(--s2)'}],onpick:pick}):h('p.dim.well',{},'La courbe apparaît à partir de deux parties analysées.')),
     box('couche','Erreurs et gaffes','.six',h('div.lead2',{},h('b.big-n',{},num(ER)),h('span.dim',{},'par partie',delta(ER,ER0,1,''))),
@@ -262,7 +277,7 @@ function row(g){const c=mine(g),r=c&&outcome(g,c),s=c&&g.rev?.[c],o=g.rev?.openi
     h('span.g2.g-end',{},h('b',{},ic&&h('i.ic.ic-'+ic),how),h('span.dim',{},`${n} coup${n>1?'s':''}`)),
     h('span.g2.g-when',{},h('b',{},day(g.date)),h('span.dim',{},[speed(g.h)!=='Autre'&&spd(speed(g.h)),games.some(x=>x.cc)&&(g.cc?'chess.com':g.lichess&&'Lichess')].filter(Boolean).join(', '))),
     g.rev?[h('span.ks',{},['brilliant','great','mistake','miss','blunder'].map(k=>{const n=c?s.counts[k]:(g.rev.w.counts[k]||0)+(g.rev.b.counts[k]||0);return n?h('span',{},badge(k),String(n)):null})),
-      h('span.nums',{},s?.acc!=null?[h('b',{},num(s.acc)+' %'),h('span.dim',{},g.out?'Non comptée':!enough(g,c)?'Partie courte':'≈ '+elo(g,c)+' Elo')]:h('span.dim',{},'Analysée'))]
+      h('span.nums',{},s?.acc!=null?[h('b',{},num(s.acc)+' %'),h('span.dim',{},g.out?'Non comptée':!enough(g,c)?'Partie courte':'≈ '+elo(g,c)+' '+unit(g))]:h('span.dim',{},'Analysée'))]
      :g.err?h('span.dim.st',{},'Analyse échouée'):busy===g?h('span.pbar.st',{'data-prog':g.id},h('b',{},'0 %')):h('span.dim.st',{},'En attente')),
     h('button.x',{title:'Ne plus compter ou supprimer','aria-label':'Ne plus compter ou supprimer la partie contre '+opp(g),onclick:()=>del(g)},'×'))}
 async function aside(g){g.out=!g.out;await save(g);toast(g.out?'Cette partie ne compte plus dans ta progression':'Cette partie compte à nouveau');render()}
@@ -271,7 +286,7 @@ function del(g){dialog('Que faire de cette partie ?',h('p',{},mine(g)?(g.out?`La
 
 /* ---------- Analyse d'une partie ---------- */
 function gameView(){if(tab==='bilan'&&cur().rev&&line){line=null;live(null)}const g=cur(),top=bd.flip?'w':'b',R=g.rev
-  const strip=c=>h('div.strip',{},h('i.side.'+c),h('b',{},g.h[c==='w'?'White':'Black']||'?'),h('span.dim',{},g.h[c==='w'?'WhiteElo':'BlackElo']||''),h('span.cap',{'data-cap':c}),h('span.clk',{'data-clk':c}))
+  const strip=c=>h('div.strip',{},h('i.side.'+c),h('b',{},g.h[c==='w'?'White':'Black']||'?'),h('span.dim',blank(g,c)?{title:'Compte sans partie classée'}:{},blank(g,c)?'1500 ?':g.h[c==='w'?'WhiteElo':'BlackElo']||''),h('span.cap',{'data-cap':c}),h('span.clk',{'data-clk':c}))
   const board=buildBoard();bd.can=()=>true;bd.onmove=free
   const panel=!R?h('aside.side-p.wait',{},g.err?[h('h2',{},"L'analyse n'a pas abouti"),h('p',{},g.err),h('button.main',{onclick:()=>{delete g.err;render();run()}},'Relancer l’analyse')]:[h('h2',{},'Stockfish analyse la partie'),h('div.pbar.big',{'data-prog':g.id},h('b',{},busy===g?Math.round(prog*100)+' %':'En attente')),h('p.dim',{},'Tu peux déjà parcourir les coups. Les notes arrivent à la fin.'),h('div#coach'),paused&&!busy&&h('button',{onclick:()=>{paused=false;render();run()}},'Reprendre les analyses')])
    :h('aside.side-p',{},h('div.seg',{role:'group'},[['bilan','Bilan'],['coups','Coup par coup']].map(([k,l])=>h('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;render()}},l))),
@@ -282,7 +297,8 @@ function gameView(){if(tab==='bilan'&&cur().rev&&line){line=null;live(null)}cons
 function bilan(g){const R=g.rev,cols=['w','b'],nm=c=>g.h[c==='w'?'White':'Black']||'?',key=g.moves.map((m,i)=>i).filter(i=>LOUD.includes(R.moves[i].k)&&(R.moves[i].k!=='inaccuracy'))
   const jump=(k,c)=>{const l=g.moves.map((m,i)=>i).filter(i=>g.moves[i].color===c&&R.moves[i].k===k);if(!l.length)return;line=null;ply=(l.find(i=>i+1>ply)??l[0])+1;tab='coups';render()}
   return h('div.bilan',{},h('table',{},h('tr',{},h('td'),cols.map(c=>h('th',{scope:'col'},h('i.side.'+c),nm(c)))),
-    h('tr.bigr',{},h('th',{scope:'row'},'Précision'),cols.map(c=>h('td',{},R[c].acc==null?'–':num(R[c].acc)+' %'))),h('tr.bigr',{},h('th',{scope:'row',title:'Ton niveau de jeu sur cette seule partie, à prendre comme un ordre de grandeur'},'Elo estimé'),cols.map(c=>h('td',{},elo(g,c)?'≈ '+elo(g,c):'–'))),
+    h('tr.bigr',{},h('th',{scope:'row'},'Précision'),cols.map(c=>h('td',{},R[c].acc==null?'–':num(R[c].acc)+' %'))),h('tr.bigr',{},h('th',{scope:'row',title:'Ton niveau de jeu sur cette seule partie, à prendre comme un ordre de grandeur'},unit(g)==='Lichess'?'Elo Lichess estimé':'Elo chess.com estimé'),cols.map(c=>h('td',{},elo(g,c)?'≈ '+elo(g,c):'–'))),
+    h('tr.eqr',{},h('th',{scope:'row'},unit(g)==='Lichess'?'Soit sur chess.com':'Soit sur Lichess'),cols.map(c=>h('td',{},elo(g,c)?'≈ '+elo2(elo(g,c),g):'–'))),
     h('tr.capr',{},h('th',{scope:'row'},'Pièces mangées'),cols.map(c=>h('td',{},h('span.cap',{},capNodes(g.start,g.moves.at(-1).fen,c))))),
     Object.keys(K).filter(k=>k!=='forced').map(k=>h('tr',{},h('th',{scope:'row'},badge(k),K[k][1]),cols.map(c=>h('td',{},R[c].counts[k]?h('button.link',{title:'Aller au coup',onclick:()=>jump(k,c)},String(R[c].counts[k])):h('span.dim',{},'0')))))),
     endLine(g),theory(g),key.length>0&&h('button.main',{onclick:()=>{line=null;ply=key[0]+1;tab='coups';render()}},'Revoir les moments clés'),mine(g)&&h('p.dim',{},g.out&&'Cette partie n’est pas comptée dans ta progression. ',h('button.link',{onclick:()=>aside(g)},g.out?'Compter à nouveau':'Ne pas compter cette partie')))}
@@ -392,24 +408,25 @@ function settings(){let cid=who().id;const f=h('div.form',{},
   h('label',{},"Précision de l'analyse",h('select',{id:'s-d'},[[12,'Rapide'],[15,'Normale'],[18,'Profonde, plus lente']].map(([n,l])=>h('option',{value:String(n),selected:set.depth===n},l)))),
   h('label.chk',{},h('input',{type:'checkbox',id:'s-a',checked:!!set.auto}),"Chercher mes nouvelles parties à chaque ouverture"),
   h('label',{},'Langue',h('select',{id:'s-l'},[['fr','Français'],['en','English']].map(([v,l])=>h('option',{value:v,selected:LANG===v},l)))),
+  h('label',{},'Elo affiché',h('select',{id:'s-e'},[['auto','Comme le site de la partie'],['cc','Toujours en échelle chess.com'],['li','Toujours en échelle Lichess']].map(([v,l])=>h('option',{value:v,selected:(set.scale||'auto')===v},l)))),
   h('label',{},'Notation des coups',h('select',{id:'s-n'},[['fr','Française (Cf3, Dd4)'],['en','Anglaise (Nf3, Qd4)']].map(([v,l])=>h('option',{value:v,selected:NOTE===v},String(l))))),
   h('label',{},'Thème',h('select',{id:'s-t'},[['sombre','Sombre'],['clair','Clair'],['auto','Comme mon appareil']].map(([v,l])=>h('option',{value:v,selected:(set.theme||'sombre')===v},l)))),
   h('div.fs',{},h('span',{},'Ton coach'),coachPick(cid,x=>cid=x)),
   h('div.row',{},canFile&&h('button',{onclick:pickBk},bk.h?'Changer le fichier de sauvegarde':'Activer la sauvegarde automatique'),h('button',{onclick:backup},'Télécharger une copie'),h('button',{onclick:restorePick},'Restaurer une sauvegarde')),h('p.dim.small',{},bk.ok?`Sauvegarde automatique dans « ${bk.h.name} »${bk.at?', dernière à '+new Date(bk.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}.`:canFile?'Chaque partie analysée est gardée dans ce navigateur. Un fichier de sauvegarde la protège si tu effaces ses données.':location.protocol==='file:'?'Chaque partie analysée est gardée dans ce navigateur, pour ce fichier à cet emplacement. Ne le déplace pas et ne le renomme pas : pour changer de dossier, télécharge une copie puis restaure-la.':'Chaque partie analysée est gardée dans ce navigateur. Pour la retrouver ailleurs, télécharge une copie puis restaure-la.'),
   h('details',{},h('summary',{},'Crédits et licences'),h('p.dim.small',{},'Analyse : ',lk('https://github.com/nmrugg/stockfish.js','Stockfish 19 (GPLv3)'),'. Pièces : Colin M.L. Burnett (GPLv2+), via ',lk('https://github.com/lichess-org/chessground','Chessground'),'. Règles : ',lk('https://github.com/jhlywa/chess.js','chess.js'),'. Noms d’ouvertures : ',lk('https://github.com/lichess-org/chess-openings','lichess-org'),'. Équivalences de classement : ',lk('https://chessgoals.com/rating-comparison/','ChessGoals'),'. Contrecoup n’est lié ni à Lichess ni à chess.com.')))
-  dialog('Réglages',f,[['Enregistrer',()=>{set.user=$('#s-u').value.trim();set.cc=$('#s-c').value.trim();set.max=+$('#s-m').value;set.depth=+$('#s-d').value;set.auto=$('#s-a').checked;set.theme=$('#s-t').value;set.coach=cid;set.lang=$('#s-l').value;set.note=$('#s-n').value;saveSet().then(relang);look();render()}]])}
+  dialog('Réglages',f,[['Enregistrer',()=>{set.user=$('#s-u').value.trim();set.cc=$('#s-c').value.trim();set.max=+$('#s-m').value;set.depth=+$('#s-d').value;set.auto=$('#s-a').checked;set.theme=$('#s-t').value;set.coach=cid;set.lang=$('#s-l').value;set.note=$('#s-n').value;set.scale=$('#s-e').value;saveSet().then(relang);look();render()}]])}
 function relang(){if(!set.lang&&!set.note)return false;if(!keep(set.lang||LANG,set.note||NOTE))return false;location.reload();return true}
 function backup(){set.copyAt=Date.now();saveSet();const a=h('a',{href:URL.createObjectURL(new Blob([dump()],{type:'application/json'})),download:`contrecoup-${new Date().toISOString().slice(0,10)}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const rest=h('input',{type:'file',accept:'.json',hidden:true,onchange:async e=>{try{await restoreText(await e.target.files[0].text())}catch(e){console.warn(e);toast("Ce fichier n'est pas une sauvegarde Contrecoup.",true)}e.target.value=''}})
 
 /* ---------- Démarrage ---------- */
-addEventListener('keydown',e=>{if(!e.target.closest('input,select,dialog,button')&&!e.metaKey&&!e.ctrlKey){if(route.v==='cases'&&e.key==='Enter'){e.preventDefault();return enterCases()}if(route.v==='book'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();return bookStep(e.key==='ArrowLeft'?-1:1)}if(route.v==='lesson'&&e.key==='Enter'){const b=$('#say .main');if(b){e.preventDefault();b.click()}return}}
+addEventListener('keydown',e=>{if(!e.target.closest('input,select,dialog,button')&&!e.metaKey&&!e.ctrlKey){if(route.v==='cases'&&e.key==='Enter'){e.preventDefault();return enterCases()}if(route.v==='puzzles'&&e.key==='Enter'){e.preventDefault();return enterPuzzle()}if(route.v==='book'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();return bookStep(e.key==='ArrowLeft'?-1:1)}if(route.v==='lesson'&&e.key==='Enter'){const b=$('#say .main');if(b){e.preventDefault();b.click()}return}}
   if(route.v!=='game'||e.target.closest('input,select,dialog')||e.metaKey||e.ctrlKey||e.altKey)return
   const f={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),ArrowUp:()=>step(-1e4),ArrowDown:()=>step(1e4),f:()=>{bd.flip=!bd.flip;render()},Escape:()=>line?exitLine():leave()}[e.key];if(f){e.preventDefault();f()}})
 let dg=0;addEventListener('dragenter',e=>{e.preventDefault();dg++;document.body.classList.add('drag')});addEventListener('dragleave',()=>{if(--dg<=0){dg=0;document.body.classList.remove('drag')}})
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dg=0;document.body.classList.remove('drag');if(e.dataTransfer.files.length)importFiles(e.dataTransfer.files);else{const t=e.dataTransfer.getData('text');if(t)importText(t)}})
 addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.clipboardData.getData('text');if(/\d\.\s*\S/.test(t))importText(t).then(f=>f.length===1&&go('game',f[0].id))})
 ;(async()=>{document.body.append(picker,rest,h('div#toast',{role:'status'}),h('div.veil',{},'Lâche le fichier pour ajouter tes parties'))
-  try{db=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};hist=await tx('set','readonly',s=>s.get('hist'))||null;await OP.load();await REP.load();await CZ.load();const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.()}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
+  try{db=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};hist=await tx('set','readonly',s=>s.get('hist'))||null;await OP.load();await REP.load();await CZ.load();await PZ.load();const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.()}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
   await fixLi();for(const g of games)if(g.evals&&g.rev?.v!==VERSION){g.rev=review(g,g.evals,book);save(g)}
   if(relang())return;look();sort();render();run();if(set.auto&&known1())pull(set.max||30,true)})()
