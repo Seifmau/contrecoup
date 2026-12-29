@@ -1,4 +1,4 @@
-import{splitPgn,parseGame,speed,review,win,matesIn1,pvLine,judge,sanOf,liId,VERSION}from'./core.js'
+import{splitPgn,parseGame,speed,review,win,matesIn1,pvLine,judge,slope,strength,sanOf,liId,VERSION}from'./core.js'
 import{daysBox,heads,since6,buckets}from'./days.js'
 import{analyse,resetPool,live,known,rank,rankStop}from'./engine.js'
 import{epd}from'./core.js'
@@ -125,6 +125,10 @@ async function pull(max,quiet){
 
 export async function addGame(pgn,side){const g=parseGame(splitPgn(pgn)[0]);g.added=Date.now();g.side=side;if(!games.some(x=>x.id===g.id)){games.push(g);await save(g);sort()}go('game',g.id)}
 
+/* Nouvelle version des règles : les parties déjà analysées sont reclassées en arrière-plan, sans relancer Stockfish et sans bloquer l'écran */
+async function regrade(){let t=performance.now(),n=0;for(const g of[...games])if(g.evals&&g.rev?.v!==VERSION){try{g.rev=review(g,g.evals,book);n++;await save(g)}catch(e){console.warn(e)}
+    if(performance.now()-t>40){await new Promise(r=>setTimeout(r));t=performance.now()}}
+  if(n&&['home','games','palmares'].includes(route.v))render()}
 /* ---------- File d'analyse ---------- */
 let busy=null,prog=0,paused=false
 async function run(){if(busy||paused)return
@@ -291,7 +295,8 @@ function progress(full,short,list){
       me.length>20&&!all&&h('span.dim.small',{},'Les 20 dernières parties de la période'),unitChart({height:180,labels:L20.map(lab),series:[{name:'Gaffes',v:cn('blunder'),c:'var(--u1)'},{name:'Erreurs et occasions ratées',v:cn('mistake','miss'),c:'var(--u2)'}],onpick:pick})),
     tally(list.filter(g=>inR(g,R))),
     box('pion','Précision par phase','.six',h('div.phs',{},ph.map(p=>h('div'+(p===weak&&ph.length>1?'.low':''),{},h('span',{},p.l),h('b',{},num(p.a)+' %'),h('i',{},h('span',{style:`width:${p.a}%`})))))),
-    box('cavalier','Tes coups','.six',h('table.bars',{},Object.keys(K).filter(k=>k!=='forced').map(k=>h('tr',{},h('td',{},badge(k)),h('th',{scope:'row'},all&&['brilliant','great'].includes(k)&&tot[k]?h('button.link',{title:'Voir ces coups',onclick:()=>{pal={k,scope:'all'};go('palmares')}},K[k][1]):K[k][1]),h('td.bar',{},h('span',{style:`width:${(tot[k]||0)/max*100}%;background:var(--${k})`})),h('td.n',{},String(tot[k]||0)),h('td.n.dim',{},num((tot[k]||0)/nm*100)+' %'))))),
+    box('cavalier','Tes coups','.six',h('table.bars',{},Object.keys(K).filter(k=>k!=='forced').map(k=>h('tr',{},h('td',{},badge(k)),h('th',{scope:'row'},all&&['brilliant','great'].includes(k)&&tot[k]?h('button.link',{title:'Voir ces coups',onclick:()=>{pal={k,scope:'all'};go('palmares')}},K[k][1]):K[k][1]),h('td.bar',{},h('span',{style:`width:${(tot[k]||0)/max*100}%;background:var(--${k})`})),h('td.n',{},String(tot[k]||0)),h('td.n.dim',{},num((tot[k]||0)/nm*100)+' %')))),
+      h('details.why',{},h('summary',{},'Comment les coups sont classés'),h('p.dim.small',{},'Avec les seuils publiés par chess.com. On regarde combien de chances de gain chaque coup fait perdre, selon l’avantage et le niveau du joueur : jusqu’à 2 %, excellent ; 5 %, bon ; 10 %, imprécision ; 20 %, erreur ; au-delà, gaffe. Brillant : un bon sacrifice de pièce. Très fort : le seul coup qui sauve ou qui gagne. Occasion ratée : l’adversaire s’était trompé et le gain est passé. Chess.com garde une partie de sa formule secrète, donc un coup peut être classé autrement chez lui.'))),
     ops.length>0&&box('dame','Tes ouvertures','.six',h('table.ops',{},h('tr',{},['Ouverture','Parties','Score','Précision'].map(x=>h('th',{scope:'col'},x))),ops.map(o=>h('tr',{},h('td',{},h('i.side.'+o.c,{title:o.c==='w'?'Avec les blancs':'Avec les noirs'}),o.n),h('td.n',{},String(o.k)),h('td.n',{},Math.round(o.p/o.k*100)+' %'),h('td.n',{},num(avg(o.a))+' %'))))))}
 const opp=g=>{const c=mine(g);return(c==='w'?g.h.Black:c==='b'?g.h.White:`${g.h.White} – ${g.h.Black}`)||'?'}
 function row(g){const c=mine(g),r=c&&outcome(g,c),s=c&&g.rev?.[c],o=g.rev?.opening?ouvName(g.rev.opening):g.h.Opening||'',e=ending(g),n=Math.ceil(g.moves.length/2),el=c&&rated(g,c==='w'?'b':'w')
@@ -348,7 +353,7 @@ function free(m){const g=cur()
 function hint(){const e=evAt(cur(),here());if(!e?.best)return;const v=pvLine(here(),[e.best])[0];if(v)free(v)}
 function nextKey(){const g=cur(),i=g.rev.moves.findIndex((r,i)=>i+1>ply&&LOUD.includes(r.k)&&r.k!=='inaccuracy');if(i<0)return toast('C’était le dernier moment clé de la partie');line=null;live(null);ply=i+1;sync()}
 function judgeFree(g){if(!line||line.i<0)return null;const before=line.i?line.m[line.i-1].fen:fenAt(g,line.base),m=line.m[line.i],e0=evAt(g,before),e1=evAt(g,m.fen);if(!e0||m.fen===undefined)return null
-  if(e0.best===m.uci||m.san?.endsWith('#'))return'best';if(!e1)return null;const w=m.color==='w';return judge(e0,e1,w)||((win(e0)-win(e1))*(w?1:-1)<=2?'excellent':'good')}
+  if(e0.best===m.uci||m.san?.endsWith('#'))return'best';if(!e1)return null;const w=m.color==='w';return judge(e0,e1,w,slope(strength(g,m.color)))}
 const moveNo=(g,i)=>{const f=g.start.split(' '),k=i+(f[1]==='b'?1:0);return+f[5]+Math.floor(k/2)+(g.moves[i].color==='w'?'. ':'… ')}
 /* Si la variante retombe sur la partie jouée, on revient dans la partie */
 function rejoin(g){if(!line||line.i<0||line.say||line.quiz)return;const q=line.base+line.i+1;if(q<=g.moves.length&&epd(line.m[line.i].fen)===epd(fenAt(g,q))){ply=q;line=null;live(null)}}
@@ -382,10 +387,10 @@ const me=g=>mine(g)||g.side||null
 const capOf=m=>m?{captured:/x/.test(m.san),to:m.uci.slice(2,4)}:null
 const memoX=new Map
 function talk(g,i){const id=g.id+i+(me(g)||'');if(memoX.has(id))return memoX.get(id);const m=g.moves[i],f=fenAt(g,i)
-  let x=null;try{x=explain({f0:f,uci:m.uci,prev:capOf(g.moves[i-1]),e0:g.evals[i],e1:g.evals[i+1],k:g.rev.moves[i].k,me:me(g),name:book.names[epd(m.fen)]?.split('|')[1],ply:i})}catch(e){console.warn(e)}
+  let x=null;try{x=explain({f0:f,uci:m.uci,prev:capOf(g.moves[i-1]),e0:g.evals[i],e1:g.evals[i+1],k:g.rev.moves[i].k,me:me(g),kk:slope(strength(g,m.color)),name:book.names[epd(m.fen)]?.split('|')[1],ply:i})}catch(e){console.warn(e)}
   if(memoX.size>400)memoX.clear();memoX.set(id,x);return x}
 function talkFree(g,k,e){const i=line.i,m=line.m[i],prev=i?line.m[i-1]:g.moves[line.base-1],f=i?line.m[i-1].fen:fenAt(g,line.base),e0=evAt(g,f);if(!k||!e0||!e||(e.d&&e.d<11))return null
-  try{return explain({f0:f,uci:m.uci,prev:capOf(prev),e0,e1:e,k,me:me(g),ply:line.base+i})}catch(e){console.warn(e);return null}}
+  try{return explain({f0:f,uci:m.uci,prev:capOf(prev),e0,e1:e,k,me:me(g),kk:slope(strength(g,m.color)),ply:line.base+i})}catch(e){console.warn(e);return null}}
 const bubble=(mood,k,...kids)=>h('div.mona',{},face(mood,k),h('div.bub',{},...kids))
 const head=(k,san,ev)=>h('div.verdict',{},k?badge(k):h('i.bd.k-forced',{},'…'),h('p',{},h('b',{},fr(san)),k?` est ${K[k][2]}.`:' : calcul en cours…'),ev&&h('span.ev',{},ev))
 const phrases=(x,q)=>[q&&h('p.quip',{},q),x?.t.length>0&&h('p',{},x.t.join(' ')),x?.tip&&h('p.tipm',{},h('b',{},'À retenir : '),x.tip)]
@@ -456,5 +461,5 @@ addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.cli
   let heal=[];const read=async()=>{db??=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};hist=await tx('set','readonly',s=>s.get('hist'))||null;const old=await copies();for(const x of[OP,REP])await x.load(old);heal=[await CZ.load(old)&&CZ,await PZ.load(old)&&PZ].filter(Boolean)}
   for(let k=1;;k++)try{await read();awake=true;for(const x of heal)await x.save();break}catch(e){console.warn(e);if(k<3){await new Promise(r=>setTimeout(r,500*k));continue}if(db){sealed=true;look();$('#app').replaceChildren(h('main',{},h('section.panel.note',{},h('b',{},'Ton historique n’a pas pu s’ouvrir. '),'Rien n’est effacé, et l’app n’y touchera pas. Ferme les autres onglets de Contrecoup, puis réessaie. ',h('button.link',{onclick:()=>location.reload()},'Recharger la page'))));return}break}
   try{if(!db)throw 0;const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.().then(x=>{firm=x},()=>{})}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
-  await fixLi();for(const g of games)if(g.evals&&g.rev?.v!==VERSION){g.rev=review(g,g.evals,book);save(g)}
-  if(relang())return;look();sort();render();run();if(set.auto&&known1())pull(set.max||30,true)})()
+  await fixLi();
+  if(relang())return;look();sort();render();run();regrade();if(set.auto&&known1())pull(set.max||30,true)})()

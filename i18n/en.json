@@ -1287,7 +1287,9 @@
 "Moyenne du mois": "Monthly average",
 "{0}, {1}": "{0}, {1}",
 "Courbe de tes 200 derniers puzzles.": "Curve of your last 200 puzzles.",
-"Courbe de tes 60 dernières manches.": "Curve of your last 60 rounds."
+"Courbe de tes 60 dernières manches.": "Curve of your last 60 rounds.",
+"Comment les coups sont classés": "How moves are classified",
+"Avec les seuils publiés par chess.com. On regarde combien de chances de gain chaque coup fait perdre, selon l’avantage et le niveau du joueur : jusqu’à 2 %, excellent ; 5 %, bon ; 10 %, imprécision ; 20 %, erreur ; au-delà, gaffe. Brillant : un bon sacrifice de pièce. Très fort : le seul coup qui sauve ou qui gagne. Occasion ratée : l’adversaire s’était trompé et le gain est passé. Chess.com garde une partie de sa formule secrète, donc un coup peut être classé autrement chez lui.": "With the cutoffs published by chess.com. We look at how much winning chance each move loses, given the advantage and the player’s level: up to 2%, excellent; 5%, good; 10%, inaccuracy; 20%, mistake; beyond that, blunder. Brilliant: a good piece sacrifice. Great: the only move that saves or wins. Miss: the opponent slipped and the win went by. Chess.com keeps part of its formula private, so a move may be classified differently there."
 },
 "explain": {
 "pion": "pawn",

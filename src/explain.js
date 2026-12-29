@@ -1,12 +1,12 @@
 import{Chess}from'chess.js'
 import{EN,fr}from'./i18n.js'
+import{points}from'./core.js'
 /* Pourquoi un coup est bon ou mauvais, en français.
    Tout est vérifié sur l'échiquier : prises comptées coup par coup, suites données par Stockfish. Quand rien de concret n'explique la note, on le dit. */
 const VAL={p:1,n:3,b:3,r:5,q:9,k:100},NOM={p:'pion',n:'cavalier',b:'fou',r:'tour',q:'dame',k:'roi'},fem=k=>k==='r'||k==='q'
 const op=c=>c==='w'?'b':'w',un=k=>(fem(k)?'une ':'un ')+NOM[k],le=k=>fem(k)?'la':'le',e=k=>fem(k)?'e':''
 const et=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a.at(-1)
 const turn=(fen,c)=>{const f=fen.split(' ');if(f[1]!==c){f[1]=c;f[3]='-'}return f.join(' ')}
-const win=x=>x.mate!=null?(x.mate>0?100:0):50+50*(2/(1+Math.exp(-0.00368208*Math.max(-1000,Math.min(1000,x.cp))))-1)
 const isMate=s=>s.endsWith('#')
 
 /* ---------- Lecture de la position ---------- */
@@ -145,7 +145,7 @@ const pick=(a,n)=>a[n%a.length]
    renvoie {mood, t:[phrases], tip, arrow, sq, show:[uci…]} */
 export function explain(x){const m=step(x.f0,x.uci);if(!m)return null
   const c=m.color,o=op(c),A=who(c,x.me),O=who(o,x.me),{k,e0,e1}=x,n=x.ply||0,mine=c===x.me,bad=['inaccuracy','mistake','miss','blunder'].includes(k),s=c==='w'?1:-1
-  const w0=c==='w'?win(e0):100-win(e0),w1=c==='w'?win(e1):100-win(e1),san=fr(m.san),b=e0.best&&e0.best!==x.uci?step(x.f0,e0.best):null
+  const pt=e=>c==='w'?points(e,x.kk||.0034):100-points(e,x.kk||.0034),w0=pt(e0),w1=pt(e1),san=fr(m.san),b=e0.best&&e0.best!==x.uci?step(x.f0,e0.best):null
   const L=feats(x.f0,m,x.prev,A,O),out={mood:'calm',t:[],tip:null}
   if(m.mate)return{...out,mood:mine||!x.me?'wow':'shock',t:[mine?'Échec et mat ! Partie terminée, bravo.':x.me?'Échec et mat. Remonte de quelques coups pour voir où la partie a basculé.':'Échec et mat.']}
   const m0=e0.mate!=null?s*e0.mate:null,m1=e1.mate!=null?s*e1.mate:null
@@ -183,7 +183,7 @@ export function explain(x){const m=step(x.f0,x.uci);if(!m)return null
     const nx=P.M[2];if(m1>0)out.t.push(`Que l’adversaire prenne ou non, c’est mat en ${m1}.`);else if(r?.captured&&nx)out.t.push(`${O.v('Si tu prends','S’il prend','Si l’autre camp prend')} avec ${fr(r.san)}, ${fr(nx.san)} ${clause(feats(r.fen,nx,r,A,O),24,1)||'suit avec une forte attaque'}.`);else if(D)out.t.push(D)
     if(P.d>=1)out.t.push(`Au bout de la suite, ${A.s} ${A.v('as gagné','a gagné','ont gagné')} du matériel.`)
     out.demo={at:1,pv:(e1.pv||[]).slice(0,Math.max(2,Math.min(m1>0?2*m1-1:P.fin,8))),l:'Voir le sacrifice'};return out}
-  if(k==='great'){out.mood=mine||!x.me?'wow':'worry';if(D)out.t.push(D);const z=e0.second&&(c==='w'?win(e0.second):100-win(e0.second))
+  if(k==='great'){out.mood=mine||!x.me?'wow':'worry';if(D)out.t.push(D);const z=e0.second&&pt(e0.second)
     out.t.push(z!=null?`C’était le seul vrai bon coup : avec le deuxième choix, ${A.v('tes','ses','leurs')} chances de gain tombaient de ${Math.round(w0)} % à ${Math.round(z)} %.`:'Tous les autres coups étaient nettement moins bons.');return out}
   if(k==='forced'){out.t.push(`${A.S} n’${A.v('avais','avait','avaient')} pas le choix : c’était le seul coup possible.`);return out}
   if(k==='book'){if(D)out.t.push(D);out.t.push(x.name?`On est toujours dans la théorie : ${ouv(x.name)}.`:'C’est un coup de théorie connu.');return out}
