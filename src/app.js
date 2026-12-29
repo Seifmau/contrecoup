@@ -13,7 +13,7 @@ import{cleanGame,cleanSet,chessLink}from'./clean.js'
 import{explain,ouv}from'./explain.js'
 import{face,coach as who,setCoach,coachPick,quips,quipFree,opener,greet}from'./coach.js'
 import{ending}from'./ending.js'
-import{setMine,perf,level,counts,enough,groupOf,twin,blank}from'./level.js'
+import{setMine,perf,level,counts,enough,groupOf,twin,blank,rated}from'./level.js'
 import{CZ,casesView,enterCases,leaveCases,czIndex}from'./cases.js'
 import{PZ,puzzlesView,enterPuzzle}from'./puzzles.js'
 import{REP,repView,lessonView,sparView,bookView,bookStep,dueCount,deviation,sparring,noSpar}from'./rep.js'
@@ -66,9 +66,9 @@ const names=g=>(g.cc?[set.cc]:g.lichess?[set.user]:[set.user,set.cc]).map(x=>(x|
 export const mine=g=>{const N=names(g),is=p=>N.includes((p||'').toLowerCase());return is(g.h.White)?'w':is(g.h.Black)?'b':null}
 const known1=()=>!!(set.user?.trim()||set.cc?.trim()),SITE={li:'Lichess',cc:'chess.com'}
 export const outcome=(g,c)=>g.h.Result==='1/2-1/2'?'d':g.h.Result==='1-0'?(c==='w'?'v':'l'):g.h.Result==='0-1'?(c==='b'?'v':'l'):null
-const rating=(g,c)=>+g.h[c==='w'?'WhiteElo':'BlackElo']||null
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2}
-/* Échelle de l'Elo affiché : celle du site de la partie, ou celle choisie dans les réglages */
+const scale=()=>['li','site'].includes(set.scale)?set.scale:'cc'
+/* Échelle de l'Elo affiché : chess.com par défaut, celle du site de la partie, ou celle choisie dans les réglages */
 const unit=g=>twin(1000,g).cc?'chess.com':'Lichess',elo2=(v,g)=>Math.round(twin(v,g).v/10)*10
 const elo=(g,c)=>{const v=c&&perf(g,c,c===me(g));return v?Math.round(v/10)*10:null}
 
@@ -125,7 +125,7 @@ export function go(v,id,at){clearTimeout(OP.t);clearTimeout(REP.t);live(null);ra
 const leave=()=>go(route.v==='game'?from:'home')
 const cur=()=>games.find(g=>g.id===route.id)
 const picker=h('input',{type:'file',accept:'.pgn,.txt',multiple:true,hidden:true,onchange:e=>{importFiles(e.target.files);e.target.value=''}})
-export function render(){setMine(games.filter(g=>mine(g)&&!g.out).map(g=>[g,mine(g)]),!!set.cc?.trim()||!set.user?.trim(),set.scale||'auto');document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
+export function render(){setMine(games.filter(g=>mine(g)&&!g.out).map(g=>[g,mine(g)]),!!set.cc?.trim()||!set.user?.trim(),scale());document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
   root.replaceChildren(header(),subnav(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView,cases:casesView,puzzles:puzzlesView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
 /* Quatre rubriques, chacune avec ses pages */
 let jeu='puzzles'
@@ -253,7 +253,7 @@ function progress(full,short,list){
   return h('section.dash',{},
     h('div.panel.word',{},face('smile'),h('div.wt',{},h('span.dim',{},greet(runOf(list))),h('b',{},word)),h('div.row',{},lastBad&&h('button.main',{onclick:()=>go('game',lastBad[0].id,lastBad[1]+1)},'Revoir ma dernière gaffe'),h('button',{onclick:pickCoach},'Changer de coach'))),
     box('roi',(R[1]>Date.now()?'Niveau actuel ':'Niveau à la fin de la période ')+(main?nm1(main):''),'.lvl',h('div.lv',{},h('div.lvn',{},h('b.big-n.xl',{},now?'≈ '+r10(now.v):'–'),
-        now?h('span.dim',{},past&&(r10(now.v)===r10(past.v)?(all?'stable en 20 parties, ':'stable sur la période, '):`${now.v-past.v>=0?'+':'−'}${Math.abs(r10(now.v)-r10(past.v))} `+(all?'en 20 parties, ':'sur la période, ')),`entre ${r10(now.v-1.3*now.sd)} et ${r10(now.v+1.3*now.sd)}`):h('span.dim',{},'Il faut au moins 3 parties gagnées ou perdues.'),
+        now?h('span.dim',{},past&&(r10(now.v)===r10(past.v)?(all?'stable en 20 parties, ':'stable sur la période, '):`${now.v-past.v>=0?'+':'−'}${Math.abs(r10(now.v)-r10(past.v))} `+(all?'en 20 parties, ':'sur la période, ')),`entre ${Math.max(now.inCc?100:400,r10(now.v-1.3*now.sd))} et ${r10(now.v+1.3*now.sd)}`):h('span.dim',{},'Il faut au moins 3 parties gagnées ou perdues.'),
         now&&h('span.dim',{},now.inCc?`Échelle chess.com, soit ≈ ${r10(now.li)} sur Lichess.`:`Échelle Lichess, soit ≈ ${r10(now.cc)} sur chess.com.`),
         comp.length>1&&h('div.comp',{},comp.map(([l,v])=>h('div',{},h('span.dim',{},l),h('b',{},String(r10(v)))))),
         (others.length>0||nul>0||short>0)&&h('p.dim.small',{},others.length>0&&`Ailleurs : ${others.map(([k,l])=>`≈ ${r10(l.v)} ${nm1(k)}`).join(', ')}. `,(nul>0||short>0)&&`Non comptées : ${[nul>0&&`${nul} nulle${nul>1?'s':''}`,short>0&&`${short} trop courte${short>1?'s':''}`].filter(Boolean).join(' et ')}.`),
@@ -270,10 +270,10 @@ function progress(full,short,list){
     box('cavalier','Tes coups','.six',h('table.bars',{},Object.keys(K).filter(k=>k!=='forced').map(k=>h('tr',{},h('td',{},badge(k)),h('th',{scope:'row'},all&&['brilliant','great'].includes(k)&&tot[k]?h('button.link',{title:'Voir ces coups',onclick:()=>{pal={k,scope:'all'};go('palmares')}},K[k][1]):K[k][1]),h('td.bar',{},h('span',{style:`width:${(tot[k]||0)/max*100}%;background:var(--${k})`})),h('td.n',{},String(tot[k]||0)),h('td.n.dim',{},num((tot[k]||0)/nm*100)+' %'))))),
     ops.length>0&&box('dame','Tes ouvertures','.six',h('table.ops',{},h('tr',{},['Ouverture','Parties','Score','Précision'].map(x=>h('th',{scope:'col'},x))),ops.map(o=>h('tr',{},h('td',{},h('i.side.'+o.c,{title:o.c==='w'?'Avec les blancs':'Avec les noirs'}),o.n),h('td.n',{},String(o.k)),h('td.n',{},Math.round(o.p/o.k*100)+' %'),h('td.n',{},num(avg(o.a))+' %'))))))}
 const opp=g=>{const c=mine(g);return(c==='w'?g.h.Black:c==='b'?g.h.White:`${g.h.White} – ${g.h.Black}`)||'?'}
-function row(g){const c=mine(g),r=c&&outcome(g,c),s=c&&g.rev?.[c],o=g.rev?.opening?ouvName(g.rev.opening):g.h.Opening||'',e=ending(g),n=Math.ceil(g.moves.length/2),el=c&&rating(g,c==='w'?'b':'w')
+function row(g){const c=mine(g),r=c&&outcome(g,c),s=c&&g.rev?.[c],o=g.rev?.opening?ouvName(g.rev.opening):g.h.Opening||'',e=ending(g),n=Math.ceil(g.moves.length/2),el=c&&rated(g,c==='w'?'b':'w')
   const how=!e?.t?'Terminée':e.k==='temps'?(r==='v'?'Gagné au temps':r==='l'?'Perdu au temps':'Au temps'):e.t,ic={mat:'mat',abandon:'abandon',temps:'temps',tempsnul:'temps',rep:'rep',quit:'quit'}[e?.k]||(r==='d'?String.raw`nulle`:null)
   return h('div.game'+(g.out?'.out':''),{},h('button.open',{onclick:()=>go('game',g.id)},h('i.tp.tp-'+(r||'x'),{role:'img','aria-label':{v:'Victoire',l:'Défaite',d:'Nulle'}[r]||g.h.Result||'',title:{v:'Victoire',l:'Défaite',d:'Nulle'}[r]||''}),
-    h('span.g2.g-op',{},h('b',{},c&&h('i.side.'+c,{title:c==='w'?'Tu avais les blancs':'Tu avais les noirs'}),opp(g),el&&h('small',{},String(el))),h('span.dim',{},o||'Ouverture non reconnue')),
+    h('span.g2.g-op',{},h('b',{},c&&h('i.side.'+c,{title:c==='w'?'Tu avais les blancs':'Tu avais les noirs'}),opp(g),el&&h('small',{title:el.raw},el.t)),h('span.dim',{},o||'Ouverture non reconnue')),
     h('span.g2.g-end',{},h('b',{},ic&&h('i.ic.ic-'+ic),how),h('span.dim',{},`${n} coup${n>1?'s':''}`)),
     h('span.g2.g-when',{},h('b',{},day(g.date)),h('span.dim',{},[speed(g.h)!=='Autre'&&spd(speed(g.h)),games.some(x=>x.cc)&&(g.cc?'chess.com':g.lichess&&'Lichess')].filter(Boolean).join(', '))),
     g.rev?[h('span.ks',{},['brilliant','great','mistake','miss','blunder'].map(k=>{const n=c?s.counts[k]:(g.rev.w.counts[k]||0)+(g.rev.b.counts[k]||0);return n?h('span',{},badge(k),String(n)):null})),
@@ -286,7 +286,7 @@ function del(g){dialog('Que faire de cette partie ?',h('p',{},mine(g)?(g.out?`La
 
 /* ---------- Analyse d'une partie ---------- */
 function gameView(){if(tab==='bilan'&&cur().rev&&line){line=null;live(null)}const g=cur(),top=bd.flip?'w':'b',R=g.rev
-  const strip=c=>h('div.strip',{},h('i.side.'+c),h('b',{},g.h[c==='w'?'White':'Black']||'?'),h('span.dim',blank(g,c)?{title:'Compte sans partie classée'}:{},blank(g,c)?'1500 ?':g.h[c==='w'?'WhiteElo':'BlackElo']||''),h('span.cap',{'data-cap':c}),h('span.clk',{'data-clk':c}))
+  const strip=c=>h('div.strip',{},h('i.side.'+c),h('b',{},g.h[c==='w'?'White':'Black']||'?'),(r=>h('span.dim',blank(g,c)?{title:'Compte sans partie classée'}:{title:r?.raw},blank(g,c)?'non classé':r?.t||''))(rated(g,c)),h('span.cap',{'data-cap':c}),h('span.clk',{'data-clk':c}))
   const board=buildBoard();bd.can=()=>true;bd.onmove=free
   const panel=!R?h('aside.side-p.wait',{},g.err?[h('h2',{},"L'analyse n'a pas abouti"),h('p',{},g.err),h('button.main',{onclick:()=>{delete g.err;render();run()}},'Relancer l’analyse')]:[h('h2',{},'Stockfish analyse la partie'),h('div.pbar.big',{'data-prog':g.id},h('b',{},busy===g?Math.round(prog*100)+' %':'En attente')),h('p.dim',{},'Tu peux déjà parcourir les coups. Les notes arrivent à la fin.'),h('div#coach'),paused&&!busy&&h('button',{onclick:()=>{paused=false;render();run()}},'Reprendre les analyses')])
    :h('aside.side-p',{},h('div.seg',{role:'group'},[['bilan','Bilan'],['coups','Coup par coup']].map(([k,l])=>h('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;render()}},l))),
@@ -408,7 +408,7 @@ function settings(){let cid=who().id;const f=h('div.form',{},
   h('label',{},"Précision de l'analyse",h('select',{id:'s-d'},[[12,'Rapide'],[15,'Normale'],[18,'Profonde, plus lente']].map(([n,l])=>h('option',{value:String(n),selected:set.depth===n},l)))),
   h('label.chk',{},h('input',{type:'checkbox',id:'s-a',checked:!!set.auto}),"Chercher mes nouvelles parties à chaque ouverture"),
   h('label',{},'Langue',h('select',{id:'s-l'},[['fr','Français'],['en','English']].map(([v,l])=>h('option',{value:v,selected:LANG===v},l)))),
-  h('label',{},'Elo affiché',h('select',{id:'s-e'},[['auto','Comme le site de la partie'],['cc','Toujours en échelle chess.com'],['li','Toujours en échelle Lichess']].map(([v,l])=>h('option',{value:v,selected:(set.scale||'auto')===v},l)))),
+  h('label',{},'Elo affiché',h('select',{id:'s-e'},[['cc','Échelle chess.com'],['li','Échelle Lichess'],['site','Celle du site de chaque partie']].map(([v,l])=>h('option',{value:v,selected:scale()===v},l)))),
   h('label',{},'Notation des coups',h('select',{id:'s-n'},[['fr','Française (Cf3, Dd4)'],['en','Anglaise (Nf3, Qd4)']].map(([v,l])=>h('option',{value:v,selected:NOTE===v},String(l))))),
   h('label',{},'Thème',h('select',{id:'s-t'},[['sombre','Sombre'],['clair','Clair'],['auto','Comme mon appareil']].map(([v,l])=>h('option',{value:v,selected:(set.theme||'sombre')===v},l)))),
   h('div.fs',{},h('span',{},'Ton coach'),coachPick(cid,x=>cid=x)),
