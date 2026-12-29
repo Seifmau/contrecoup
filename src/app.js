@@ -17,6 +17,7 @@ import{setMine,perf,level,counts,enough,groupOf,twin,blank,rated}from'./level.js
 import{CZ,czCount,casesView,enterCases,leaveCases}from'./cases.js'
 import{PZ,puzzlesView,enterPuzzle}from'./puzzles.js'
 import{suiviView}from'./suivi.js'
+import{CO,coDue,coursView,classeView}from'./cours.js'
 import{REP,repView,lessonView,sparView,bookView,bookStep,dueCount,deviation,sparring,noSpar}from'./rep.js'
 const LOUD=['brilliant','great','inaccuracy','mistake','miss','blunder']
 /* ---------- Stockage ---------- */
@@ -33,7 +34,7 @@ export async function tx(s,m,f){if(!db)return;const w=m==='readwrite';if(w&&seal
 /* Enregistre un carnet entier sans jamais écraser plus récent : on relit ce qui est déjà gardé (autre onglet, autre version) et on fusionne. */
 export const saveDoc=(k,merge)=>tx('train','readwrite',s=>{const r=s.get(k);r.onsuccess=()=>s.put(merge(r.result),k);return r})
 /* Avant chaque nouvelle version, et une fois par jour, une copie intacte de l'entraînement est mise de côté. Elle sert si un carnet devient illisible. */
-const BUILD=/sha256-([\w+/]{16})/.exec(document.querySelector('meta[http-equiv]')?.content||'')?.[1]||'',DOCS=['puzzles','cases','rep','all'],getDoc=k=>tx('train','readonly',s=>s.get(k))
+const BUILD=/sha256-([\w+/]{16})/.exec(document.querySelector('meta[http-equiv]')?.content||'')?.[1]||'',DOCS=['puzzles','cases','rep','all','cours'],getDoc=k=>tx('train','readonly',s=>s.get(k))
 async function copies(){const[a,b,...L]=await Promise.all(['copie-1','copie-2',...DOCS].map(getDoc))
   if(L.some(Boolean)&&!(a&&a.v===BUILD&&Date.now()-a.t<864e5))await tx('train','readwrite',s=>{if(a)s.put(a,'copie-2');return s.put({t:Date.now(),v:BUILD,d:Object.fromEntries(DOCS.map((k,i)=>[k,L[i]]))},'copie-1')})
   return[a?.d,b?.d].filter(Boolean)}
@@ -57,7 +58,7 @@ const canFile='showSaveFilePicker'in window,ftype=[{description:'Sauvegarde Cont
 let firm=null,bk={h:null,ok:false,at:0,t:0,busy:false,again:false}
 /* Les positions et les commentaires se recalculent à la restauration : on n'écrit que les coups et l'analyse, le fichier est trois fois plus léger */
 const slim=({rev,moves,...g})=>({...g,moves:moves.map(m=>m.clk!=null?{uci:m.uci,clk:m.clk}:{uci:m.uci})})
-const dump=()=>JSON.stringify({app:'contrecoup',set,games:games.map(slim),courses:OP.mine,train:OP.train,rep:REP.d,cases:CZ.d,puzzles:PZ.d})
+const dump=()=>JSON.stringify({app:'contrecoup',set,games:games.map(slim),courses:OP.mine,train:OP.train,rep:REP.d,cases:CZ.d,puzzles:PZ.d,cours:CO.d})
 const setKey=(k,v)=>tx('set','readwrite',s=>s.put(v,k))
 function changed(){if(!bk.ok)return;clearTimeout(bk.t);bk.t=setTimeout(writeBk,2500)}
 async function writeBk(){if(!bk.ok)return;if(bk.busy){bk.again=true;return}bk.busy=true
@@ -69,7 +70,7 @@ async function pickBk(){try{const h=await showSaveFilePicker({id:'contrecoup',st
 async function wakeBk(){try{if(await bk.h.requestPermission({mode:'readwrite'})==='granted'){bk.ok=true;bk.err=false;await writeBk();if(bk.ok)toast('Sauvegarde automatique réactivée')}}catch{return pickBk()}if(atHome())render()}
 async function restoreText(t){const j=JSON.parse(t);if(j.app!=='contrecoup')throw 0;let n=0
   for(const raw of(Array.isArray(j.games)?j.games:[]).slice(0,1e5)){const g=cleanGame(raw);if(!g)continue;const i=games.findIndex(x=>x.id===g.id);if(g.evals)g.rev=review(g,g.evals,book);if(i<0){games.push(g);n++;await save(g)}else if(!games[i].rev&&g.rev&&games[i]!==busy){games[i]=g;await save(g)}}
-  await fixLi();await OP.restore(j);await REP.restore(j.rep);await CZ.restore(j.cases);await PZ.restore(j.puzzles);if(!set.user&&!set.cc&&j.set){set={...set,...cleanSet(j.set)};look()}saveSet();sort();document.querySelector('dialog')?.close();render();run();toast(`${n} partie${n>1?'s':''} restaurée${n>1?'s':''}`)}
+  await fixLi();await OP.restore(j);await REP.restore(j.rep);await CZ.restore(j.cases);await PZ.restore(j.puzzles);await CO.restore(j.cours);if(!set.user&&!set.cc&&j.set){set={...set,...cleanSet(j.set)};look()}saveSet();sort();document.querySelector('dialog')?.close();render();run();toast(`${n} partie${n>1?'s':''} restaurée${n>1?'s':''}`)}
 async function restorePick(){if(!canFile)return rest.click()
   try{const[h]=await showOpenFilePicker({id:'contrecoup',types:ftype});await restoreText(await(await h.getFile()).text());if(!bk.h&&await h.requestPermission({mode:'readwrite'})==='granted')await useFile(h);if(atHome())render()}
   catch(e){if(e?.name!=='AbortError')toast("Ce fichier n'est pas une sauvegarde Contrecoup.",true)}}
@@ -147,11 +148,12 @@ const leave=()=>go(route.v==='game'?from:'home')
 const cur=()=>games.find(g=>g.id===route.id)
 const picker=h('input',{type:'file',accept:'.pgn,.txt',multiple:true,hidden:true,onchange:e=>{importFiles(e.target.files);e.target.value=''}})
 export function render(){setMine(games.filter(g=>mine(g)&&!g.out).map(g=>[g,mine(g)]),!!set.cc?.trim()||!set.user?.trim(),scale());document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
-  root.replaceChildren(header(),subnav(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView,cases:casesView,puzzles:puzzlesView,suivi:suiviView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
+  root.replaceChildren(header(),subnav(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView,cases:casesView,puzzles:puzzlesView,suivi:suiviView,cours:coursView,classe:classeView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
 /* Quatre rubriques, chacune avec ses pages */
 let jeu='puzzles'
 const SECT=()=>[['home','Progrès','bilan',['home','suivi','palmares'],[['home','Parties en ligne'],['suivi','Entraînement'],['palmares','Coups brillants']]],
   ['games',narrow()?'Parties':'Mes parties','parties',['games','game']],
+  ['cours','Cours','cours',['cours','classe']],
   ['openings','Ouvertures','livre',['openings','library','lesson','spar','book','course','train'],[['openings','Mon parcours'],['spar','Adversaire'],['book','Le livre'],['library','Autres ouvertures']]],
   [jeu,'Jeux','jeux',['puzzles','cases'],[['puzzles','Puzzles'],['cases','Cases']]]]
 const narrow=()=>matchMedia('(max-width:760px)').matches
@@ -159,7 +161,7 @@ function subnav(){const S=SECT().find(x=>x[4]?.some(([v])=>v===route.v));if(!S||
   return h('div.subw',{},h('div.seg.sub',{role:'navigation','aria-label':S[1]},S[4].map(([v,l])=>h('button',{'aria-pressed':String(v===route.v),'aria-current':v===route.v?'page':null,onclick:()=>{if(v==='spar')noSpar();go(v)}},l))))}
 function header(){const tab=(v,l,on)=>h('button',{'aria-current':on.includes(route.v)?'page':null,onclick:()=>go(v)},l)
   return h('header',{},h('button.logo',{onclick:leave,title:route.v==='game'?'Retour':'Tableau de bord'},h('span.mark'),'Contrecoup'),
-  h('nav',{'aria-label':'Rubriques'},SECT().map(([to,l,ic,on])=>tab(to,[h('i.ic.ic-'+ic,{'aria-hidden':'true'}),h('span',{},l),to==='openings'&&dueCount()>0&&h('span.cnt',{title:'Coups à revoir'},String(dueCount()))],on))),
+  h('nav',{'aria-label':'Rubriques'},SECT().map(([to,l,ic,on])=>tab(to,[h('i.ic.ic-'+ic,{'aria-hidden':'true'}),h('span',{},l),to==='cours'&&coDue()>0&&h('span.cnt',{title:'Positions à revoir'},String(coDue())),to==='openings'&&dueCount()>0&&h('span.cnt',{title:'Coups à revoir'},String(dueCount()))],on))),
   h('div.acts',{},games.length>0&&atHome()&&[h('button.hide-s',{onclick:()=>picker.click()},'Importer un PGN'),h('button.main',{onclick:()=>pull(set.max||30),disabled:fetching},fetching?'Recherche…':[h('span.hide-s',{},'Récupérer mes parties'),h('span.only-s',{},'Récupérer')])],h('button.th.hide-s',{title:isLight()?'Passer au thème sombre':'Passer au thème clair','aria-label':isLight()?'Passer au thème sombre':'Passer au thème clair',onclick:()=>{set.theme=isLight()?'sombre':'clair';saveSet();look();render()}},h('i.ic.ic-'+(isLight()?'lune':'soleil'))),h('button',{onclick:settings},'Réglages')))}
 
 /* ---------- Palmarès ---------- */
@@ -451,14 +453,14 @@ const rest=h('input',{type:'file',accept:'.json',hidden:true,onchange:async e=>{
 /* ---------- Démarrage ---------- */
 /* De retour sur l'app : si un autre onglet a fait avancer l'entraînement, on reprend de là */
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||!awake)return;const a=await PZ.wake(),b=await CZ.wake();if((a||b)&&['suivi','puzzles'].includes(route.v))render()})
-addEventListener('keydown',e=>{if(!e.target.closest('input,select,dialog,button')&&!e.metaKey&&!e.ctrlKey){if(route.v==='cases'&&e.key==='Enter'){e.preventDefault();return enterCases()}if(route.v==='puzzles'&&e.key==='Enter'){e.preventDefault();return enterPuzzle()}if(route.v==='book'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();return bookStep(e.key==='ArrowLeft'?-1:1)}if(route.v==='lesson'&&e.key==='Enter'){const b=$('#say .main');if(b){e.preventDefault();b.click()}return}}
+addEventListener('keydown',e=>{if(!e.target.closest('input,select,dialog,button')&&!e.metaKey&&!e.ctrlKey){if(route.v==='cases'&&e.key==='Enter'){e.preventDefault();return enterCases()}if(route.v==='puzzles'&&e.key==='Enter'){e.preventDefault();return enterPuzzle()}if(route.v==='book'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();return bookStep(e.key==='ArrowLeft'?-1:1)}if((route.v==='lesson'||route.v==='classe')&&e.key==='Enter'){const b=$('#say .main');if(b){e.preventDefault();b.click()}return}}
   if(route.v!=='game'||e.target.closest('input,select,dialog')||e.metaKey||e.ctrlKey||e.altKey)return
   const f={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),ArrowUp:()=>step(-1e4),ArrowDown:()=>step(1e4),f:()=>{bd.flip=!bd.flip;render()},Escape:()=>line?exitLine():leave()}[e.key];if(f){e.preventDefault();f()}})
 let dg=0;addEventListener('dragenter',e=>{e.preventDefault();dg++;document.body.classList.add('drag')});addEventListener('dragleave',()=>{if(--dg<=0){dg=0;document.body.classList.remove('drag')}})
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dg=0;document.body.classList.remove('drag');if(e.dataTransfer.files.length)importFiles(e.dataTransfer.files);else{const t=e.dataTransfer.getData('text');if(t)importText(t)}})
 addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.clipboardData.getData('text');if(/\d\.\s*\S/.test(t))importText(t).then(f=>f.length===1&&go('game',f[0].id))})
 ;(async()=>{document.body.append(picker,rest,h('div#toast',{role:'status'}),h('div.veil',{},'Lâche le fichier pour ajouter tes parties'))
-  let heal=[];const read=async()=>{db??=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};hist=await tx('set','readonly',s=>s.get('hist'))||null;const old=await copies();for(const x of[OP,REP])await x.load(old);heal=[await CZ.load(old)&&CZ,await PZ.load(old)&&PZ].filter(Boolean)}
+  let heal=[];const read=async()=>{db??=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};hist=await tx('set','readonly',s=>s.get('hist'))||null;const old=await copies();for(const x of[OP,REP,CO])await x.load(old);heal=[await CZ.load(old)&&CZ,await PZ.load(old)&&PZ].filter(Boolean)}
   for(let k=1;;k++)try{await read();awake=true;for(const x of heal)await x.save();break}catch(e){console.warn(e);if(k<3){await new Promise(r=>setTimeout(r,500*k));continue}if(db){sealed=true;look();$('#app').replaceChildren(h('main',{},h('section.panel.note',{},h('b',{},'Ton historique n’a pas pu s’ouvrir. '),'Rien n’est effacé, et l’app n’y touchera pas. Ferme les autres onglets de Contrecoup, puis réessaie. ',h('button.link',{onclick:()=>location.reload()},'Recharger la page'))));return}break}
   try{if(!db)throw 0;const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.().then(x=>{firm=x},()=>{})}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
   await fixLi();

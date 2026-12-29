@@ -1,0 +1,368 @@
+=base|See before you move|Most games at your level are lost on a move played without checking what the opponent can answer.
+-routine|The three-question routine|8|Three questions before every move. No habit wins more points.
+@1r3rk1/p7/3p4/3p2P1/3p2Q1/1Pp1K1P1/P1B5/R7 w - - 0 30
+>[e3d4] You have White. The d4 pawn looks unprotected. Many players grab it in two seconds.
++Kxd4 Rb4+|And there it is: {Rb4+} hits your king, with your queen right behind it on the same rank. The king steps aside, the queen falls.
+>Before every move, ask yourself three questions.\n1. What does his last move do? What does it attack, what does it leave behind?\n2. What are my checks, captures and threats?\n3. After my move, what are HIS checks, captures and threats?
+qIn the example, which question was forgotten?|What does his last move do?|*What are his checks after my move?|What are my captures?|The capture was seen. The check on b4, just one move later, was not. Question 3 is the one people forget most.
+@7r/ppp2rk1/8/3q3p/6bR/2Q3P1/1K4P1/4R3 b - - 1 33
+~Kg6,Rf6|You have Black and you are in check. Before choosing, look at what each answer leaves White.|This time {Qxh8} is no longer mate: your king has left the corner, or the diagonal is shut. And you are the one attacking.|Your h8 rook sits on the same diagonal as your king.
+xKf8|{Qxh8#}: the queen takes the rook and it is mate. The king stepped aside and left everything behind.
+@rnb2rk1/pp3ppp/4pn2/3pN3/3q1P2/3B4/PP1Q1PPP/RN2K2R w KQ - 0 11|b6d4|mm569xuZ/black#20
+?Bxh7+ Kxh7 Qxd4|Your opponent just took on d4 with the queen. Question 1: what did that move leave behind?|The check on h7 uncovers your queen’s attack on his. He has no time to save both.|Your queen looks at his. Which piece stands in between?
+!safe 6
+-loose|Loose pieces|7|A piece nobody defends is not lost yet. But it is the one tactics will aim at.
+@r2qr1k1/1p4pp/1p1p1p2/2p2n2/8/1P2B1RP/1P1Q1PP1/3R2K1 w - - 2 24|d4f5|2Fwzy92h/black#46
+>Almost every combination involves an undefended piece. Get used to spotting them as soon as your opponent moves: his, and yours.
+cloose:b|Click every black piece that nobody defends (pawns don’t count).|The f5 knight is alone. Now look for a move that attacks it while doing something else at the same time.
+?Qd5+ Kh8 Qxf5|How do you win that knight?|A check that also attacks a loose piece: the king moves, you take.|Find a square where your queen gives check and eyes f5.
+@5r2/pp3pk1/3pp1p1/8/b3P3/5P2/PP3QP1/2qBK2R w K - 2 23|d7a4|cHkrUAAj/black#44
+cloose:b|Once more: the undefended black pieces.|Two targets. You just need one move that hits the king and one of them.
+?Qd4+ e5 Qxa4|Find the move.|Check on the long diagonal and an attack on the a4 bishop along the rank.|A queen check, in the centre.
+@r1b2n2/pppq1kb1/3p1n2/2PPp2N/1P2P3/P1NB2P1/3B2K1/1R3Q2 b - - 0 26|h2g3|sbKWPwkA#51
+?Qh3+ Kg1 Qxh5|You have Black. Same idea.|The h5 knight has no defender. The check opens the way to it.|Which white piece is on the edge, all alone?
+!hangingPiece,fork 5
+-menace|What does he want?|7|Imagine he could move again. The move you find is his threat.
+@b:6k1/6pp/p1N5/1p2p3/1P2r3/P2n2P1/7P/5R1K w - - 2 34
+>You have Black. It is your move, but first an exercise: pretend White could play twice in a row.
+?Ne7+ Kh8 Rf8#|Play for White. What is their threat?|The knight checks and the rook mates on the back rank. That is what your next move must prevent.|Your king can only run to h8.
+@6k1/6pp/p1N5/1p2p3/1P2r3/P2n2P1/7P/5R1K b - - 2 34
+~h6,g5,g6,Re1|Your turn now. Play a move that removes this threat.|Your king has room to breathe: the back rank is no longer a trap.|Give your king an escape square.
+xRe3|That is what was played in the real game. Answer: {Ne7+}, then {Rf8#}.
+@b:4r1k1/Q5pp/4P3/3q1P2/1rp3P1/1b1p4/3R3P/4R1K1 w - - 0 30
+?Qf7+ Kh8 Qxe8#|Another game. What is White threatening?|The e6 pawn supports the queen on f7. Black is far ahead, and yet one careless move is enough.|The queen can enter Black’s position with check.
+@4r1k1/Q5pp/4P3/3q1P2/1rp3P1/1b1p4/3R3P/4R1K1 b - - 0 30
+~Rf8,Kh8,Rb7,Qb7|Your turn, with Black: keep your advantage by stopping the threat.|The threat is gone and the game is still won. When you are ahead, always start there.|Guard f7 or chase the queen away.
+!defensiveMove 4
+-compter|Counting captures on a square|5|Attackers against defenders: a small count that stops you giving a piece away.
+@3r2k1/pp3ppp/2n5/3p4/8/2N1P3/PP3PPP/3R2K1 w - - 0 1
+>[c3d5 d1d5 d8d5 d5!] The d5 pawn is attacked by your knight and your rook. Only the d8 rook defends it.\nTwo attackers against one defender: you can take.
+~Rxd5,Nxd5|Take that pawn.|He does not have enough defenders to take everything back.|With the knight or with the rook.
+@3r2k1/pp3ppp/5n2/3p4/8/2N1P3/PP3PPP/3R2K1 w - - 0 1
+qSame position, but the black knight is on f6. Can you take on d5?|Yes, I have two attackers|*No, he has two defenders|Yes, if I take with the rook|Two against two: you take a pawn, he takes a knight. You need more attackers than defenders, and you start with your cheapest piece.
+~e4,f3,Kf1,h4|Then play a useful move, without losing anything.|There is no rush. You can attack d5 a third time, for example with {e4}.|A pawn can help your knight attack d5.
+xNxd5|{Nxd5}: he takes back, you take, he takes again. You gave a knight and a rook for a pawn and a knight.
+xRxd5|{Nxd5}: you gave a rook for a pawn, and he still has a knight left.
+!hangingPiece,capturingDefender 5
+-forcants|Checks, captures, threats|7|Forcing moves leave few answers. Always look at them first, even the strange ones.
+@8/1R3p2/4r1k1/p6p/P2n2pP/3N4/6P1/5K2 w - - 2 38|g7g6|YuIXPBxU/black#74
+>A forcing move makes the opponent respond. In this order: checks, captures, then threats.\nYou don’t have to play them all. You do have to look at them all.
+?Nf4+ Kf6 Nxe6|Start with the checks. Which one wins something?|King and rook hit by the same knight.|Your knight has a check that does two jobs.
+@4r1k1/pb3pp1/1p1q1n1p/8/1P1B4/P2P1N1P/5PP1/R2Q2K1 b - - 0 24|b2d4|lttUDiI7#47
+?Bxf3 Qxf3 Qxd4|You have Black. No useful check here: look at the captures.|The f3 knight was defending the d4 bishop. Once it is traded, the bishop falls.|Who defends the d4 bishop?
+@3r1rk1/ppp2pp1/8/4P3/2PPNnq1/3Q4/PP6/5K1R w - - 1 25|d5f4|VIoIroOG/black#48
+?Nf6+ gxf6 Qh7#|You have White. A check that gives up a piece. Is it crazy?|The knight leaves with check and clears your queen’s way to h7.|Your queen dreams of h7. Which piece is in the way?
+!mateIn2,fork,discoveredAttack 6
+=tac|Tactical weapons|Nine mechanisms. Once you recognise them, you see them coming from both sides.
+-fourchette|The fork|6|One piece, two targets. The opponent has only one move to save them.
+@8/p5kp/3b1N2/1p4p1/5pP1/1Pr1P2P/P4K2/4R3 w - - 2 34|g8g7|CKY9oTk4/black#66
+>The knight is the king of forks, because nothing can block its path. Look for squares where it hits two pieces, then work out how to get there.
++Ne8+ Kg8 Nxd6|{Ne8+} hits the king and the bishop. The king has to move, the bishop is yours.
+@4r1k1/6pp/2Q2pb1/1pBp1q2/1P1P4/1B3PnP/2P3P1/2R3K1 b - - 0 31|c7c6|5S33FmoM#61
+?Ne2+ Kh1 Nxc1|You have Black. Your knight is already very close.|King on g1, rook on c1: the knight on e2 hits both.|Which square touches both g1 and c1?
+@r3k2r/ppp2ppp/2n5/3qp3/8/2N2N2/PPP2PPP/R2QR1K1 w kq - 0 1
+~Nxd5|Before forks, the simplest thing: what is hanging?|No need for a fork when the queen is free. Always check direct captures first.|Your c3 knight is looking at a big piece.
+@r2qr1k1/1p4pp/1p1p1p2/2p2n2/8/1P2B1RP/1P1Q1PP1/3R2K1 w - - 2 24|d4f5|2Fwzy92h/black#46
+?Qd5+ Kh8 Qxf5|The queen forks too. Find it.|Check and an attacked knight, in one move.|A check on the diagonal.
+!fork 6
+-clouage|The pin|7|A piece that can no longer move without exposing something more valuable.
+@r2b1r2/pp1q1pkp/3Pp1np/2Q1P3/2P5/2N2N1P/PP4P1/R4RK1 b - - 0 18|e3c5|J4Nj6dBM#35
+>A pinned piece hardly defends anything. Two reflexes: pin when a piece stands in front of its king, and attack again what is already pinned.
+?Bb6 Qf2 Bxf2+|You have Black. White’s queen and king are on the same diagonal.|The queen is pinned: all it can do is give itself up for the bishop.|Put your bishop on the g1-a7 diagonal.
+@1rb1kb1r/p2pqp2/1p3p2/3QnP1p/8/1BP2N2/P5PP/4RK1R w k - 0 20|b7b6|P1HVquwm/black#38
+?Nxe5 fxe5 Rxe5|You have White. The e5 knight shields its king, but how many times is it attacked?|You take, he takes back, and your rook collects on the e-file, where the queen is stuck in front of its king.|Count the attackers of e5.
+@3r4/1p3pkp/p3pbp1/n1P5/P4R2/2P2R1P/2P2PP1/6K1 b - - 0 26|h2h3|iuzmfR9Z#51
+?Rd1+ Kh2 Be5|You have Black. First a check, then a pin.|The king has to go to h2, and there the f4 rook is pinned. It is lost.|Lure the king onto your bishop’s diagonal.
+!pin 6
+-enfilade|The skewer|5|A pin in reverse: the valuable piece is in front, it steps aside, and you take what is behind.
+@8/r4k2/7R/3n1PK1/8/8/8/8 w - - 4 57|b4d5|QVprMNzR/black#112
++Rh7+ Kf8 Rxa7|King and rook on the same rank: one check, the king steps aside, the rook falls.
+@8/p2r3p/4k3/8/4P3/3p2P1/PP3K1P/3B4 w - - 4 33|f7e6|fJz63hMQ/black#64
+?Bg4+ Ke5 Bxd7|Same idea on a diagonal.|In the endgame, a king and rook lined up are always suspicious.|The e6 king and the d7 rook share a diagonal.
+@8/P2r4/4R3/6p1/r2k3p/4pB1P/8/4K3 w - - 0 56|d5d7|kK3IjKbw/black#110
+?Re4+ Kc5 Rxa4|Look carefully at where his rook is.|The king leaves the rank and the a4 rook is yours.|The d4 king and the a4 rook share a rank.
+@1r3rk1/p7/3p4/3p2P1/3K2Q1/1Pp3P1/P1B5/R7 b - - 0 30|e3d4|PtqSDpLt#59
+?Rb4+ Kxd5 Rxg4|You have Black. You have seen this position before.|The trap from the first lesson, seen from the other side.|White’s king and queen on the same rank.
+!skewer 6
+-decouverte|Discovered attack and double check|7|One piece moves away, the one behind it attacks. The one that leaves is free to do damage.
+@8/p2r1p2/1p2q1pk/1P1p3p/P2R1P1P/6P1/3Q1K2/8 w - - 8 40|f5e6|kjAtVZVR/black#78
+>When two of your pieces line up towards a target, the front one is a bomb: it can go anywhere while the other attacks.
+?f5+ Kg7 fxe6|Your queen and the black king are on the same diagonal, with a pawn in between.|The pawn attacks the queen and uncovers a check. She is lost.|The f4 pawn can advance.
+@4r1k1/p1B2p2/6pp/4b3/4R3/2P5/PP3PPP/6K1 b - - 1 29|c4e4|HF8sojxA#57
+?Bxh2+ Kxh2 Rxe4|You have Black. Your bishop is hiding something.|The bishop takes a pawn with check while the e8 rook hits the one on e4. Two threats, one answer.|Your e8 rook and the e4 rook are facing each other.
+@r2q1r1k/pp1n1pp1/2p5/3p4/3P3N/3B4/PPP2PP1/R1Bb1K1R w - - 0 14|g4d1|b1xuUZpD/black#26
+?Ng6+ Kg8 Rh8#|Now the double check: two pieces give check at once.|Against a double check, only the king can move. Capturing or blocking is useless.|The h4 knight hides the h1 rook.
+@r1b1k1nr/ppp2ppp/3q4/3p4/8/8/3NBPPP/1R1QR1K1 w kq - 2 16|a3d6|F6MmoeX4/black#30
+?Bb5+ Kf8 Re8#|One more, with bishop and rook.|{Bb5+} uncovers the e1 rook: the king has to run, and only a bad square is left.|The e2 bishop hides the e1 rook.
+!discoveredAttack,doubleCheck 6
+-defenseur|Removing the defender|6|If one piece holds everything together, deal with it first.
+@4r1k1/pb3pp1/1p1q1n1p/8/1P1B4/P2P1N1P/5PP1/R2Q2K1 b - - 0 24|b2d4|lttUDiI7#47
+>[f3d4] The question to ask: “I want to take there. Who is stopping me?” Then you take that one.
++Bxf3 Qxf3 Qxd4|The f3 knight disappears, and the d4 bishop has lost its protector.
+@r1bb2r1/pp1n3k/3p2q1/1Q1Pp2p/1P2Pp2/PN3PpP/1B4P1/2R1R1NK w - - 4 27|g5d8|U1Vv1IPv/black#52
+?Rxc8 Rxc8 Qxd7+|You have White. Your queen wants to take on d7.|The c8 bishop guarded d7. A rook for it, then {Qxd7+} with check.|Who defends the d7 knight?
+@5rk1/p1p3p1/2N4p/1pbPNr2/3B4/7P/5PP1/R5K1 b - - 4 29|c3d4|viLnOpbh#57
+?Bxd4 Nxd4 Rxe5|You have Black. The f5 rook would love to take on e5.|The d4 bishop defended e5, and the c6 knight has to recapture: e5 is left alone.|First take what protects e5.
+@6k1/p2bb1pp/4pn2/1B1pB3/N3p3/1P2P2P/P4PP1/6K1 w - - 2 26|c8d7|zJILFZWq/black#50
+?Bxf6 Bxf6 Bxd7|You have White. The d7 bishop is attacked. Who defends it?|The f6 knight protected it. You trade it off, then you take.|A black piece defends d7 from f6.
+!capturingDefender 6
+-deviation|Deflection|6|Force a piece to leave its post, with a check or a gift it cannot refuse.
+@8/2pb4/1p6/3p1k1p/P2P1Bp1/1P4K1/2P4P/8 b - - 1 34|d2f4|myaRqtFV#67
+?h4+ Kxh4 Kxf4|You have Black. The white king defends its f4 bishop.|A pawn offered with check, and the king lets go of the bishop.|Chase the king with a pawn.
+@8/5BPb/8/8/5p2/2pk1K2/8/8 w - - 0 50|c4c3|DicJZro8/black#98
+?Bg6+ Bxg6 g8=Q|You have White. The h7 bishop guards the promotion square g8.|It takes your bishop and stops guarding g8. A new queen appears.|Offer it something with check.
+@r1r5/4p2k/3q2pb/3Q4/p3P3/P7/KP6/7R w - - 2 32|f4d6|WYu3KA7C/black#62
+?Qf7+ Kh8 Rxh6#|You have White. The black king defends its h6 bishop. For how long?|The check pushes the king into the corner, where it no longer defends h6. And the bishop, pinned by your rook, could not block.|A queen check before taking on h6.
+@4Q3/5pp1/5P1k/p3p2p/4Bq2/P1P2P1K/6PP/3r4 w - - 1 36|h7h6|cFCNfiOd/black#70
+?Qh8+ Kg5 Qxg7#|Another mate in two.|The king is drawn away from g7, which has no guard left.|The f6 pawn supports a very interesting square.
+!deflection 6
+-appat|The decoy|6|The opposite of deflection: you lure a piece, often the king, onto a square where it gets punished.
+@4R3/1pk1P1p1/2p3p1/8/1Pn2b2/p4r1P/P1P5/1K2B3 w - - 0 36|e5c4|0656rKgZ/black#70
+?Rc8+ Kxc8 e8=Q+|You have White. Your e7 pawn is one square from promotion.|The king is lured to c8: your pawn promotes with check.|What happens if the black king is on c8 when you queen?
+@8/3P1pk1/5bpp/8/8/2p2QPP/q1B2PK1/8 w - - 6 37|a8a2|QZtvWBVv/black#72
+?Qxf6+ Kxf6 d8=Q+|Same story, with the queen.|The queen sacrifices herself and another is born with check, a piece up.|The f6 bishop guards d8. What if the king took its place?
+@2Q5/3N1ppk/7p/3p4/1P5q/p7/P1P3PP/4r1RK b - - 6 35|f1g1|B9MaRWZb#69
+?Rxg1+ Kxg1 Qe1#|You have Black. Two moves, and it is mate.|The rook lures the king to g1, the queen enters on e1.|In the corner, the king has very little air.
+@8/p1Q2qkp/6p1/2p3P1/3p4/1P3p2/1PP1rP2/2K4R w - - 8 35|f5f7|rPq472oA/black#68
+?Rxh7+ Kxh7 Qxf7+|You have White. The black king protects its f7 queen. Really?|The king must take on h7 and abandons his queen.|A rook sacrifice on h7.
+!attraction 6
+-enfermee|The trapped piece|6|A piece with no squares left is lost, even if nobody attacks it yet.
+@3r1rk1/2q2ppp/ppB1p3/2p5/P7/3P1Q2/1PP2PPb/R3R2K w - - 2 19|a8d8|4U4xv22U/black#36
+>Before attacking a piece, count its escape squares. If there are none, take your time: shut the door first.
+?g3 Bxg3 fxg3|You have White. The h2 bishop grabbed a pawn. Can it get out?|One quiet pawn move and the bishop has no way out.|Close the h2-b8 diagonal.
+@8/8/8/8/2k2p1p/p2p1P1P/N7/2K5 b - - 2 51|d2c1|JPS6rtkk#101
+?Kb3 Kd2 Kxa2|You have Black. The a2 knight is on the edge, close to your king.|On the edge, a knight has only a few squares. Here your king covers them all.|Bring your king closer.
+@rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3
+qIn your London, why do we often play h3 against {...Nh5} or {...Bg4}?|To attack on the kingside|*To give the f4 bishop the h2 square|To stop Black castling|Without a retreat, the f4 bishop can be traded or trapped. h2 is its safe house.
+!trappedPiece 6
+-intermediaire|The in-between move|6|Before recapturing on autopilot, ask whether there is something better to do first.
+@4r1k1/pp2qppp/2p5/3N3P/3b2n1/1P2P3/1P1K2P1/R3R3 w - - 0 24|c5d4|KElX8Mzr/black#46
+>Your opponent just took a piece. Your reflex is to recapture. Stop: do you have a check or a bigger threat?
+?Nxe7+ Rxe7 exd4|You have White. Your queen was just taken on d4.|You take the queen first with check, then recapture. Nothing ran away.|Your d5 knight has a check.
+@4Rr1k/1p4p1/1pp5/3p1P2/5r2/1P4q1/PP5P/1K2R3 w - - 0 29|h4g3|P8rbWnzj/black#56
+?Rxf8+ Kh7 hxg3|Same thing with rooks.|The check first, the queen next. In the other order he would have kept his rook.|Start with the back rank.
+@5b1r/2QnkNpp/3p4/3Pp3/1q2P3/8/5PPP/2N2K1R b - - 0 24|g5f7|zymmnGfD#47
+?Qb5+ Kg1 Kxf7|You have Black. The f7 knight just captured. Don’t take back right away.|The check brings your queen to safety, then you calmly take back.|Where are your queen and the white queen?
+!intermezzo 6
+=mat|Checkmate|Knowing the mating patterns tells you where to look when the enemy king is short of air.
+-couloir|The back-rank mate|6|A king locked in behind its own pawns, and a rook that lands on the last rank.
+@7k/ppb1q1pp/8/4p3/1PB1P2P/P4QPK/8/2rq1R2 w - - 0 35|d2d1q|OgJOWbrn/black#68
+>As soon as a king has no escape square, count who controls the back rank. Often a single piece guards it.
+?Qf8+ Qxf8 Rxf8#|You have White. A single piece guards f8.|Your queen drags the other queen away, the rook finishes.|Sacrifice your queen on the right square.
+@r4rk1/1p1Q2pp/1pp1p1n1/8/2P1Bn2/8/PP4PP/R1B2RK1 b - - 0 17|d1d7|9MUeJvEp#33
+?Ne2+ Kh1 Rxf1#|You have Black. The white king still has one square. Deal with it first.|The knight check pushes the king into the corner and uncovers your f8 rook.|Your f4 knight hides your f8 rook.
+@5rk1/1Q3Rp1/4p2p/p3P3/2q5/8/P5PP/5R1K b - - 0 29|f3f7|f6p1f8kq#57
+?Qxf1+ Rxf1 Rxf1#|You have Black. Your queen looks at f1. So does your rook, through the f7 rook.|The f7 rook has to recapture on f1, and yours slides in behind it. That is an X-ray.|What happens if the f7 rook has to leave its post?
+@2r3k1/5ppp/p7/1p6/8/1P2B3/P4PPP/2R3K1 b - - 0 1
+qYou have Black and the c1 rook attacks yours. Which small move, played earlier, would have removed any back-rank danger?|...f5|*...h6|...a5|{...h6} gives the king a window. Play this kind of move when nothing is urgent, not when it is too late.
+!backRankMate 6
+-etouffe|The smothered mate|5|The king is surrounded by its own pieces. A single knight is enough.
+@rq4rk/pb1p2pp/1p1N3N/8/8/P7/1P3PPP/2R2RK1 w - - 0 24|f8g8|96x3BjuB/black#46
+?Nhf7#|You have White. The h8 king cannot go anywhere.|One knight, and no black piece can take it.|Which square gives check to h8?
+@6k1/1p3p1p/p2P2p1/2pP4/3b4/1Q1Bq2n/PP4PP/4RR1K b - - 2 27|g1h1|gi1JmfUT#53
+?Qg1+ Rxg1 Nf2#|You have Black. The g1 square is still open to the king. Get it blocked.|The rook has to take on g1 and locks in its own king.|Offer your queen right next to the king.
+@1n1k3r/6Qp/pq2p3/1p6/8/PB6/1P3nPP/R4RK1 b - - 2 20|h1g1|7wZlq0FY#39
+?Nh3+ Kh1 Qg1+ Rxg1 Nf2#|You have Black. The full classic, with the double check.|{Nh3+}, {Qg1+}, {Nf2#}. This sequence has been around for five centuries: learn it by heart.|The knight retreats, giving check together with the queen.
+!smotheredMate 5
+-tourcav|Rook and knight|6|Two pieces that work well together: the knight takes the escape squares, the rook mates on the edge.
+@5bk1/3R3p/4n1p1/5p2/6N1/7P/5KP1/2r5 w - - 0 43|f6f5|LrDzsdut/black#84
+?Nf6+ Kh8 Rxh7#|You have White. One check, then mate.|On f6 the knight covers g8 and supports the rook on h7. This is the Arabian mate.|The rook would like to take on h7 with support.
+@1r6/7p/p2bN1pk/1p1b4/1P6/P4R2/N5PP/7K w - - 0 34|b7d5|SVE7e9k8/black#66
+?Rh3#|You have White. The king is on the h-file. Where is your rook?|The e6 knight covers g5 and g7: the king has nothing left.|A check on the h-file.
+@5r1k/1b2Nppp/pq2p3/1pb1P3/5P2/1B1Q1R2/PP4PP/7K w - - 4 23|e3c5|e07hBsNt/black#44
+?Qxh7+ Kxh7 Rh3#|Same pattern, but first you have to open the door.|The queen takes h7, the king takes back, and the rook mates on the h-file. The e7 knight covers g8 and g6.|What happens if the h-file opens?
+!mateIn2,smotheredMate,backRankMate 5
+-h7|The h7 sacrifice|8|The most famous sacrifice of all. It is made for your London: your d3 bishop looks at h7 all game long.
+@r1bq1rk1/pp1n1ppp/2n1p3/3pP3/2pP4/P1PB1N2/2PB1PPP/1R1QK2R w K - 0 11|c5c4|ss7bXjV8/black#20
+>[d3h7 f3g5 d1h5] Three conditions to check before you go:\n1. Your bishop can take on h7 and your knight can reach g5.\n2. Your queen can get to the h-file.\n3. No black knight on f6 or f8 to defend h7.
++Bxh7+ Kxh7 Ng5+ Kg8 Qh5|The king went back to g8 and your queen threatens mate on h7. The d7 knight cannot help: your e5 pawn controls f6.
+@r1bq1rk1/pp1n1pp1/2n1p3/3pP1NQ/2pP4/P1P5/2PB1PPP/1R2K2R b K - 1 13
+>The only defence is to free f8 for the king with {...Re8}. Let’s see what follows.
+@r1bqr1k1/pp1n1pp1/2n1p3/3pP1NQ/2pP4/P1P5/2PB1PPP/1R2K2R w K - 2 14
+?Qxf7+ Kh8 Qh5+ Kg8 Qh7+ Kf8 Qh8+ Ke7 Qxg7#|Your turn, with White, all the way to mate.|You pick up f7 on the way, come back to h5, and the queen chases the king to e7.|Start by taking the pawn the rook no longer guards.
+@r2q1rk1/1b3ppp/p3p3/1pbnP3/8/3B1N2/PP3PPP/R1BQ1RK1 w - - 2 15|e8g8|unhfLOnp/black#28
+?Bxh7+ Kxh7 Ng5+ Qxg5 Bxg5|A real game. Black has a better defence here, but the sacrifice still wins.|Black has to give up the queen to stop the attack.|You already know the first move.
+qThe king can also step out to g6 after {Ng5+}. Which move usually keeps the attack going?|Give back the knight|*Bring the queen, often to g4 or d3|Castle|The king is out in the open: you need more attackers, fast. If your queen cannot join in, the sacrifice is probably wrong.
+!kingsideAttack,sacrifice 6
+-centre|The king stuck in the centre|6|Until a king has castled, f7 and the e-file are its weak points.
+@r1b1kb1r/p1qnpppp/2p5/6N1/1p1P1p2/1BN5/PPP2PPP/R3K2R w KQkq - 0 12|e5f4|qRTfKDif/black#22
+?Bxf7+ Kd8 Ne6#|You have White. Two pieces look at f7.|The bishop takes, the knight shuts the door on e6.|Start with the check.
+@r1b1k1nr/1ppp1ppp/2n5/7Q/2B1P3/1pP1P3/P2NK1PP/7q w kq - 0 14|a1h1|yK3xiV9t/black#26
+?Qxf7+ Kd8 Qf8#|You have White. Your rook was just taken. Does it matter?|Mate is worth more than any piece. Always look at the checks before you worry.|Bishop and queen aim at the same square.
+@r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5
+qWhy do good players almost always castle before move ten?|Because it is mandatory|*To make the king safe and connect the rooks|To win a pawn|One move solves two problems. If your opponent is slow to castle, open the centre.
+!attackingF2F7,mateIn2 5
+-ligne|Clearing the queen’s path|6|Your queen already sees the mating square. You only have to move what is in the way.
+@r1bq1rk1/1p1p1pp1/p7/6Np/4Nn2/3Q4/PP4PP/R3R1K1 w - - 0 18|g6f4|HZo1MZlo/black#34
+?Nf6+ Qxf6 Qh7#|You have White. One knight too many between d3 and h7.|It leaves with check, so Black has no time to defend h7.|Move the e4 knight away with check.
+@r2q1r2/1bp1n2k/p2pB1pp/1pn5/3B4/2PQ1N2/P1P2PPP/R3R1K1 w - - 3 18|e4c5|4GZfnX1M/black#34
+?Ng5+ hxg5 Qh3#|You have White. This time it is the third rank that must open.|The f3 knight leaves with check and the queen lands on h3.|Your d3 queen dreams of h3.
+!mateIn2,clearance 6
+=gagner|Winning won games|Being ahead is not enough. You need a technique so the point stops slipping away.
+-echanger|Simplify|7|When you are a piece up, every trade brings you closer to winning.
+@3r2k1/pp3pp1/7p/8/8/1P2BP2/P4KPP/3R4 w - - 0 1
+>You have White and an extra bishop. The rule is simple: trade pieces, keep pawns.\nThe fewer pieces there are, the more your advantage weighs and the less your opponent can surprise you.
+~Rxd8+|Apply the rule.|Without rooks, your bishop and king are two against his king. He has nothing left to threaten you with.|The rooks face each other on the d-file.
+@2r3k1/pp3pp1/7p/8/3P4/1P3N2/P4PPP/2R3K1 w - - 0 1
+~Rxc8+|Once more, with an extra knight.|The d-pawn becomes a future queen, and nothing can bother it.|Same reflex.
+qYou are a pawn DOWN in a difficult endgame. What should you trade?|Pieces|*Pawns|Nothing at all|It is the other way round. The side that is behind trades pawns: if none are left, the other side often cannot win.
+@3r2k1/p4pp1/1p5p/8/8/1P3P2/P1P2KPP/3R4 w - - 0 1
+pwin|Finish the job. You have White and an extra pawn. Trade, march your king, then make a queen.
+-contrejeu|Kill the counterplay|7|Won games are almost always lost the same way: you attack, and you forget your own king.
+@5r1k/6pp/8/1Q6/P2N3q/2P5/1P4PP/R6K w - - 0 30
+qYou have White and an extra knight. You want to activate your rook with {Re1}. Is it safe?|Yes, it takes the open file|*No|{Qxe1+}: the rook is taken, and after {Qf1}, {Rxf1#}. The king on h1 does not have a single escape square.
+~a5,Ne6,Qe2,Qd3|Find a move that keeps everything under control.|When you are far ahead, a solid move beats a brilliant one.|Your a1 rook guards the first rank. Leave it there.
+@2r3k1/5ppp/1p2r3/pPb4P/P3Pq2/2R2P2/2KN3P/5QR1 b - - 1 34
+qYou have Black and you are winning. The g1 rook is hanging. Do you take it with the bishop?|Yes, a rook is a rook|*No, the bishop has a job to do|The bishop was shielding the c-file. Once it leaves, {Rxc8+} and mate on the back rank. In the real game, Black took the rook.
+~Rd8|Play better than he did.|The back rank is guarded, and the advantage remains.|Think of your back rank first.
+xBxg1|{Rxc8+} {Re8} {Rxe8#}.
+@2r3k1/1p3ppp/p1n5/2N2Q2/1P6/P5bP/6K1/2q5 b - - 1 31
+~Rd8,Re8,Ne7|Same story. You are a rook and a bishop up, but the white queen attacks your c8 rook. Keep everything.|The rook is no longer hanging and your threats go on.|The f5 queen looks at c8.
+xQf4|{Qxc8+} and mate on the back rank.
+!safe 6
+-finir|Finish without stalemate|8|Queen or rook alone: there is a method, and it works every time.
+@7k/5Q2/8/6K1/8/8/8/8 w - - 0 1
+qYou have White. Which move is an immediate draw?|{Qb7}|*{Kg6}|{Qd7}|After {Kg6}, the black king has no square and is not in check: stalemate. Before every move, check that the lone king can move.
+~Qb7,Qc7,Qa7,Qd7,Qe7|Play a move that leaves him some air and prepares mate.|The queen guards the seventh rank from afar. Your king comes to g6, and mate follows.|Stay on the seventh rank, but further away.
+@8/8/8/3k4/8/8/8/R3K3 w - - 0 1
+>With the rook, the method has three ideas:\n1. Your rook cuts the king off along a rank.\n2. Your king comes to stand opposite his.\n3. When the kings face each other, a rook check pushes him back one rank.
+@8/8/4k3/8/4K3/8/8/R7 w - - 0 1
+?Ra6+|The kings face each other. What now?|He drops back one rank. Repeat until the edge.|A check along the king’s rank.
+@8/8/8/3k4/8/8/8/R3K3 w - - 0 1
+pmate|Your turn: mate with the rook. If your rook is attacked, move it to the far side.
+-convertir|Convert against the computer|12|Two winning positions, an opponent who fights back. Go all the way.
+@r4rk1/pp3ppp/2p2q2/8/8/2NQ4/PPP2PPP/R4RK1 w - - 0 1
+>You are a knight up. A simple plan: put your rooks on the open files, offer a queen trade, and leave nothing hanging.
+pwin|You have White. Win this position.
+@r3r1k1/pp3ppp/2p5/8/8/1BP5/PP3PPP/R3R1K1 b - - 0 1
+qAnd if you were on the other side, a piece down?|I resign|*I keep pieces on and look for problems to set|I trade rooks|The side that is behind avoids trading pieces and complicates. Plenty of games are saved that way.
+@w:r3r1k1/pp3ppp/2p5/8/8/1BP5/PP3PPP/R3R1K1 w - - 0 1
+pwin|You have White and an extra bishop. Same goal.
+=plan|Find a plan|No tactics in sight? That is where you lose the thread. Here is what to do when nothing is happening.
+-trois|Three questions for a plan|6|The king, the worst piece, the target. In that order.
+@r1bq1rk1/ppp2ppp/2np1n2/4p3/2B1P3/2NPBP2/PPPQ2PP/2KR3R w - - 0 1
+>When there is nothing to take and nothing to defend, ask three questions:\n1. Which king is less safe?\n2. What is my worst piece?\n3. What is his weakest pawn or square?
+qYou have White. The kings are on opposite sides. Where do you attack?|In the centre, with every piece|*On the kingside, by pushing pawns|On the queenside, in front of your king|Opposite castling: each side races towards the other king. Your g- and h-pawns no longer shelter your king, so they can charge.
+~g4,h4|Start the attack.|Every tempo counts. In this kind of position, speed comes before material.|A kingside pawn can advance.
+!kingsideAttack 4
+-pire|Improve your worst piece|6|The simplest plan in the world, and one of the best.
+@r1bq1rk1/pp1n1ppp/2pbpn2/3p4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 1
+cc1|You have White. Click on your worst piece.|The c1 bishop is locked in behind e3 and d2. This is why, in your London, it goes to f4 BEFORE e3.
+~e4,Re1|It is too late for f4. Which move still opens the door for it?|{e4} opens the c1-h6 diagonal and grabs space in the centre. {Re1} prepares the same push.|A pawn blocks its diagonal.
+@r1b2rk1/pp1n1ppp/4p3/2ppP3/3P4/2PB1N2/PP3PPP/R3R1K1 b - - 0 1
+cc8|Now with Black. Your worst piece?|The c8 bishop sits behind its own pawns on e6 and d5. Get it out or trade it.
+~b6|Prepare its way out.|The bishop heads to a6 to trade itself for White’s good d3 bishop. A bad bishop for a good one: an excellent deal.|It can get out through b7 or a6.
+qIn your Caro-Kann, why do we play {...Bf5} before ...e6?|To attack e4|*So the bishop does not get locked in|To castle faster|Same rule on both sides of the board: bishop first, pawn chain second.
+-avantposte|The outpost|6|A square no enemy pawn can attack any more. Move in.
+@r2q1rk1/pp2bppp/2npb3/4p3/4P3/2N1BN2/PPP2PPP/R2Q1RK1 w - - 0 1
+cd5|You have White. Click on the central square no black pawn will ever be able to control.|Black has no c-pawn left, and the e-pawn has already gone past. d5 is a hole, and your knight is one jump away.
+~Nd5|Occupy it.|A knight in the centre, supported by a pawn and impossible to chase with one, is often worth more than a bishop.|The c3 knight.
+@r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ - 0 1
+~Ne5|Your London. Where would your f3 knight be best?|On e5 it is supported by d4 and by your f4 bishop. This is plan number one in the London.|A central square supported by d4.
+-colonnes|Open files and the seventh rank|6|A rook behind its own pawns does nothing. A rook on the seventh is almost worth an extra piece.
+@r4rk1/pp3ppp/2p1p3/8/8/1P2P3/P1P2PPP/R4RK1 w - - 0 1
+~Rad1,Rfd1|You have White. Only one file is fully open. Take it before he does.|Whoever takes the open file first often decides what happens next.|The d-file.
+@r5k1/pp3ppp/2p1p3/8/8/1P2P3/P1PR1PPP/6K1 w - - 0 1
+~Rd7|Black did not react. Where does your rook go?|On the seventh rank it attacks b7 and f7 at once. His rook is stuck defending.|As far up the file as possible.
+qYou have two rooks and one open file. What do you do?|Leave one in the corner to defend|*Double them on the file|Trade one right away|Doubled, they protect each other, and one can enter the seventh safely.
+!rookEndgame 5
+-fous|Good bishop, bad bishop|5|Look at the colour of your pawns before trading bishops.
+@r1b2rk1/pp1n1ppp/4p3/2ppP3/3P4/2PB1N2/PP3PPP/R3R1K1 w - - 0 1
+>A bishop is bad when your own pawns stand on its colour: they block it. It is good when your pawns are on the other colour.
+qYou have White. Black wants to trade the c8 bishop for your d3 bishop. Do you accept?|Yes, a bishop is a bishop|*No, mine is better|Your central pawns are on dark squares, so your light-squared bishop is free and aims at h7. His is blocked by e6 and d5. Keep yours.
+qAnd in an endgame with that good bishop against a bad one, what about your pawns?|Put them on your bishop’s colour|*Keep them on the other colour|Trade them all|That way your bishop roams free, while his pawns remain its targets.
+-isole|The isolated pawn|6|A pawn with no neighbours can only be defended by pieces. It is a target, if you go about it in the right order.
+@r2q1rk1/pp2bppp/2n1bn2/3p4/8/1NN1P3/PP2BPPP/R1BQ1RK1 w - - 0 1
+cd4|You have White. The d5 pawn is isolated. Click on the square that blocks it.|Step 1: block it. A pawn that cannot move is a pawn you can attack.
+~Nd4|Put the best piece there.|The knight is the ideal blocker: it keeps working over the pawns.|Your b3 knight.
+qStep 2: against an isolated pawn, which trades do you look for?|*Minor pieces|Kingside pawns|None|The fewer pieces, the less attack he has and the weaker the pawn gets. Then your rooks attack it down the file.
+@3r2k1/pp3ppp/2n5/3p4/8/2N1P3/PP3PPP/3R2K1 w - - 0 1
+~Rxd5,Nxd5|Step 3: collect.|Block, trade, attack. In that order, the pawn eventually falls.|Count attackers and defenders.
+-leviers|Pawn breaks|6|When everything is locked, a pawn opens the game. You have to know which one.
+@r1bq1rk1/pp1n1ppp/2pbpn2/3p4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 1
+>A break is a pawn that makes contact with an enemy pawn to open lines. Every structure has one or two to know. In yours: e4 with White, ...c5 with Black.
+~e4|Play White’s break.|All your pieces wake up at once: the c1 bishop, the queen, the f1 rook.|The e3 pawn.
+@r2q1rk1/pp1nbppp/2p1pn2/3p4/3P1B2/2PQPN2/PP1N1PPP/R4RK1 b - - 0 1
+~c5|With Black, in your Slav. Which pawn challenges White’s centre?|...c5 attacks d4 and opens the c-file for your rook. If you never play it, you end up without a plan.|The c6 pawn has done its supporting job.
+qWhen is it better to wait before playing a break?|*When your opponent is better developed|When your king has castled|When your rooks are ready|Opening lines helps the side with more pieces in play. Develop first, open later.
+-attaquer|Attacking a castled king|7|Count your attackers. With fewer than three, bring one more before sacrificing.
+@rnb2rk1/pp3ppp/4pn2/3pN3/3q1P2/3B4/PP1Q1PPP/RN2K2R w KQ - 0 11|b6d4|mm569xuZ/black#20
+>[d3h7 e5f7 d2d4] An attack works when you have more attackers near the king than he has defenders. Queen, a bishop on the diagonal and a knight on e5 or g5: that is the basic trio.
+qYour queen and bishop aim at h7. The f6 knight defends it. What comes first?|Sacrifice the bishop on h7|*Remove or chase the f6 knight|Trade queens|The f6 knight is the best guardian of a kingside castled position. Without it, h7 falls by itself.
+@r2q1rk1/1b3ppp/p3p3/1pbnP3/8/3B1N2/PP3PPP/R1BQ1RK1 w - - 2 15|e8g8|unhfLOnp/black#28
+?Bxh7+ Kxh7 Ng5+ Qxg5 Bxg5|Three attackers, no knight on f6. You know the rest.|The conditions are met: the sacrifice is a calculation, not a gamble.|h7.
+!kingsideAttack,exposedKing 6
+=finales|Useful endgames|Nine positions to know. They come up all the time, and each one swings half a point.
+-roi|The king is a piece|5|Once the queens are gone, your king has to come out. Right away.
+@8/pp3ppk/7p/8/8/1P4P1/P4PKP/8 w - - 0 1
+~Kf3|You have White, material is equal. What is the most useful move?|Your king gets to the centre before his. That head start alone is already a real advantage.|Not a pawn move.
+>[f3e4 e4d5] The rest is simple: the king goes to e4, then d5, and attacks the queenside pawns. In the endgame, an active king is worth about a minor piece.
+!pawnEndgame 5
+-carre|The square of the pawn|5|Know in one second whether your king can catch a pawn.
+@8/8/8/8/P4k2/8/8/7K b - - 0 1
+>[a4a8 a8e8 e8e4 e4a4] Draw a square from the pawn to the last rank. If your king can step into it on its turn, it catches the pawn. If not, it is lost.
+?Ke5/Ke4|You have Black. Step into the square.|You are inside: the pawn will not get through.|The square runs from the a-file to the e-file.
+@8/8/8/8/P5k1/8/8/7K b - - 0 1
+qYour king is now on g4, your move. Do you catch the pawn?|Yes|*No|You are one file short. No use running: look for something else, or avoid getting here.
+@7K/8/k1P5/7p/8/8/8/8 w - - 0 1
+?Kg7 h4 Kf6 Kb6 Ke5|Réti’s little miracle (1921). You have White and all seems lost. Make a draw.|The king chases two goals at once: catching the h-pawn and supporting the c-pawn. Moving diagonally, he gains a tempo.|Go diagonally, towards both pawns at once.
+-opposition|The opposition|7|Two kings face to face, one square apart: whoever has to move gives way.
+@8/3k4/8/8/3KP3/8/8/8 w - - 0 1
+>Taking the opposition means placing your king opposite his, with a single square between them, when it is HIS turn.
+?Kd5|Only one move wins.|His king must step aside and yours goes ahead. Every other move is a draw.|Stand opposite him.
+@8/4k3/8/8/3KP3/8/8/8 w - - 0 1
+?Ke5|And here?|Same rule, one file over.|Where is his king?
+@8/4k3/4P3/3K4/8/8/8/8 b - - 0 1
+?Ke8|Now you are defending, with Black. Only one move draws.|Always retreat straight back, on the pawn’s file. When his king steps up, you take the opposition.|Stay on the same file as the pawn.
+@4k3/8/3KP3/8/8/8/8/8 w - - 0 1
+?e7 Kf7 Kd7|You have White. The pawn reaches the seventh without check: is it winning?|Yes. The rule to remember: onto the seventh without check, you win. With check, it is a draw.|Push and see where his king has to go.
+!pawnEndgame 5
+-cles|Key squares|8|Three squares ahead of your pawn. If your king reaches one, you win.
+@4k3/8/8/8/8/4K3/4P3/8 w - - 0 1
+cd4,e4,f4|For a pawn still in its own half, the key squares are two ranks ahead of it. Click on the three key squares of the e2 pawn.|So your king must go AHEAD of the pawn, not stay behind it.
+qWhat is the most common mistake in this endgame?|Marching the king too far|*Pushing the pawn too early|Giving too many checks|The pawn is your reserve of tempo moves. Keep it back until your king has won the ground.
+ppromo|Your turn, with White: make a queen against the computer.
+-eloigne|The outside passed pawn|7|It lures the enemy king to one side while you feast on the other.
+@8/5kpp/8/8/P4K2/8/6PP/8 w - - 0 1
+>[a4a8] Your a-pawn is far from everything. The black king will have to go after it, and meanwhile yours will take g7 and h7.
+qWhat is the a-pawn really for?|To queen at all costs|*To keep the enemy king busy|To defend your king|It is bait. If it gets through, great. If not, it has bought time for your king.
+pwin|You have White. Win the game.
+-percee|The breakthrough|4|Three pawns against three, and yet one of them will get through.
+@6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1
+?b6 axb6 c6 bxc6 a6|You have White. The kings are too far away. Find the sacrifice.|You give up two, and the third cannot be stopped.|Start with the middle pawn.
+@6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1
+?b6 cxb6 a6 bxa6 c6|And if he takes the other way?|The same principle, mirrored: always push the pawn on the side away from the capture.|Same first move, then switch sides.
+-tours|Rooks and passed pawns|6|A rook belongs behind the passed pawn. Yours, and his.
+@8/5pk1/6p1/P7/8/6P1/1r3PK1/3R4 w - - 0 1
+~Ra1|You have White and a passed pawn. Where does the rook go?|Behind it, the rook gains a square each time the pawn advances. The black rook will be stuck in front.|Behind the a-pawn.
+xa6|Too soon: {Ra2} and it is the black rook that gets behind. Most of your advantage is gone.
+@4r3/5pk1/6p1/p7/8/6P1/5PK1/1R6 w - - 0 1
+~Ra1|This time he has the passed pawn. You are defending.|Behind his pawn, your rook keeps attacking it and his rook has to stay in front.|Same rule.
+!rookEndgame 6
+-philidor|The Philidor defence|8|The most useful draw in chess: rook against rook and pawn.
+@4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1
+>[a6h6] You have Black, a pawn down. Two steps:\n1. Your rook stays on the sixth rank: his king cannot advance.\n2. When he pushes the pawn to the sixth, your rook drops all the way down and checks from behind.
+@4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1
+~Ra1,Ra2,Ra3,Ra4,Ra5+|He just pushed the pawn. Step 2.|No more shelter for his king: the pawn was his only umbrella, and it is too far up.|Your rook has to go as far away as possible.
+@4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1
+pdraw|You have Black. Hold the draw for 15 moves.
+-lucena|Lucena’s bridge|8|The most useful win in chess. You play it by building a bridge.
+@1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
+>You have White. Your pawn is one square from queening, but your king blocks the way. If he comes out, he gets checked forever. He needs shelter: your rook.
+?Rd1+ Ke7 Rd4 Ra1 Kc7 Rc1+ Kb6 Rb1+ Kc6 Rc1+ Kb5 Rb1+ Rb4|First a check to push his king away, then the rook to the fourth rank.|Your rook steps in between, the checks stop, the pawn goes through. That is the bridge.|Check on the d-file, then rook to d4.
+-damepion|Queen against pawn|8|He is about to queen. You have time to stop him.
+@8/8/8/2K5/7Q/8/3pk3/8 w - - 0 1
+>The method: give checks until his king has to step IN FRONT of his pawn. At that moment he threatens nothing, and your king moves one square closer. Repeat.
+qAgainst which pawns does this method not always work?|Centre pawns|*Pawns on the a-, c-, f- and h-files|All of them|Near the corners, the defending king uses stalemate to save the draw, unless your king is already close.
+pwin|You have White. Stop the pawn and win.
+=methode|Train better|How to play, analyse and review so that all this work shows up in your rating.
+-pendule|Managing your clock|4|Spend your time on the moves that matter, not on all of them.
+@r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ - 0 1
+>A simple rule in 10-minute games:\nAn opening you know: play fast.\nAfter that: 10 seconds for a normal move, 45 seconds when there is a capture, a check or a threat.\nKeep 2 minutes for the endgame.
+qWhen must you absolutely stop and think?|On every move|*When your opponent creates contact or a threat|Only when you are losing|Games swing on two or three moves. They are the ones where pieces touch.
+qTo improve, which time control should you favour?|Bullet, to play a lot|*10 minutes or more|3 minutes|At 3 minutes you repeat your reflexes. At 10 minutes or more you have time to use the routine and build new ones.
+-analyser|Analyse your game in five minutes|4|One analysed game is worth three played ones.
+@r2qk2r/pp1n1ppp/2pbpnb1/3p4/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQkq - 0 1
+>In “My games”, open your last game and do three things:\n1. Find the move where everything changed.\n2. Ask yourself which of the three questions you forgot.\n3. Replay that move, without looking at the answer.
+qWhich games should you analyse first?|Your wins|*Losses and wins you let slip|The shortest ones|That is where the habits you need to fix are hiding. The app then turns them into exercises in “Your mistakes”.
+qHow much time per day to improve without burning out?|Two hours on Sunday|*15 to 20 minutes, almost every day|As much as possible|Memory likes small, repeated doses. The daily session is built for that.

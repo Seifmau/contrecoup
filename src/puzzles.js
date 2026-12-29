@@ -85,7 +85,7 @@ function following(redo){clearTimeout(tm);live(null);start(redo??P.redo);render(
 export const enterPuzzle=()=>{if(P?.st==='done')following()}
 
 /* ---------- Thèmes ---------- */
-const TH={mateIn1:['Mat en 1','Le roi n’a plus de case, et rien ne peut parer l’échec.'],mateIn2:['Mat en 2','Chaque coup force la réponse, jusqu’au mat.'],mateIn3:['Mat en 3','Chaque coup force la réponse, jusqu’au mat.'],mateIn4:['Mat en 4','Chaque coup force la réponse, jusqu’au mat.'],mateIn5:['Mat en 5 ou plus','Chaque coup force la réponse, jusqu’au mat.'],
+export const TH={mateIn1:['Mat en 1','Le roi n’a plus de case, et rien ne peut parer l’échec.'],mateIn2:['Mat en 2','Chaque coup force la réponse, jusqu’au mat.'],mateIn3:['Mat en 3','Chaque coup force la réponse, jusqu’au mat.'],mateIn4:['Mat en 4','Chaque coup force la réponse, jusqu’au mat.'],mateIn5:['Mat en 5 ou plus','Chaque coup force la réponse, jusqu’au mat.'],
   backRankMate:['Mat du couloir','Le roi est enfermé derrière ses propres pions.'],smotheredMate:['Mat à l’étouffée','Le roi est bloqué par ses propres pièces, et le cavalier conclut.'],fork:['Fourchette','Une seule pièce attaque deux cibles à la fois.'],pin:['Clouage','Une pièce ne peut pas bouger sans découvrir plus important derrière elle.'],skewer:['Enfilade','La pièce de devant doit fuir, et celle de derrière tombe.'],
   discoveredAttack:['Attaque à la découverte','Une pièce s’écarte et laisse une autre attaquer.'],doubleCheck:['Échec double','Deux pièces donnent échec en même temps : seul le roi peut bouger.'],deflection:['Déviation','On force un défenseur à quitter son poste.'],attraction:['Appât','On attire une pièce, souvent le roi, sur une mauvaise case.'],clearance:['Dégagement','Une pièce libère une case ou une ligne pour une autre.'],
   interference:['Interception','Une pièce se place entre la cible et son défenseur.'],intermezzo:['Coup intermédiaire','Avant de reprendre, on place d’abord une menace plus forte.'],capturingDefender:['Défenseur éliminé','On prend la pièce qui protégeait la cible.'],hangingPiece:['Pièce en prise','Une pièce était mal défendue, il fallait la voir.'],trappedPiece:['Pièce enfermée','La pièce attaquée n’a plus aucune bonne case.'],
@@ -97,6 +97,11 @@ const nice=t=>{const L=t.filter(x=>TH[x]&&!(x==='mate'&&t.some(y=>/^mateIn|Mate$
 function weak(){const o={};for(const a of PZ.d.h.slice(-400)){if(a[2]===2)continue;const i=bank.find(a[0]);if(i==null)continue;for(const t of bank.themes(i))if(TH[t]&&t!=='mate'&&t!=='endgame'){const x=o[t]??=[0,0];x[0]++;x[1]+=a[2]}}
   return Object.entries(o).filter(([,x])=>x[0]>=5).map(([t,x])=>[t,x[1]/x[0]*100]).filter(x=>x[1]<65).sort((a,b)=>a[1]-b[1]).slice(0,3)}
 
+/* Pour les cours : n puzzles sur des thèmes choisis, autour d'un niveau, jamais vus si possible */
+export async function drill(themes,n,r){if(!bank)await ready();const seen=new Set(PZ.d.h.map(x=>x[0])),used=new Set,out=[],e=Math.max(bank.R[0]+80,Math.min(bank.R[bank.n-1]-80,r))
+  for(let w=90;w<4000&&out.length<n;w*=1.6){const a=low(e-w),b=low(e+w+1);for(let k=0;k<2500&&b>a&&out.length<n;k++){const i=a+Math.floor(Math.random()*(b-a));if(used.has(i))continue;if(themes.length){const t=bank.themes(i);if(!themes.some(x=>t.includes(x)))continue}
+      if(w<600&&seen.has(bank.id(i)))continue;used.add(i);const z=bank.get(i);out.push({z,S:steps(z)})}}
+  return out}
 /* Réussite par thème sur une période, du plus faible au plus fort : [nom, %, essais]. null tant que la banque se charge, false si elle est introuvable */
 let noBank=false
 export function themeStats(a,b){if(noBank)return false;if(!bank){ready().catch(()=>{noBank=true}).then(()=>{if(route.v==='suivi')render()});return null}

@@ -1,0 +1,54 @@
+=mat|Mater¦Checkmate|Connaître les dessins de mat, c’est savoir où regarder quand le roi adverse manque d’air.¦Knowing the mating patterns tells you where to look when the enemy king is short of air.
+-couloir|Le mat du couloir¦The back-rank mate|6|Un roi enfermé derrière ses propres pions, et une tour qui arrive au fond.¦A king locked in behind its own pawns, and a rook that lands on the last rank.
+&0bqNX
+>Dès qu’un roi n’a pas de case de fuite, compte qui contrôle la dernière rangée. Souvent, une seule pièce la garde.¦As soon as a king has no escape square, count who controls the back rank. Often a single piece guards it.
+?|Tu as les blancs. Une seule pièce garde f8.¦You have White. A single piece guards f8.|La dame attire la dame adverse, la tour termine.¦Your queen drags the other queen away, the rook finishes.|Sacrifie ta dame au bon endroit.¦Sacrifice your queen on the right square.
+&13jYn
+?|Tu as les noirs. Le roi blanc a encore une case. Occupe-toi de lui d’abord.¦You have Black. The white king still has one square. Deal with it first.|L’échec du cavalier pousse le roi dans le coin et découvre ta tour f8.¦The knight check pushes the king into the corner and uncovers your f8 rook.|Ton cavalier f4 cache ta tour f8.¦Your f4 knight hides your f8 rook.
+&0pGnW
+?|Tu as les noirs. Ta dame regarde f1. Ta tour aussi, à travers la tour f7.¦You have Black. Your queen looks at f1. So does your rook, through the f7 rook.|La tour f7 est obligée de reprendre en f1, et la tienne passe derrière elle. C’est un rayon X.¦The f7 rook has to recapture on f1, and yours slides in behind it. That is an X-ray.|Que se passe-t-il si la tour f7 doit quitter la colonne ?¦What happens if the f7 rook has to leave its post?
+@2r3k1/5ppp/p7/1p6/8/1P2B3/P4PPP/2R3K1 b - - 0 1
+qTu as les noirs et la tour c1 attaque la tienne. Quel petit coup, joué plus tôt, aurait évité tout danger au fond ?¦You have Black and the c1 rook attacks yours. Which small move, played earlier, would have removed any back-rank danger?|...f5|*...h6|...a5|{...h6} donne une fenêtre au roi. Joue ce genre de coup quand rien ne presse, pas quand il est trop tard.¦{...h6} gives the king a window. Play this kind of move when nothing is urgent, not when it is too late.
+!backRankMate 6
+-etouffe|Le mat à l’étouffée¦The smothered mate|5|Le roi est entouré de ses propres pièces. Un cavalier suffit.¦The king is surrounded by its own pieces. A single knight is enough.
+&0XZmx
+?|Tu as les blancs. Le roi h8 ne peut aller nulle part.¦You have White. The h8 king cannot go anywhere.|Un cavalier, et aucune pièce noire ne peut le prendre.¦One knight, and no black piece can take it.|Quelle case donne échec à h8 ?¦Which square gives check to h8?
+&0F9In
+?|Tu as les noirs. La case g1 est encore libre pour le roi. Fais-la boucher.¦You have Black. The g1 square is still open to the king. Get it blocked.|La tour est obligée de prendre en g1 et enferme son propre roi.¦The rook has to take on g1 and locks in its own king.|Offre ta dame juste à côté du roi.¦Offer your queen right next to the king.
+&0Cc9M
+?|Tu as les noirs. Le classique complet, avec l’échec double.¦You have Black. The full classic, with the double check.|{Nh3+}, {Qg1+}, {Nf2#}. Cette suite revient depuis cinq siècles : apprends-la par cœur.¦{Nh3+}, {Qg1+}, {Nf2#}. This sequence has been around for five centuries: learn it by heart.|Le cavalier recule en donnant échec avec la dame.¦The knight retreats, giving check together with the queen.
+!smotheredMate 5
+-tourcav|Tour et cavalier¦Rook and knight|6|Deux pièces qui s’entendent bien : le cavalier prend les cases de fuite, la tour mate au bord.¦Two pieces that work well together: the knight takes the escape squares, the rook mates on the edge.
+&0KHJe
+?|Tu as les blancs. Un échec, puis mat.¦You have White. One check, then mate.|En f6, le cavalier garde g8 et soutient la tour en h7. C’est le mat des Arabes.¦On f6 the knight covers g8 and supports the rook on h7. This is the Arabian mate.|La tour voudrait prendre h7 avec un soutien.¦The rook would like to take on h7 with support.
+&0OYyD
+?|Tu as les blancs. Le roi est sur la colonne h. Où est ta tour ?¦You have White. The king is on the h-file. Where is your rook?|Le cavalier e6 garde g5 et g7 : le roi n’a plus rien.¦The e6 knight covers g5 and g7: the king has nothing left.|Un échec sur la colonne h.¦A check on the h-file.
+&0vJJV
+?|Même dessin, mais il faut d’abord ouvrir la porte.¦Same pattern, but first you have to open the door.|La dame prend h7, le roi reprend, et la tour mate sur la colonne h. Le cavalier e7 garde g8 et g6.¦The queen takes h7, the king takes back, and the rook mates on the h-file. The e7 knight covers g8 and g6.|Que se passe-t-il si la colonne h s’ouvre ?¦What happens if the h-file opens?
+!mateIn2,smotheredMate,backRankMate 5
+-h7|Le sacrifice en h7¦The h7 sacrifice|8|Le plus célèbre des sacrifices. Il est taillé pour ta londonienne : ton fou d3 regarde h7 toute la partie.¦The most famous sacrifice of all. It is made for your London: your d3 bishop looks at h7 all game long.
+&0xJcI
+>[d3h7 f3g5 d1h5] Trois conditions à vérifier avant de se lancer :\n1. Ton fou peut prendre h7 et ton cavalier peut venir en g5.\n2. Ta dame peut rejoindre la colonne h.\n3. Aucun cavalier noir en f6 ou en f8 pour défendre h7.¦Three conditions to check before you go:\n1. Your bishop can take on h7 and your knight can reach g5.\n2. Your queen can get to the h-file.\n3. No black knight on f6 or f8 to defend h7.
++Bxh7+ Kxh7 Ng5+ Kg8 Qh5|Le roi est revenu en g8 et ta dame menace mat en h7. Le cavalier d7 est bloqué : la case f6 est contrôlée par ton pion e5.¦The king went back to g8 and your queen threatens mate on h7. The d7 knight cannot help: your e5 pawn controls f6.
+@r1bq1rk1/pp1n1pp1/2n1p3/3pP1NQ/2pP4/P1P5/2PB1PPP/1R2K2R b K - 1 13
+>La seule défense est de libérer f8 pour le roi avec {...Re8}. Voyons la suite.¦The only defence is to free f8 for the king with {...Re8}. Let’s see what follows.
+@r1bqr1k1/pp1n1pp1/2n1p3/3pP1NQ/2pP4/P1P5/2PB1PPP/1R2K2R w K - 2 14
+?Qxf7+ Kh8 Qh5+ Kg8 Qh7+ Kf8 Qh8+ Ke7 Qxg7#|À toi, avec les blancs, jusqu’au mat.¦Your turn, with White, all the way to mate.|Tu ramasses f7 en passant, tu reviens en h5, et la dame chasse le roi jusqu’en e7.¦You pick up f7 on the way, come back to h5, and the queen chases the king to e7.|Commence par prendre le pion que la tour ne garde plus.¦Start by taking the pawn the rook no longer guards.
+&0hykC
+?|Une vraie partie. Ici les noirs ont une meilleure défense, mais le sacrifice gagne quand même.¦A real game. Black has a better defence here, but the sacrifice still wins.|Ils doivent rendre la dame pour arrêter l’attaque.¦Black has to give up the queen to stop the attack.|Le premier coup, tu le connais.¦You already know the first move.
+qLe roi peut aussi sortir en g6 après {Ng5+}. Quel coup poursuit en général l’attaque ?¦The king can also step out to g6 after {Ng5+}. Which move usually keeps the attack going?|Rendre le cavalier¦Give back the knight|*Amener la dame, souvent en g4 ou en d3¦Bring the queen, often to g4 or d3|Roquer¦Castle|Le roi est à découvert : il faut plus d’attaquants, vite. Si ta dame ne peut pas rejoindre l’attaque, le sacrifice est probablement faux.¦The king is out in the open: you need more attackers, fast. If your queen cannot join in, the sacrifice is probably wrong.
+!kingsideAttack,sacrifice 6
+-centre|Le roi resté au centre¦The king stuck in the centre|6|Tant qu’un roi n’a pas roqué, f7 et la colonne e sont ses points faibles.¦Until a king has castled, f7 and the e-file are its weak points.
+&048dz
+?|Tu as les blancs. Deux pièces regardent f7.¦You have White. Two pieces look at f7.|Le fou prend, le cavalier ferme la porte en e6.¦The bishop takes, the knight shuts the door on e6.|Commence par l’échec.¦Start with the check.
+&0SOE8
+?|Tu as les blancs. Ta tour vient d’être prise. Est-ce grave ?¦You have White. Your rook was just taken. Does it matter?|Un mat vaut plus que n’importe quelle pièce. Regarde toujours les échecs avant de t’inquiéter.¦Mate is worth more than any piece. Always look at the checks before you worry.|Fou et dame visent la même case.¦Bishop and queen aim at the same square.
+@r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5
+qPourquoi les bons joueurs roquent-ils presque toujours avant le dixième coup ?¦Why do good players almost always castle before move ten?|Parce que c’est obligatoire¦Because it is mandatory|*Pour mettre le roi à l’abri et relier les tours¦To make the king safe and connect the rooks|Pour gagner un pion¦To win a pawn|Un seul coup règle deux problèmes. Si l’adversaire tarde à roquer, ouvre le centre.¦One move solves two problems. If your opponent is slow to castle, open the centre.
+!attackingF2F7,mateIn2 5
+-ligne|Dégager la ligne de la dame¦Clearing the queen’s path|6|Ta dame voit déjà la case de mat. Il ne reste qu’à pousser ce qui la gêne.¦Your queen already sees the mating square. You only have to move what is in the way.
+&0jY9H
+?|Tu as les blancs. Un cavalier de trop entre d3 et h7.¦You have White. One knight too many between d3 and h7.|Il part avec échec, donc les noirs n’ont pas le temps de défendre h7.¦It leaves with check, so Black has no time to defend h7.|Fais partir le cavalier e4 avec échec.¦Move the e4 knight away with check.
+&11XM9
+?|Tu as les blancs. Cette fois, c’est la troisième rangée qu’il faut ouvrir.¦You have White. This time it is the third rank that must open.|Le cavalier f3 s’en va avec échec, la dame arrive en h3.¦The f3 knight leaves with check and the queen lands on h3.|Ta dame d3 rêve de h3.¦Your d3 queen dreams of h3.
+!mateIn2,clearance 6

@@ -1,0 +1,63 @@
+=finales|Les finales utiles¦Useful endgames|Neuf positions à connaître. Elles reviennent tout le temps, et elles changent un demi-point.¦Nine positions to know. They come up all the time, and each one swings half a point.
+-roi|Le roi est une pièce¦The king is a piece|5|Quand les dames ont disparu, ton roi doit sortir. Tout de suite.¦Once the queens are gone, your king has to come out. Right away.
+@8/pp3ppk/7p/8/8/1P4P1/P4PKP/8 w - - 0 1
+~Kf3|Tu as les blancs, matériel égal. Quel est le coup le plus utile ?¦You have White, material is equal. What is the most useful move?|Ton roi arrive au centre avant le sien. Cette seule avance donne déjà un vrai avantage.¦Your king gets to the centre before his. That head start alone is already a real advantage.|Pas un coup de pion.¦Not a pawn move.
+>[f3e4 e4d5] La suite est simple : le roi va en e4, puis d5, et attaque les pions de l’aile dame. En finale, un roi actif vaut à peu près une pièce légère.¦The rest is simple: the king goes to e4, then d5, and attacks the queenside pawns. In the endgame, an active king is worth about a minor piece.
+!pawnEndgame 5
+-carre|Le carré du pion¦The square of the pawn|5|Savoir en une seconde si ton roi rattrape un pion.¦Know in one second whether your king can catch a pawn.
+@8/8/8/8/P4k2/8/8/7K b - - 0 1
+>[a4a8 a8e8 e8e4 e4a4] Trace un carré entre le pion et la dernière rangée. Si ton roi peut y entrer à son tour, il rattrape le pion. Sinon, c’est perdu.¦Draw a square from the pawn to the last rank. If your king can step into it on its turn, it catches the pawn. If not, it is lost.
+?Ke5/Ke4|Tu as les noirs. Entre dans le carré.¦You have Black. Step into the square.|Tu es dedans : le pion ne passera pas.¦You are inside: the pawn will not get through.|Le carré va de la colonne a à la colonne e.¦The square runs from the a-file to the e-file.
+@8/8/8/8/P5k1/8/8/7K b - - 0 1
+qTon roi est maintenant en g4, à toi de jouer. Tu rattrapes le pion ?¦Your king is now on g4, your move. Do you catch the pawn?|Oui¦Yes|*Non¦No|Il te manque une colonne. Inutile de courir : cherche autre chose, ou évite d’arriver ici.¦You are one file short. No use running: look for something else, or avoid getting here.
+@7K/8/k1P5/7p/8/8/8/8 w - - 0 1
+?Kg7 h4 Kf6 Kb6 Ke5|Le petit miracle de Réti (1921). Tu as les blancs, tout semble perdu. Fais nulle.¦Réti’s little miracle (1921). You have White and all seems lost. Make a draw.|Le roi poursuit deux buts en même temps : rattraper le pion h et soutenir le pion c. En diagonale, il gagne un temps.¦The king chases two goals at once: catching the h-pawn and supporting the c-pawn. Moving diagonally, he gains a tempo.|Avance en diagonale, vers les deux pions à la fois.¦Go diagonally, towards both pawns at once.
+-opposition|L’opposition¦The opposition|7|Deux rois face à face, une case entre eux : celui qui doit jouer recule.¦Two kings face to face, one square apart: whoever has to move gives way.
+@8/3k4/8/8/3KP3/8/8/8 w - - 0 1
+>Prendre l’opposition, c’est mettre ton roi en face du sien, avec une seule case entre les deux, quand c’est à LUI de jouer.¦Taking the opposition means placing your king opposite his, with a single square between them, when it is HIS turn.
+?Kd5|Un seul coup gagne.¦Only one move wins.|Son roi doit s’écarter et le tien passe devant. Tous les autres coups font nulle.¦His king must step aside and yours goes ahead. Every other move is a draw.|Mets-toi en face de lui.¦Stand opposite him.
+@8/4k3/8/8/3KP3/8/8/8 w - - 0 1
+?Ke5|Et ici ?¦And here?|Même règle, une colonne plus loin.¦Same rule, one file over.|Où est son roi ?¦Where is his king?
+@8/4k3/4P3/3K4/8/8/8/8 b - - 0 1
+?Ke8|Maintenant tu défends, avec les noirs. Un seul coup fait nulle.¦Now you are defending, with Black. Only one move draws.|Recule toujours tout droit, sur la colonne du pion. Quand son roi avancera, tu prendras l’opposition.¦Always retreat straight back, on the pawn’s file. When his king steps up, you take the opposition.|Reste sur la même colonne que le pion.¦Stay on the same file as the pawn.
+@4k3/8/3KP3/8/8/8/8/8 w - - 0 1
+?e7 Kf7 Kd7|Tu as les blancs. Le pion arrive en septième sans donner échec : est-ce gagné ?¦You have White. The pawn reaches the seventh without check: is it winning?|Oui. La règle à retenir : en septième sans échec, tu gagnes. Avec échec, c’est nulle.¦Yes. The rule to remember: onto the seventh without check, you win. With check, it is a draw.|Pousse et vois où son roi doit aller.¦Push and see where his king has to go.
+!pawnEndgame 5
+-cles|Les cases clés¦Key squares|8|Trois cases devant ton pion. Si ton roi en atteint une, tu gagnes.¦Three squares ahead of your pawn. If your king reaches one, you win.
+@4k3/8/8/8/8/4K3/4P3/8 w - - 0 1
+cd4,e4,f4|Pour un pion encore dans son camp, les cases clés sont deux rangées devant lui. Clique sur les trois cases clés du pion e2.¦For a pawn still in its own half, the key squares are two ranks ahead of it. Click on the three key squares of the e2 pawn.|Ton roi doit donc passer DEVANT le pion, pas rester derrière.¦So your king must go AHEAD of the pawn, not stay behind it.
+qQuelle est l’erreur la plus fréquente dans cette finale ?¦What is the most common mistake in this endgame?|Avancer le roi trop loin¦Marching the king too far|*Pousser le pion trop tôt¦Pushing the pawn too early|Donner trop d’échecs¦Giving too many checks|Le pion est ta réserve de temps. Garde-le en arrière jusqu’à ce que ton roi ait gagné la place.¦The pawn is your reserve of tempo moves. Keep it back until your king has won the ground.
+ppromo|À toi, avec les blancs : fais une dame contre l’ordinateur.¦Your turn, with White: make a queen against the computer.
+-eloigne|Le pion passé éloigné¦The outside passed pawn|7|Il attire le roi adverse d’un côté pendant que tu manges de l’autre.¦It lures the enemy king to one side while you feast on the other.
+@8/5kpp/8/8/P4K2/8/6PP/8 w - - 0 1
+>[a4a8] Ton pion a est loin de tout. Le roi noir devra aller le chercher, et pendant ce temps le tien ira prendre g7 et h7.¦Your a-pawn is far from everything. The black king will have to go after it, and meanwhile yours will take g7 and h7.
+qÀ quoi sert vraiment le pion a ?¦What is the a-pawn really for?|À faire une dame à tout prix¦To queen at all costs|*À occuper le roi adverse¦To keep the enemy king busy|À défendre ton roi¦To defend your king|C’est un appât. S’il passe, tant mieux. Sinon, il a acheté du temps à ton roi.¦It is bait. If it gets through, great. If not, it has bought time for your king.
+pwin|Tu as les blancs. Gagne la partie.¦You have White. Win the game.
+-percee|La percée¦The breakthrough|4|Trois pions contre trois, et pourtant l’un d’eux va passer.¦Three pawns against three, and yet one of them will get through.
+@6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1
+?b6 axb6 c6 bxc6 a6|Tu as les blancs. Les rois sont trop loin. Trouve le sacrifice.¦You have White. The kings are too far away. Find the sacrifice.|Tu en donnes deux, le troisième est imbattable.¦You give up two, and the third cannot be stopped.|Commence par le pion du milieu.¦Start with the middle pawn.
+@6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1
+?b6 cxb6 a6 bxa6 c6|Et s’il prend de l’autre côté ?¦And if he takes the other way?|Le même principe en miroir : toujours pousser le pion du côté opposé à la prise.¦The same principle, mirrored: always push the pawn on the side away from the capture.|Même premier coup, puis change de côté.¦Same first move, then switch sides.
+-tours|Les tours et les pions passés¦Rooks and passed pawns|6|La place d’une tour est derrière le pion passé. Le tien, comme le sien.¦A rook belongs behind the passed pawn. Yours, and his.
+@8/5pk1/6p1/P7/8/6P1/1r3PK1/3R4 w - - 0 1
+~Ra1|Tu as les blancs et un pion passé. Où va la tour ?¦You have White and a passed pawn. Where does the rook go?|Derrière lui, elle gagne une case à chaque fois qu’il avance. La tour noire, elle, sera coincée devant.¦Behind it, the rook gains a square each time the pawn advances. The black rook will be stuck in front.|Derrière le pion a.¦Behind the a-pawn.
+xa6|Trop tôt : {Ra2} et c’est la tour noire qui se place derrière. Presque tout ton avantage a disparu.¦Too soon: {Ra2} and it is the black rook that gets behind. Most of your advantage is gone.
+@4r3/5pk1/6p1/p7/8/6P1/5PK1/1R6 w - - 0 1
+~Ra1|Cette fois, c’est lui qui a le pion passé. Tu défends.¦This time he has the passed pawn. You are defending.|Derrière son pion, ta tour l’attaque sans arrêt et sa tour doit rester devant.¦Behind his pawn, your rook keeps attacking it and his rook has to stay in front.|Même règle.¦Same rule.
+!rookEndgame 6
+-philidor|La défense de Philidor¦The Philidor defence|8|La nulle la plus utile des échecs : tour contre tour et pion.¦The most useful draw in chess: rook against rook and pawn.
+@4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1
+>[a6h6] Tu as les noirs et un pion de moins. Deux étapes :\n1. Ta tour reste sur la sixième rangée : son roi ne peut pas avancer.\n2. Quand il pousse le pion en sixième, ta tour file tout en bas et donne des échecs par-derrière.¦You have Black, a pawn down. Two steps:\n1. Your rook stays on the sixth rank: his king cannot advance.\n2. When he pushes the pawn to the sixth, your rook drops all the way down and checks from behind.
+@4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1
+~Ra1,Ra2,Ra3,Ra4,Ra5+|Il vient de pousser le pion. Étape 2.¦He just pushed the pawn. Step 2.|Plus aucun abri pour son roi : le pion était son seul parapluie, et il est trop haut.¦No more shelter for his king: the pawn was his only umbrella, and it is too far up.|Ta tour doit s’éloigner le plus possible.¦Your rook has to go as far away as possible.
+@4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1
+pdraw|Tu as les noirs. Tiens la nulle pendant 15 coups.¦You have Black. Hold the draw for 15 moves.
+-lucena|Le pont de Lucena¦Lucena’s bridge|8|La victoire la plus utile des échecs. Elle se joue en construisant un pont.¦The most useful win in chess. You play it by building a bridge.
+@1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
+>Tu as les blancs. Ton pion est à une case de la promotion, mais ton roi bouche le passage. S’il sort, il prend des échecs sans fin. Il lui faut un abri : ta tour.¦You have White. Your pawn is one square from queening, but your king blocks the way. If he comes out, he gets checked forever. He needs shelter: your rook.
+?Rd1+ Ke7 Rd4 Ra1 Kc7 Rc1+ Kb6 Rb1+ Kc6 Rc1+ Kb5 Rb1+ Rb4|D’abord un échec pour éloigner son roi, puis la tour en quatrième rangée.¦First a check to push his king away, then the rook to the fourth rank.|Ta tour s’interpose, les échecs s’arrêtent, le pion passe. C’est le pont.¦Your rook steps in between, the checks stop, the pawn goes through. That is the bridge.|Échec sur la colonne d, puis tour en d4.¦Check on the d-file, then rook to d4.
+-damepion|Dame contre pion¦Queen against pawn|8|Il va faire une dame au prochain coup. Tu as le temps de l’en empêcher.¦He is about to queen. You have time to stop him.
+@8/8/8/2K5/7Q/8/3pk3/8 w - - 0 1
+>La méthode : donne des échecs jusqu’à ce que son roi soit obligé de se mettre DEVANT son pion. À ce moment, il ne menace plus rien, et ton roi avance d’une case. Recommence.¦The method: give checks until his king has to step IN FRONT of his pawn. At that moment he threatens nothing, and your king moves one square closer. Repeat.
+qContre quels pions cette méthode ne suffit-elle pas toujours ?¦Against which pawns does this method not always work?|Les pions du centre¦Centre pawns|*Les pions des colonnes a, c, f et h¦Pawns on the a-, c-, f- and h-files|Tous¦All of them|Dans les coins, le roi noir se sert du pat pour sauver la nulle, sauf si ton roi est déjà tout près.¦Near the corners, the defending king uses stalemate to save the draw, unless your king is already close.
+pwin|Tu as les blancs. Arrête le pion et gagne.¦You have White. Stop the pawn and win.

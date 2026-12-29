@@ -41,12 +41,12 @@ function calendar(D,from,tellOf,lv=[2,4,6]){const grid=h('div.cal'),say=h('p.cal
   return h('div.well.calw',{},grid,say)}
 const tellGames=x=>{const parts=x?[x.v&&`${x.v} gagnée${x.v>1?'s':''}`,x.d&&(x.d>1?`${x.d} nulles`:`${x.d} nulle`),x.l&&`${x.l} perdue${x.l>1?'s':''}`].filter(Boolean).join(', '):'';return games(x?.n||0)+(parts?` (${parts})`:'')}
 /* Régularité à l'entraînement : D = jour → {n, p puzzles, c manches de cases} */
-export function trainBox(box,D){const s=streaks(D),t=(l,v)=>h('div',{},h('span.dim',{},l),h('b',{},v)),pl=(n,w)=>`${n} ${w}${n>1?'s':''}`,W=(p,c)=>[p&&pl(p,'puzzle'),c&&(c>1?`${c} manches de cases`:'1 manche de cases')].filter(Boolean).join(', ')
+export function trainBox(box,D){const s=streaks(D),t=(l,v)=>h('div',{},h('span.dim',{},l),h('b',{},v)),pl=(n,w)=>`${n} ${w}${n>1?'s':''}`,W=(p,c,l)=>[p&&pl(p,'puzzle'),c&&(c>1?`${c} manches de cases`:'1 manche de cases'),l&&(l>1?`${l} exercices de cours`:'1 exercice de cours')].filter(Boolean).join(', ')
   return box('sablier','Ta régularité à l’entraînement','.lvl',h('div.lv',{},h('div.lvn',{},h('b.big-n.xl',{},days(s.cur)),
       h('span.dim',{},!s.cur?'Pas de série en cours. Un seul exercice suffit pour en lancer une.':s.today?'d’affilée, aujourd’hui compris.':'d’affilée jusqu’à hier. Entraîne-toi aujourd’hui pour continuer.'),
       h('div.comp.c2',{},t('Aujourd’hui',s.today?pl(s.today,'exercice'):'0'),t('Sur 7 jours',s.week?pl(s.week,'exercice'):'0'),t('Jours d’entraînement',String(D.size)),t('Meilleure série',days(s.best))),
-      h('p.dim.small.cal-note',{},'Un puzzle ou une manche de cases compte pour un exercice.')),
-    calendar(D,0,x=>x?W(x.p,x.c):'aucun exercice',[10,25,50])))}
+      h('p.dim.small.cal-note',{},'Un puzzle, une manche de cases ou une question de cours compte pour un exercice.')),
+    calendar(D,0,x=>x?W(x.p,x.c,x.l):'aucun exercice',[10,25,50])))}
 export function daysBox(box,own,hist,opt){const D=tallyDays(own,hist);if(!D.size)return null
   const s=streaks(D),first=Math.min(...own.map(x=>x[0]).filter(Boolean)),from=hist?hist.from:+back(new Date(first),0),t=(l,v)=>h('div',{},h('span.dim',{},l),h('b',{},v))
   return box('sablier','Ta régularité','.lvl',h('div.lv',{},h('div.lvn',{},h('b.big-n.xl',{},days(s.cur)),

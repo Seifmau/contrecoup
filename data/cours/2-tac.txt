@@ -1,0 +1,91 @@
+=tac|Les armes tactiques¦Tactical weapons|Neuf mécanismes. Une fois que tu les reconnais, tu les vois arriver des deux côtés.¦Nine mechanisms. Once you recognise them, you see them coming from both sides.
+-fourchette|La fourchette¦The fork|6|Une pièce, deux cibles. L’adversaire n’a qu’un coup pour les sauver.¦One piece, two targets. The opponent has only one move to save them.
+&04Y9U
+>Le cavalier est le roi de la fourchette, parce qu’on ne peut pas lui bloquer la route. Cherche les cases d’où il touche deux pièces, puis demande-toi comment y aller.¦The knight is the king of forks, because nothing can block its path. Look for squares where it hits two pieces, then work out how to get there.
++Ne8+ Kg8 Nxd6|{Ne8+} touche le roi et le fou. Le roi doit bouger, le fou est à toi.¦{Ne8+} hits the king and the bishop. The king has to move, the bishop is yours.
+&0Ss64
+?|Tu as les noirs. Ton cavalier est déjà tout près.¦You have Black. Your knight is already very close.|Roi en g1, tour en c1 : le cavalier en e2 touche les deux.¦King on g1, rook on c1: the knight on e2 hits both.|Quelle case touche g1 et c1 ?¦Which square touches both g1 and c1?
+@r3k2r/ppp2ppp/2n5/3qp3/8/2N2N2/PPP2PPP/R2QR1K1 w kq - 0 1
+~Nxd5|Avant les fourchettes, le plus simple : qu’est-ce qui est en prise ?¦Before forks, the simplest thing: what is hanging?|Pas besoin de fourchette quand la dame est offerte. Regarde toujours les prises directes d’abord.¦No need for a fork when the queen is free. Always check direct captures first.|Ton cavalier c3 regarde une grosse pièce.¦Your c3 knight is looking at a big piece.
+&0asjk
+?|La dame aussi fait des fourchettes. Trouve la sienne.¦The queen forks too. Find it.|Échec et cavalier attaqué, en un seul coup.¦Check and an attacked knight, in one move.|Un échec sur la diagonale.¦A check on the diagonal.
+!fork 6
+-clouage|Le clouage¦The pin|7|Une pièce qui ne peut plus bouger sans exposer plus précieux qu’elle.¦A piece that can no longer move without exposing something more valuable.
+&0SYiy
+>Une pièce clouée ne défend plus grand-chose. Deux réflexes : clouer quand une pièce est devant son roi, et attaquer une deuxième fois ce qui est déjà cloué.¦A pinned piece hardly defends anything. Two reflexes: pin when a piece stands in front of its king, and attack again what is already pinned.
+?|Tu as les noirs. La dame et le roi blancs sont sur la même diagonale.¦You have Black. White’s queen and king are on the same diagonal.|La dame est clouée : elle ne peut que donner sa vie contre le fou.¦The queen is pinned: all it can do is give itself up for the bishop.|Place ton fou sur la diagonale g1-a7.¦Put your bishop on the g1-a7 diagonal.
+&0T0hV
+?|Tu as les blancs. Le cavalier e5 protège son roi, mais combien de fois est-il attaqué ?¦You have White. The e5 knight shields its king, but how many times is it attacked?|Tu prends, il reprend, et ta tour récupère tout avec échec sur la colonne : la dame e7 est coincée devant son roi.¦You take, he takes back, and your rook collects on the e-file, where the queen is stuck in front of its king.|Compte les attaquants de e5.¦Count the attackers of e5.
+&0PVcC
+?|Tu as les noirs. D’abord un échec, puis un clouage.¦You have Black. First a check, then a pin.|Le roi doit aller en h2, et là la tour f4 est clouée. Elle est perdue.¦The king has to go to h2, and there the f4 rook is pinned. It is lost.|Attire le roi sur la diagonale de ton fou.¦Lure the king onto your bishop’s diagonal.
+!pin 6
+-enfilade|L’enfilade¦The skewer|5|Le clouage à l’envers : la pièce précieuse est devant, elle s’écarte, et tu prends derrière.¦A pin in reverse: the valuable piece is in front, it steps aside, and you take what is behind.
+&00KOz
++Rh7+ Kf8 Rxa7|Le roi et la tour sur la même rangée : un échec, le roi s’écarte, la tour tombe.¦King and rook on the same rank: one check, the king steps aside, the rook falls.
+&01iaw
+?|Même idée en diagonale.¦Same idea on a diagonal.|En finale, un roi et une tour alignés sont toujours suspects.¦In the endgame, a king and rook lined up are always suspicious.|Le roi e6 et la tour d7 sont sur la même diagonale.¦The e6 king and the d7 rook share a diagonal.
+&03o4R
+?|Regarde bien où est sa tour.¦Look carefully at where his rook is.|Le roi quitte la rangée et la tour a4 est à toi.¦The king leaves the rank and the a4 rook is yours.|Le roi d4 et la tour a4 partagent une rangée.¦The d4 king and the a4 rook share a rank.
+&0tUHp
+?|Tu as les noirs. Tu connais déjà cette position.¦You have Black. You have seen this position before.|C’est le piège de la première leçon, vu de l’autre côté.¦The trap from the first lesson, seen from the other side.|Roi et dame blancs sur la même rangée.¦White’s king and queen on the same rank.
+!skewer 6
+-decouverte|La découverte et l’échec double¦Discovered attack and double check|7|Une pièce s’en va, celle de derrière attaque. Celle qui part est libre de tout casser.¦One piece moves away, the one behind it attacks. The one that leaves is free to do damage.
+&0N4v8
+>Quand deux de tes pièces sont alignées vers une cible, celle de devant est une bombe : elle peut aller n’importe où pendant que l’autre attaque.¦When two of your pieces line up towards a target, the front one is a bomb: it can go anywhere while the other attacks.
+?|Ta dame et le roi noir sont sur la même diagonale, avec un pion entre les deux.¦Your queen and the black king are on the same diagonal, with a pawn in between.|Le pion attaque la dame et découvre l’échec. Elle est perdue.¦The pawn attacks the queen and uncovers a check. She is lost.|Le pion f4 peut avancer.¦The f4 pawn can advance.
+&0JuId
+?|Tu as les noirs. Ton fou cache quelque chose.¦You have Black. Your bishop is hiding something.|Le fou prend un pion avec échec et la tour e8 attaque celle de e4. Deux menaces, une seule réponse.¦The bishop takes a pawn with check while the e8 rook hits the one on e4. Two threats, one answer.|Ta tour e8 et la tour e4 se regardent.¦Your e8 rook and the e4 rook are facing each other.
+&0S5CE
+?|Maintenant l’échec double : deux pièces donnent échec en même temps.¦Now the double check: two pieces give check at once.|Contre un échec double, seul le roi peut bouger. Prendre ou bloquer ne sert à rien.¦Against a double check, only the king can move. Capturing or blocking is useless.|Le cavalier h4 cache la tour h1.¦The h4 knight hides the h1 rook.
+&0Adjr
+?|Encore un, avec le fou et la tour.¦One more, with bishop and rook.|{Bb5+} découvre la tour e1 : le roi doit fuir, et il n’a qu’une mauvaise case.¦{Bb5+} uncovers the e1 rook: the king has to run, and only a bad square is left.|Le fou e2 cache la tour e1.¦The e2 bishop hides the e1 rook.
+!discoveredAttack,doubleCheck 6
+-defenseur|Éliminer le défenseur¦Removing the defender|6|Si une pièce tient tout, occupe-toi d’elle d’abord.¦If one piece holds everything together, deal with it first.
+&0Wf3z
+>[f3d4] La question à se poser : « Je veux prendre là. Qui m’en empêche ? » Puis on prend celui-là.¦The question to ask: “I want to take there. Who is stopping me?” Then you take that one.
++Bxf3 Qxf3 Qxd4|Le cavalier f3 disparaît, le fou d4 n’a plus de protecteur.¦The f3 knight disappears, and the d4 bishop has lost its protector.
+&0h1MB
+?|Tu as les blancs. Ta dame veut prendre en d7.¦You have White. Your queen wants to take on d7.|Le fou c8 gardait d7. Une tour contre lui, puis {Qxd7+} avec échec.¦The c8 bishop guarded d7. A rook for it, then {Qxd7+} with check.|Qui défend le cavalier d7 ?¦Who defends the d7 knight?
+&0SiCg
+?|Tu as les noirs. La tour f5 aimerait prendre e5.¦You have Black. The f5 rook would love to take on e5.|Le fou d4 défendait e5, et le cavalier c6 est obligé de reprendre : e5 se retrouve seul.¦The d4 bishop defended e5, and the c6 knight has to recapture: e5 is left alone.|Prends d’abord ce qui protège e5.¦First take what protects e5.
+&0aDyQ
+?|Tu as les blancs. Le fou d7 est attaqué. Qui le défend ?¦You have White. The d7 bishop is attacked. Who defends it?|Le cavalier f6 le protégeait. Tu l’échanges, puis tu prends.¦The f6 knight protected it. You trade it off, then you take.|Une pièce noire défend d7 depuis f6.¦A black piece defends d7 from f6.
+!capturingDefender 6
+-deviation|La déviation¦Deflection|6|Forcer une pièce à quitter son poste, par un échec ou un cadeau qu’elle ne peut pas refuser.¦Force a piece to leave its post, with a check or a gift it cannot refuse.
+&0tG9M
+?|Tu as les noirs. Le roi blanc défend son fou f4.¦You have Black. The white king defends its f4 bishop.|Un pion offert avec échec, et le roi lâche le fou.¦A pawn offered with check, and the king lets go of the bishop.|Chasse le roi avec un pion.¦Chase the king with a pawn.
+&0pgS2
+?|Tu as les blancs. Le fou h7 garde la case de promotion g8.¦You have White. The h7 bishop guards the promotion square g8.|Il prend ton fou, il ne garde plus g8. Une nouvelle dame arrive.¦It takes your bishop and stops guarding g8. A new queen appears.|Offre-lui quelque chose avec échec.¦Offer it something with check.
+&0NqSh
+?|Tu as les blancs. Le roi noir défend son fou h6. Pour combien de temps ?¦You have White. The black king defends its h6 bishop. For how long?|L’échec pousse le roi dans le coin, où il ne défend plus h6. Et le fou, cloué par ta tour, ne pouvait pas s’interposer.¦The check pushes the king into the corner, where it no longer defends h6. And the bishop, pinned by your rook, could not block.|Un échec de dame avant de prendre en h6.¦A queen check before taking on h6.
+&0PJfd
+?|Encore un mat en deux.¦Another mate in two.|Le roi est attiré loin de g7, qui n’a plus de gardien.¦The king is drawn away from g7, which has no guard left.|Le pion f6 soutient une case très intéressante.¦The f6 pawn supports a very interesting square.
+!deflection 6
+-appat|L’appât¦The decoy|6|L’inverse de la déviation : on attire une pièce, souvent le roi, sur une case où il sera puni.¦The opposite of deflection: you lure a piece, often the king, onto a square where it gets punished.
+&0K3EL
+?|Tu as les blancs. Ton pion e7 est à une case de la promotion.¦You have White. Your e7 pawn is one square from promotion.|Le roi est attiré en c8 : ton pion se transforme avec échec.¦The king is lured to c8: your pawn promotes with check.|Que se passe-t-il si le roi noir est en c8 au moment où tu fais dame ?¦What happens if the black king is on c8 when you queen?
+&0EU7T
+?|Même histoire, avec la dame.¦Same story, with the queen.|La dame se sacrifie et une autre naît avec échec, une pièce plus loin.¦The queen sacrifices herself and another is born with check, a piece up.|Le fou f6 garde d8. Et si le roi prenait sa place ?¦The f6 bishop guards d8. What if the king took its place?
+&0f48g
+?|Tu as les noirs. Deux coups, et c’est mat.¦You have Black. Two moves, and it is mate.|La tour attire le roi en g1, la dame entre en e1.¦The rook lures the king to g1, the queen enters on e1.|Dans le coin, le roi a très peu d’air.¦In the corner, the king has very little air.
+&0tLfi
+?|Tu as les blancs. Le roi noir protège sa dame f7. Vraiment ?¦You have White. The black king protects its f7 queen. Really?|Le roi doit prendre en h7 et abandonne sa dame.¦The king must take on h7 and abandons his queen.|Un sacrifice de tour en h7.¦A rook sacrifice on h7.
+!attraction 6
+-enfermee|La pièce enfermée¦The trapped piece|6|Une pièce qui n’a plus de case est perdue, même si personne ne l’attaque encore.¦A piece with no squares left is lost, even if nobody attacks it yet.
+&0rvaN
+>Avant d’attaquer une pièce, compte ses cases de fuite. Si elle n’en a aucune, prends ton temps : ferme d’abord la porte.¦Before attacking a piece, count its escape squares. If there are none, take your time: shut the door first.
+?|Tu as les blancs. Le fou h2 a pris un pion. Peut-il ressortir ?¦You have White. The h2 bishop grabbed a pawn. Can it get out?|Un petit coup de pion et le fou n’a plus aucune sortie.¦One quiet pawn move and the bishop has no way out.|Ferme la diagonale h2-b8.¦Close the h2-b8 diagonal.
+&0ae5r
+?|Tu as les noirs. Le cavalier a2 est au bord, tout près de ton roi.¦You have Black. The a2 knight is on the edge, close to your king.|Au bord, un cavalier n’a que quelques cases. Ici, ton roi les contrôle toutes.¦On the edge, a knight has only a few squares. Here your king covers them all.|Rapproche ton roi.¦Bring your king closer.
+@rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3
+qDans ta londonienne, pourquoi joue-t-on souvent h3 après ...Nh5 ou ...Bg4 ?¦In your London, why do we often play h3 against ...Nh5 or ...Bg4?|Pour attaquer sur l’aile roi¦To attack on the kingside|*Pour laisser la case h2 au fou f4¦To give the f4 bishop the h2 square|Pour empêcher le roque noir¦To stop Black castling|Sans case de repli, le fou f4 peut être échangé ou enfermé. h2 est sa maison de secours.¦Without a retreat, the f4 bishop can be traded or trapped. h2 is its safe house.
+!trappedPiece 6
+-intermediaire|Le coup intermédiaire¦The in-between move|6|Avant de reprendre machinalement, demande-toi s’il y a mieux à faire d’abord.¦Before recapturing on autopilot, ask whether there is something better to do first.
+&04H0e
+>L’adversaire vient de prendre une pièce. Ton réflexe est de reprendre. Stop : as-tu un échec ou une menace plus forte ?¦Your opponent just took a piece. Your reflex is to recapture. Stop: do you have a check or a bigger threat?
+?|Tu as les blancs. Ta dame vient d’être prise en d4.¦You have White. Your queen was just taken on d4.|Tu prends d’abord la dame avec échec, et tu reprends ensuite. Rien ne s’est envolé.¦You take the queen first with check, then recapture. Nothing ran away.|Ton cavalier d5 a un échec.¦Your d5 knight has a check.
+&0JDnk
+?|Même chose avec les tours.¦Same thing with rooks.|L’échec d’abord, la dame ensuite. Dans l’autre ordre, il aurait gardé sa tour.¦The check first, the queen next. In the other order he would have kept his rook.|Commence par la dernière rangée.¦Start with the back rank.
+&0B3Wz
+?|Tu as les noirs. Le cavalier f7 vient de prendre. Ne reprends pas tout de suite.¦You have Black. The f7 knight just captured. Don’t take back right away.|L’échec met ta dame à l’abri, puis tu reprends tranquillement.¦The check brings your queen to safety, then you calmly take back.|Où sont ta dame et la dame blanche ?¦Where are your queen and the white queen?
+!intermezzo 6

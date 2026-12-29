@@ -6,6 +6,7 @@ import{face}from'./coach.js'
 import{PZ,pzDays,themeStats}from'./puzzles.js'
 import{CZ,czDays,czNow,czMap}from'./cases.js'
 import{repState}from'./rep.js'
+import{coDays}from'./cours.js'
 /* Suivi de l'entraînement : puzzles, cases et ouvertures, dans le temps. Les parties en ligne n'y entrent jamais. */
 const D0=(t,k=0)=>{const d=new Date(t);return+new Date(d.getFullYear(),d.getMonth(),d.getDate()+k)},cnt=(n,w)=>`${n} ${w}${n>1?'s':''}`,sum=(L,i)=>L.reduce((t,x)=>t+x[1][i],0)
 const man=n=>n>1?`${n} manches`:`${n} manche`,sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v)
@@ -61,9 +62,10 @@ function openings(){const r=repState();if(!r)return null
 
 export function suiviView(){const R=range(per),all=per.k==='all',modes=['m','w','b'].map(s=>[s,czDays(s).reduce((t,x)=>t+x[1][1],0)]).filter(x=>x[1]);if(!modes.some(x=>x[0]===side))side=[...modes].sort((a,b)=>b[1]-a[1])[0]?.[0]||'m'
   // un jour → combien de puzzles et de manches, tous côtés confondus
-  const D=new Map,add=(k,p,c)=>{const x=D.get(k)||{n:0,p:0,c:0};x.n+=p+c;x.p+=p;x.c+=c;D.set(k,x)};for(const[k,x]of pzDays())add(k,x[1],0);for(const[s]of modes)for(const[k,x]of czDays(s))add(k,0,x[1])
-  const from=D0(Date.now(),-6);let p=0,c=0;for(const[k,x]of D)if(dayT(k)>=from){p+=x.p;c+=x.c}
-  const did=[p&&cnt(p,'puzzle'),c&&(c>1?`${c} manches de cases`:'1 manche de cases')].filter(Boolean),ms=modes.map(x=>x[0])
+  const D=new Map,add=(k,p,c,l=0)=>{const x=D.get(k)||{n:0,p:0,c:0,l:0};x.n+=p+c+l;x.p+=p;x.c+=c;x.l+=l;D.set(k,x)};for(const[k,x]of pzDays())add(k,x[1],0);for(const[s]of modes)for(const[k,x]of czDays(s))add(k,0,x[1])
+  for(const[k,n]of coDays())add(k,0,0,n)
+  const from=D0(Date.now(),-6);let p=0,c=0,l=0;for(const[k,x]of D)if(dayT(k)>=from){p+=x.p;c+=x.c;l+=x.l}
+  const did=[p&&cnt(p,'puzzle'),c&&(c>1?`${c} manches de cases`:'1 manche de cases'),l&&(l>1?`${l} exercices de cours`:'1 exercice de cours')].filter(Boolean),ms=modes.map(x=>x[0])
   return h('main',{},D.size>0&&bkNote(),D.size>0&&perBar(Math.min(...[...D.keys()].map(dayT)),null),h('section.dash',{},
-    h('div.panel.word',{},face(did.length?'smile':'calm'),h('div.wt',{},h('span.dim',{},'Tes 7 derniers jours d’entraînement'),h('b',{},did.length?did.join(' et '):'Rien pour l’instant. Un puzzle pour commencer ?')),h('div.row',{},h('button.main',{onclick:()=>go('puzzles')},'Faire un puzzle'),h('button',{onclick:()=>go('cases')},'Jouer aux cases'))),
+    h('div.panel.word',{},face(did.length?'smile':'calm'),h('div.wt',{},h('span.dim',{},'Tes 7 derniers jours d’entraînement'),h('b',{},did.length?(did.length>1?did.slice(0,-1).join(', ')+' et '+did.at(-1):did[0]):'Rien pour l’instant. Un puzzle pour commencer ?')),h('div.row',{},h('button.main',{onclick:()=>go('puzzles')},'Faire un puzzle'),h('button',{onclick:()=>go('cases')},'Jouer aux cases'))),
     puzzles(R,all),cases(R,all,ms),PZ.d.n>0&&themes(R),ms.length>0&&board(R),D.size>0&&trainBox(box,D),openings()))}

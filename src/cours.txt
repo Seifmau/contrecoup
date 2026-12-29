@@ -1,0 +1,368 @@
+=base|Voir avant de jouer|La plupart des parties à ton niveau se perdent sur un coup joué sans regarder ce que l’adversaire peut répondre.
+-routine|La routine en trois questions|8|Trois questions avant chaque coup. C’est l’habitude qui rapporte le plus de points.
+@1r3rk1/p7/3p4/3p2P1/3p2Q1/1Pp1K1P1/P1B5/R7 w - - 0 30
+>[e3d4] Tu as les blancs. Le pion d4 ne semble défendu par personne. Beaucoup de joueurs le prennent en deux secondes.
++Kxd4 Rb4+|Et voilà : {Rb4+} attaque ton roi, et ta dame est juste derrière sur la même rangée. Le roi s’écarte, la dame tombe.
+>Avant chaque coup, pose-toi trois questions.\n1. Que fait son dernier coup ? Qu’est-ce qu’il attaque, qu’est-ce qu’il laisse ?\n2. Quels sont mes échecs, mes prises, mes menaces ?\n3. Après mon coup, quels sont SES échecs, SES prises, SES menaces ?
+qDans l’exemple, quelle question a été oubliée ?|Que fait son dernier coup ?|*Quels sont ses échecs après mon coup ?|Quelles sont mes prises ?|La prise était vue. C’est l’échec en b4, un seul coup plus tard, qui ne l’était pas. La question 3 est la plus souvent oubliée.
+@7r/ppp2rk1/8/3q3p/6bR/2Q3P1/1K4P1/4R3 b - - 1 33
+~Kg6,Rf6|Tu as les noirs et tu es en échec. Avant de choisir, regarde ce que chaque réponse laisse aux blancs.|Cette fois, {Qxh8} ne fait plus mat : ton roi a quitté le coin, ou la diagonale est fermée. Et c’est toi qui attaques.|Ta tour h8 est sur la même diagonale que ton roi.
+xKf8|{Qxh8#} : la dame prend la tour et c’est mat. Le roi s’est écarté en laissant tout derrière lui.
+@rnb2rk1/pp3ppp/4pn2/3pN3/3q1P2/3B4/PP1Q1PPP/RN2K2R w KQ - 0 11|b6d4|mm569xuZ/black#20
+?Bxh7+ Kxh7 Qxd4|L’adversaire vient de prendre en d4 avec sa dame. Question 1 : qu’est-ce que ce coup a laissé derrière lui ?|L’échec en h7 découvre l’attaque de ta dame sur la sienne. Il n’a pas le temps de sauver les deux.|Ta dame regarde la sienne. Quelle pièce est entre les deux ?
+!safe 6
+-loose|Les pièces sans défense|7|Une pièce que personne ne défend n’est pas encore perdue. Mais c’est elle que la tactique va viser.
+@r2qr1k1/1p4pp/1p1p1p2/2p2n2/8/1P2B1RP/1P1Q1PP1/3R2K1 w - - 2 24|d4f5|2Fwzy92h/black#46
+>Dans presque toutes les combinaisons, il y a une pièce non défendue. Prends l’habitude de les repérer dès que l’adversaire joue : chez lui, et chez toi.
+cloose:b|Clique sur chaque pièce noire que personne ne défend (sans compter les pions).|Le cavalier f5 est seul. Maintenant, cherche un coup qui l’attaque en faisant autre chose en même temps.
+?Qd5+ Kh8 Qxf5|Comment gagner ce cavalier ?|Un échec qui attaque aussi une pièce sans défense : le roi bouge, tu prends.|Cherche une case d’où ta dame donne échec et regarde f5.
+@5r2/pp3pk1/3pp1p1/8/b3P3/5P2/PP3QP1/2qBK2R w K - 2 23|d7a4|cHkrUAAj/black#44
+cloose:b|Encore une fois : les pièces noires sans défense.|Deux cibles. Il suffit d’un coup qui touche le roi et l’une des deux.
+?Qd4+ e5 Qxa4|Trouve le coup.|Échec sur la grande diagonale et attaque du fou en a4, le long de la rangée.|Un échec de la dame, au centre.
+@r1b2n2/pppq1kb1/3p1n2/2PPp2N/1P2P3/P1NB2P1/3B2K1/1R3Q2 b - - 0 26|h2g3|sbKWPwkA#51
+?Qh3+ Kg1 Qxh5|Tu as les noirs. La même idée.|Le cavalier h5 n’a aucun défenseur. L’échec ouvre la route vers lui.|Quelle pièce blanche est au bord, toute seule ?
+!hangingPiece,fork 5
+-menace|Que veut-il faire ?|7|Imagine qu’il ait le droit de rejouer. Le coup que tu trouves, c’est sa menace.
+@b:6k1/6pp/p1N5/1p2p3/1P2r3/P2n2P1/7P/5R1K w - - 2 34
+>Tu as les noirs et une pièce de plus. C’est à toi, mais d’abord un exercice : fais comme si les blancs pouvaient jouer deux fois de suite.
+?Ne7+ Kh8 Rf8#|Joue pour les blancs. Quelle est leur menace ?|Le cavalier donne échec et la tour mate au fond. Voilà ce que ton prochain coup doit empêcher.|Ton roi n’a que h8 pour fuir.
+@6k1/6pp/p1N5/1p2p3/1P2r3/P2n2P1/7P/5R1K b - - 2 34
+~h6,g5,g6,Re1|À toi maintenant. Joue un coup qui supprime cette menace.|Ton roi a une case pour respirer : la dernière rangée n’est plus un piège.|Donne une case de fuite à ton roi.
+xRe3|C’est ce qui a été joué dans la vraie partie. Réponse : {Ne7+}, puis {Rf8#}.
+@b:4r1k1/Q5pp/4P3/3q1P2/1rp3P1/1b1p4/3R3P/4R1K1 w - - 0 30
+?Qf7+ Kh8 Qxe8#|Une autre partie. Que menacent les blancs ?|Le pion e6 soutient la dame en f7. Les noirs sont très loin devant, et pourtant un coup d’inattention suffit.|La dame peut entrer dans la position noire avec échec.
+@4r1k1/Q5pp/4P3/3q1P2/1rp3P1/1b1p4/3R3P/4R1K1 b - - 0 30
+~Rf8,Kh8,Rb7,Qb7|À toi, avec les noirs : garde ton avantage en parant la menace.|La menace est parée et la partie reste gagnée. Quand tu es devant, commence toujours par là.|Surveille f7 ou chasse la dame.
+!defensiveMove 4
+-compter|Compter les prises sur une case|5|Attaquants contre défenseurs : un petit calcul qui évite de donner une pièce pour rien.
+@3r2k1/pp3ppp/2n5/3p4/8/2N1P3/PP3PPP/3R2K1 w - - 0 1
+>[c3d5 d1d5 d8d5 d5!] Le pion d5 est attaqué par ton cavalier et ta tour. Il est défendu par la tour d8 seulement.\nDeux attaquants contre un défenseur : tu peux prendre.
+~Rxd5,Nxd5|Prends ce pion.|Il n’a pas assez de défenseurs pour tout reprendre.|Avec le cavalier ou avec la tour.
+@3r2k1/pp3ppp/5n2/3p4/8/2N1P3/PP3PPP/3R2K1 w - - 0 1
+qMême position, mais le cavalier noir est en f6. Peux-tu prendre en d5 ?|Oui, j’ai deux attaquants|*Non, il a deux défenseurs|Oui, à condition de prendre avec la tour|Deux contre deux : tu prends un pion, il reprend un cavalier. Il faut plus d’attaquants que de défenseurs, et commencer par ta pièce la moins chère.
+~e4,f3,Kf1,h4|Alors joue un coup utile, sans rien perdre.|Rien ne presse. Tu peux attaquer d5 une troisième fois, par exemple avec {e4}.|Un pion peut aider ton cavalier à attaquer d5.
+xNxd5|{Nxd5} : il reprend, tu reprends, il reprend encore. Tu as donné un cavalier et une tour pour un pion et un cavalier.
+xRxd5|{Nxd5} : tu as donné une tour pour un pion.
+!hangingPiece,capturingDefender 5
+-forcants|Échecs, prises, menaces|7|Les coups forcants laissent peu de réponses. Regarde-les toujours en premier, même les plus bizarres.
+@8/1R3p2/4r1k1/p6p/P2n2pP/3N4/6P1/5K2 w - - 2 38|g7g6|YuIXPBxU/black#74
+>Un coup forcant oblige l’adversaire à répondre. Dans l’ordre : les échecs, les prises, puis les menaces.\nTu n’as pas à tous les jouer. Tu dois tous les regarder.
+?Nf4+ Kf6 Nxe6|Commence par les échecs. Lequel gagne quelque chose ?|Le roi et la tour touchés par le même cavalier.|Ton cavalier a deux échecs possibles.
+@4r1k1/pb3pp1/1p1q1n1p/8/1P1B4/P2P1N1P/5PP1/R2Q2K1 b - - 0 24|b2d4|lttUDiI7#47
+?Bxf3 Qxf3 Qxd4|Tu as les noirs. Aucun échec utile ici : regarde les prises.|Le cavalier f3 défendait le fou d4. Une fois échangé, le fou tombe.|Qui défend le fou d4 ?
+@3r1rk1/ppp2pp1/8/4P3/2PPNnq1/3Q4/PP6/5K1R w - - 1 25|d5f4|VIoIroOG/black#48
+?Nf6+ gxf6 Qh7#|Tu as les blancs. Un échec qui donne une pièce. Est-ce fou ?|Le cavalier part avec échec et libère le chemin de ta dame vers h7.|Ta dame rêve de h7. Quelle pièce lui barre la route ?
+!mateIn2,fork,discoveredAttack 6
+=tac|Les armes tactiques|Neuf mécanismes. Une fois que tu les reconnais, tu les vois arriver des deux côtés.
+-fourchette|La fourchette|6|Une pièce, deux cibles. L’adversaire n’a qu’un coup pour les sauver.
+@8/p5kp/3b1N2/1p4p1/5pP1/1Pr1P2P/P4K2/4R3 w - - 2 34|g8g7|CKY9oTk4/black#66
+>Le cavalier est le roi de la fourchette, parce qu’on ne peut pas lui bloquer la route. Cherche les cases d’où il touche deux pièces, puis demande-toi comment y aller.
++Ne8+ Kg8 Nxd6|{Ne8+} touche le roi et le fou. Le roi doit bouger, le fou est à toi.
+@4r1k1/6pp/2Q2pb1/1pBp1q2/1P1P4/1B3PnP/2P3P1/2R3K1 b - - 0 31|c7c6|5S33FmoM#61
+?Ne2+ Kh1 Nxc1|Tu as les noirs. Ton cavalier est déjà tout près.|Roi en g1, tour en c1 : le cavalier en e2 touche les deux.|Quelle case touche g1 et c1 ?
+@r3k2r/ppp2ppp/2n5/3qp3/8/2N2N2/PPP2PPP/R2QR1K1 w kq - 0 1
+~Nxd5|Avant les fourchettes, le plus simple : qu’est-ce qui est en prise ?|Pas besoin de fourchette quand la dame est offerte. Regarde toujours les prises directes d’abord.|Ton cavalier c3 regarde une grosse pièce.
+@r2qr1k1/1p4pp/1p1p1p2/2p2n2/8/1P2B1RP/1P1Q1PP1/3R2K1 w - - 2 24|d4f5|2Fwzy92h/black#46
+?Qd5+ Kh8 Qxf5|La dame aussi fait des fourchettes. Trouve la sienne.|Échec et cavalier attaqué, en un seul coup.|Un échec sur la diagonale.
+!fork 6
+-clouage|Le clouage|7|Une pièce qui ne peut plus bouger sans exposer plus précieux qu’elle.
+@r2b1r2/pp1q1pkp/3Pp1np/2Q1P3/2P5/2N2N1P/PP4P1/R4RK1 b - - 0 18|e3c5|J4Nj6dBM#35
+>Une pièce clouée ne défend plus grand-chose. Deux réflexes : clouer quand une pièce est devant son roi, et attaquer une deuxième fois ce qui est déjà cloué.
+?Bb6 Qf2 Bxf2+|Tu as les noirs. La dame et le roi blancs sont sur la même diagonale.|La dame est clouée : elle ne peut que donner sa vie contre le fou.|Place ton fou sur la diagonale g1-a7.
+@1rb1kb1r/p2pqp2/1p3p2/3QnP1p/8/1BP2N2/P5PP/4RK1R w k - 0 20|b7b6|P1HVquwm/black#38
+?Nxe5 fxe5 Rxe5|Tu as les blancs. Le cavalier e5 protège son roi, mais combien de fois est-il attaqué ?|Tu prends, il reprend, et ta tour récupère tout avec échec sur la colonne : la dame e7 est coincée devant son roi.|Compte les attaquants de e5.
+@3r4/1p3pkp/p3pbp1/n1P5/P4R2/2P2R1P/2P2PP1/6K1 b - - 0 26|h2h3|iuzmfR9Z#51
+?Rd1+ Kh2 Be5|Tu as les noirs. D’abord un échec, puis un clouage.|Le roi doit aller en h2, et là la tour f4 est clouée. Elle est perdue.|Attire le roi sur la diagonale de ton fou.
+!pin 6
+-enfilade|L’enfilade|5|Le clouage à l’envers : la pièce précieuse est devant, elle s’écarte, et tu prends derrière.
+@8/r4k2/7R/3n1PK1/8/8/8/8 w - - 4 57|b4d5|QVprMNzR/black#112
++Rh7+ Kf8 Rxa7|Le roi et la tour sur la même rangée : un échec, le roi s’écarte, la tour tombe.
+@8/p2r3p/4k3/8/4P3/3p2P1/PP3K1P/3B4 w - - 4 33|f7e6|fJz63hMQ/black#64
+?Bg4+ Ke5 Bxd7|Même idée en diagonale.|En finale, un roi et une tour alignés sont toujours suspects.|Le roi e6 et la tour d7 sont sur la même diagonale.
+@8/P2r4/4R3/6p1/r2k3p/4pB1P/8/4K3 w - - 0 56|d5d7|kK3IjKbw/black#110
+?Re4+ Kc5 Rxa4|Regarde bien où est sa tour.|Le roi quitte la rangée et la tour a4 est à toi.|Le roi d4 et la tour a4 partagent une rangée.
+@1r3rk1/p7/3p4/3p2P1/3K2Q1/1Pp3P1/P1B5/R7 b - - 0 30|e3d4|PtqSDpLt#59
+?Rb4+ Kxd5 Rxg4|Tu as les noirs. Tu connais déjà cette position.|C’est le piège de la première leçon, vu de l’autre côté.|Roi et dame blancs sur la même rangée.
+!skewer 6
+-decouverte|La découverte et l’échec double|7|Une pièce s’en va, celle de derrière attaque. Celle qui part est libre de tout casser.
+@8/p2r1p2/1p2q1pk/1P1p3p/P2R1P1P/6P1/3Q1K2/8 w - - 8 40|f5e6|kjAtVZVR/black#78
+>Quand deux de tes pièces sont alignées vers une cible, celle de devant est une bombe : elle peut aller n’importe où pendant que l’autre attaque.
+?f5+ Kg7 fxe6|Ta dame et le roi noir sont sur la même diagonale, avec un pion entre les deux.|Le pion attaque la dame et découvre l’échec. Elle est perdue.|Le pion f4 peut avancer.
+@4r1k1/p1B2p2/6pp/4b3/4R3/2P5/PP3PPP/6K1 b - - 1 29|c4e4|HF8sojxA#57
+?Bxh2+ Kxh2 Rxe4|Tu as les noirs. Ton fou cache quelque chose.|Le fou prend un pion avec échec et la tour e8 attaque celle de e4. Deux menaces, une seule réponse.|Ta tour e8 et la tour e4 se regardent.
+@r2q1r1k/pp1n1pp1/2p5/3p4/3P3N/3B4/PPP2PP1/R1Bb1K1R w - - 0 14|g4d1|b1xuUZpD/black#26
+?Ng6+ Kg8 Rh8#|Maintenant l’échec double : deux pièces donnent échec en même temps.|Contre un échec double, seul le roi peut bouger. Prendre ou bloquer ne sert à rien.|Le cavalier h4 cache la tour h1.
+@r1b1k1nr/ppp2ppp/3q4/3p4/8/8/3NBPPP/1R1QR1K1 w kq - 2 16|a3d6|F6MmoeX4/black#30
+?Bb5+ Kf8 Re8#|Encore un, avec le fou et la tour.|{Bb5+} découvre la tour e1 : le roi doit fuir, et il n’a qu’une mauvaise case.|Le fou e2 cache la tour e1.
+!discoveredAttack,doubleCheck 6
+-defenseur|Éliminer le défenseur|6|Si une pièce tient tout, occupe-toi d’elle d’abord.
+@4r1k1/pb3pp1/1p1q1n1p/8/1P1B4/P2P1N1P/5PP1/R2Q2K1 b - - 0 24|b2d4|lttUDiI7#47
+>[f3d4] La question à se poser : « Je veux prendre là. Qui m’en empêche ? » Puis on prend celui-là.
++Bxf3 Qxf3 Qxd4|Le cavalier f3 disparaît, le fou d4 n’a plus de protecteur.
+@r1bb2r1/pp1n3k/3p2q1/1Q1Pp2p/1P2Pp2/PN3PpP/1B4P1/2R1R1NK w - - 4 27|g5d8|U1Vv1IPv/black#52
+?Rxc8 Rxc8 Qxd7+|Tu as les blancs. Ta dame veut prendre en d7.|Le fou c8 gardait d7. Une tour contre lui, puis {Qxd7+} avec échec.|Qui défend le cavalier d7 ?
+@5rk1/p1p3p1/2N4p/1pbPNr2/3B4/7P/5PP1/R5K1 b - - 4 29|c3d4|viLnOpbh#57
+?Bxd4 Nxd4 Rxe5|Tu as les noirs. La tour f5 aimerait prendre e5.|Le fou d4 défendait e5, et le cavalier c6 est obligé de reprendre : e5 se retrouve seul.|Prends d’abord ce qui protège e5.
+@6k1/p2bb1pp/4pn2/1B1pB3/N3p3/1P2P2P/P4PP1/6K1 w - - 2 26|c8d7|zJILFZWq/black#50
+?Bxf6 Bxf6 Bxd7|Tu as les blancs. Le fou d7 est attaqué. Qui le défend ?|Le cavalier f6 le protégeait. Tu l’échanges, puis tu prends.|Une pièce noire défend d7 depuis f6.
+!capturingDefender 6
+-deviation|La déviation|6|Forcer une pièce à quitter son poste, par un échec ou un cadeau qu’elle ne peut pas refuser.
+@8/2pb4/1p6/3p1k1p/P2P1Bp1/1P4K1/2P4P/8 b - - 1 34|d2f4|myaRqtFV#67
+?h4+ Kxh4 Kxf4|Tu as les noirs. Le roi blanc défend son fou f4.|Un pion offert avec échec, et le roi lâche le fou.|Chasse le roi avec un pion.
+@8/5BPb/8/8/5p2/2pk1K2/8/8 w - - 0 50|c4c3|DicJZro8/black#98
+?Bg6+ Bxg6 g8=Q|Tu as les blancs. Le fou h7 garde la case de promotion g8.|Il prend ton fou, il ne garde plus g8. Une nouvelle dame arrive.|Offre-lui quelque chose avec échec.
+@r1r5/4p2k/3q2pb/3Q4/p3P3/P7/KP6/7R w - - 2 32|f4d6|WYu3KA7C/black#62
+?Qf7+ Kh8 Rxh6#|Tu as les blancs. Le roi noir défend son fou h6. Pour combien de temps ?|L’échec pousse le roi dans le coin, où il ne défend plus h6. Et le fou, cloué par ta tour, ne pouvait pas s’interposer.|Un échec de dame avant de prendre en h6.
+@4Q3/5pp1/5P1k/p3p2p/4Bq2/P1P2P1K/6PP/3r4 w - - 1 36|h7h6|cFCNfiOd/black#70
+?Qh8+ Kg5 Qxg7#|Encore un mat en deux.|Le roi est attiré loin de g7, qui n’a plus de gardien.|Le pion f6 soutient une case très intéressante.
+!deflection 6
+-appat|L’appât|6|L’inverse de la déviation : on attire une pièce, souvent le roi, sur une case où il sera puni.
+@4R3/1pk1P1p1/2p3p1/8/1Pn2b2/p4r1P/P1P5/1K2B3 w - - 0 36|e5c4|0656rKgZ/black#70
+?Rc8+ Kxc8 e8=Q+|Tu as les blancs. Ton pion e7 est à une case de la promotion.|Le roi est attiré en c8 : ton pion se transforme avec échec.|Que se passe-t-il si le roi noir est en c8 au moment où tu fais dame ?
+@8/3P1pk1/5bpp/8/8/2p2QPP/q1B2PK1/8 w - - 6 37|a8a2|QZtvWBVv/black#72
+?Qxf6+ Kxf6 d8=Q+|Même histoire, avec la dame.|La dame se sacrifie et une autre naît avec échec, une pièce plus loin.|Le fou f6 garde d8. Et si le roi prenait sa place ?
+@2Q5/3N1ppk/7p/3p4/1P5q/p7/P1P3PP/4r1RK b - - 6 35|f1g1|B9MaRWZb#69
+?Rxg1+ Kxg1 Qe1#|Tu as les noirs. Deux coups, et c’est mat.|La tour attire le roi en g1, la dame entre en e1.|Dans le coin, le roi a très peu d’air.
+@8/p1Q2qkp/6p1/2p3P1/3p4/1P3p2/1PP1rP2/2K4R w - - 8 35|f5f7|rPq472oA/black#68
+?Rxh7+ Kxh7 Qxf7+|Tu as les blancs. Le roi noir protège sa dame f7. Vraiment ?|Le roi doit prendre en h7 et abandonne sa dame.|Un sacrifice de tour en h7.
+!attraction 6
+-enfermee|La pièce enfermée|6|Une pièce qui n’a plus de case est perdue, même si personne ne l’attaque encore.
+@3r1rk1/2q2ppp/ppB1p3/2p5/P7/3P1Q2/1PP2PPb/R3R2K w - - 2 19|a8d8|4U4xv22U/black#36
+>Avant d’attaquer une pièce, compte ses cases de fuite. Si elle n’en a aucune, prends ton temps : ferme d’abord la porte.
+?g3 Bxg3 fxg3|Tu as les blancs. Le fou h2 a pris un pion. Peut-il ressortir ?|Un petit coup de pion et le fou n’a plus aucune sortie.|Ferme la diagonale h2-b8.
+@8/8/8/8/2k2p1p/p2p1P1P/N7/2K5 b - - 2 51|d2c1|JPS6rtkk#101
+?Kb3 Kd2 Kxa2|Tu as les noirs. Le cavalier a2 est au bord, tout près de ton roi.|Au bord, un cavalier n’a que quelques cases. Ici, ton roi les contrôle toutes.|Rapproche ton roi.
+@rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3
+qDans ta londonienne, pourquoi joue-t-on souvent h3 après {...Nh5} ou {...Bg4} ?|Pour attaquer sur l’aile roi|*Pour laisser la case h2 au fou f4|Pour empêcher le roque noir|Sans case de repli, le fou f4 peut être échangé ou enfermé. h2 est sa maison de secours.
+!trappedPiece 6
+-intermediaire|Le coup intermédiaire|6|Avant de reprendre machinalement, demande-toi s’il y a mieux à faire d’abord.
+@4r1k1/pp2qppp/2p5/3N3P/3b2n1/1P2P3/1P1K2P1/R3R3 w - - 0 24|c5d4|KElX8Mzr/black#46
+>L’adversaire vient de prendre une pièce. Ton réflexe est de reprendre. Stop : as-tu un échec ou une menace plus forte ?
+?Nxe7+ Rxe7 exd4|Tu as les blancs. Ta dame vient d’être prise en d4.|Tu prends d’abord la dame avec échec, et tu reprends ensuite. Rien ne s’est envolé.|Ton cavalier d5 a un échec.
+@4Rr1k/1p4p1/1pp5/3p1P2/5r2/1P4q1/PP5P/1K2R3 w - - 0 29|h4g3|P8rbWnzj/black#56
+?Rxf8+ Kh7 hxg3|Même chose avec les tours.|L’échec d’abord, la dame ensuite. Dans l’autre ordre, il aurait gardé sa tour.|Commence par la dernière rangée.
+@5b1r/2QnkNpp/3p4/3Pp3/1q2P3/8/5PPP/2N2K1R b - - 0 24|g5f7|zymmnGfD#47
+?Qb5+ Kg1 Kxf7|Tu as les noirs. Le cavalier f7 vient de prendre. Ne reprends pas tout de suite.|L’échec met ta dame à l’abri, puis tu reprends tranquillement.|Où sont ta dame et la dame blanche ?
+!intermezzo 6
+=mat|Mater|Connaître les dessins de mat, c’est savoir où regarder quand le roi adverse manque d’air.
+-couloir|Le mat du couloir|6|Un roi enfermé derrière ses propres pions, et une tour qui arrive au fond.
+@7k/ppb1q1pp/8/4p3/1PB1P2P/P4QPK/8/2rq1R2 w - - 0 35|d2d1q|OgJOWbrn/black#68
+>Dès qu’un roi n’a pas de case de fuite, compte qui contrôle la dernière rangée. Souvent, une seule pièce la garde.
+?Qf8+ Qxf8 Rxf8#|Tu as les blancs. Une seule pièce garde f8.|La dame attire la dame adverse, la tour termine.|Sacrifie ta dame au bon endroit.
+@r4rk1/1p1Q2pp/1pp1p1n1/8/2P1Bn2/8/PP4PP/R1B2RK1 b - - 0 17|d1d7|9MUeJvEp#33
+?Ne2+ Kh1 Rxf1#|Tu as les noirs. Le roi blanc a encore une case. Occupe-toi de lui d’abord.|L’échec du cavalier pousse le roi dans le coin et découvre ta tour f8.|Ton cavalier f4 cache ta tour f8.
+@5rk1/1Q3Rp1/4p2p/p3P3/2q5/8/P5PP/5R1K b - - 0 29|f3f7|f6p1f8kq#57
+?Qxf1+ Rxf1 Rxf1#|Tu as les noirs. Ta dame regarde f1. Ta tour aussi, à travers la tour f7.|La tour f7 est obligée de reprendre en f1, et la tienne passe derrière elle. C’est un rayon X.|Que se passe-t-il si la tour f7 doit quitter la colonne ?
+@2r3k1/5ppp/p7/1p6/8/1P2B3/P4PPP/2R3K1 b - - 0 1
+qTu as les noirs et la tour c1 attaque la tienne. Quel petit coup, joué plus tôt, aurait évité tout danger au fond ?|...f5|*...h6|...a5|{...h6} donne une fenêtre au roi. Joue ce genre de coup quand rien ne presse, pas quand il est trop tard.
+!backRankMate 6
+-etouffe|Le mat à l’étouffée|5|Le roi est entouré de ses propres pièces. Un cavalier suffit.
+@rq4rk/pb1p2pp/1p1N3N/8/8/P7/1P3PPP/2R2RK1 w - - 0 24|f8g8|96x3BjuB/black#46
+?Nhf7#|Tu as les blancs. Le roi h8 ne peut aller nulle part.|Un cavalier, et aucune pièce noire ne peut le prendre.|Quelle case donne échec à h8 ?
+@6k1/1p3p1p/p2P2p1/2pP4/3b4/1Q1Bq2n/PP4PP/4RR1K b - - 2 27|g1h1|gi1JmfUT#53
+?Qg1+ Rxg1 Nf2#|Tu as les noirs. La case g1 est encore libre pour le roi. Fais-la boucher.|La tour est obligée de prendre en g1 et enferme son propre roi.|Offre ta dame juste à côté du roi.
+@1n1k3r/6Qp/pq2p3/1p6/8/PB6/1P3nPP/R4RK1 b - - 2 20|h1g1|7wZlq0FY#39
+?Nh3+ Kh1 Qg1+ Rxg1 Nf2#|Tu as les noirs. Le classique complet, avec l’échec double.|{Nh3+}, {Qg1+}, {Nf2#}. Cette suite revient depuis cinq siècles : apprends-la par cœur.|Le cavalier recule en donnant échec avec la dame.
+!smotheredMate 5
+-tourcav|Tour et cavalier|6|Deux pièces qui s’entendent bien : le cavalier prend les cases de fuite, la tour mate au bord.
+@5bk1/3R3p/4n1p1/5p2/6N1/7P/5KP1/2r5 w - - 0 43|f6f5|LrDzsdut/black#84
+?Nf6+ Kh8 Rxh7#|Tu as les blancs. Un échec, puis mat.|En f6, le cavalier garde g8 et soutient la tour en h7. C’est le mat des Arabes.|La tour voudrait prendre h7 avec un soutien.
+@1r6/7p/p2bN1pk/1p1b4/1P6/P4R2/N5PP/7K w - - 0 34|b7d5|SVE7e9k8/black#66
+?Rh3#|Tu as les blancs. Le roi est sur la colonne h. Où est ta tour ?|Le cavalier e6 garde g5 et g7 : le roi n’a plus rien.|Un échec sur la colonne h.
+@5r1k/1b2Nppp/pq2p3/1pb1P3/5P2/1B1Q1R2/PP4PP/7K w - - 4 23|e3c5|e07hBsNt/black#44
+?Qxh7+ Kxh7 Rh3#|Même dessin, mais il faut d’abord ouvrir la porte.|La dame prend h7, le roi reprend, et la tour mate sur la colonne h. Le cavalier e7 garde g8 et g6.|Que se passe-t-il si la colonne h s’ouvre ?
+!mateIn2,smotheredMate,backRankMate 5
+-h7|Le sacrifice en h7|8|Le plus célèbre des sacrifices. Il est taillé pour ta londonienne : ton fou d3 regarde h7 toute la partie.
+@r1bq1rk1/pp1n1ppp/2n1p3/3pP3/2pP4/P1PB1N2/2PB1PPP/1R1QK2R w K - 0 11|c5c4|ss7bXjV8/black#20
+>[d3h7 f3g5 d1h5] Trois conditions à vérifier avant de se lancer :\n1. Ton fou peut prendre h7 et ton cavalier peut venir en g5.\n2. Ta dame peut rejoindre la colonne h.\n3. Aucun cavalier noir en f6 ou en f8 pour défendre h7.
++Bxh7+ Kxh7 Ng5+ Kg8 Qh5|Le roi est revenu en g8 et ta dame menace mat en h7. Le cavalier d7 est bloqué : la case f6 est contrôlée par ton pion e5.
+@r1bq1rk1/pp1n1pp1/2n1p3/3pP1NQ/2pP4/P1P5/2PB1PPP/1R2K2R b K - 1 13
+>La seule défense est de libérer f8 pour le roi avec {...Re8}. Voyons la suite.
+@r1bqr1k1/pp1n1pp1/2n1p3/3pP1NQ/2pP4/P1P5/2PB1PPP/1R2K2R w K - 2 14
+?Qxf7+ Kh8 Qh5+ Kg8 Qh7+ Kf8 Qh8+ Ke7 Qxg7#|À toi, avec les blancs, jusqu’au mat.|Tu ramasses f7 en passant, tu reviens en h5, et la dame chasse le roi jusqu’en e7.|Commence par prendre le pion que la tour ne garde plus.
+@r2q1rk1/1b3ppp/p3p3/1pbnP3/8/3B1N2/PP3PPP/R1BQ1RK1 w - - 2 15|e8g8|unhfLOnp/black#28
+?Bxh7+ Kxh7 Ng5+ Qxg5 Bxg5|Une vraie partie. Ici les noirs ont une meilleure défense, mais le sacrifice gagne quand même.|Ils doivent rendre la dame pour arrêter l’attaque.|Le premier coup, tu le connais.
+qLe roi peut aussi sortir en g6 après {Ng5+}. Quel coup poursuit en général l’attaque ?|Rendre le cavalier|*Amener la dame, souvent en g4 ou en d3|Roquer|Le roi est à découvert : il faut plus d’attaquants, vite. Si ta dame ne peut pas rejoindre l’attaque, le sacrifice est probablement faux.
+!kingsideAttack,sacrifice 6
+-centre|Le roi resté au centre|6|Tant qu’un roi n’a pas roqué, f7 et la colonne e sont ses points faibles.
+@r1b1kb1r/p1qnpppp/2p5/6N1/1p1P1p2/1BN5/PPP2PPP/R3K2R w KQkq - 0 12|e5f4|qRTfKDif/black#22
+?Bxf7+ Kd8 Ne6#|Tu as les blancs. Deux pièces regardent f7.|Le fou prend, le cavalier ferme la porte en e6.|Commence par l’échec.
+@r1b1k1nr/1ppp1ppp/2n5/7Q/2B1P3/1pP1P3/P2NK1PP/7q w kq - 0 14|a1h1|yK3xiV9t/black#26
+?Qxf7+ Kd8 Qf8#|Tu as les blancs. Ta tour vient d’être prise. Est-ce grave ?|Un mat vaut plus que n’importe quelle pièce. Regarde toujours les échecs avant de t’inquiéter.|Fou et dame visent la même case.
+@r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5
+qPourquoi les bons joueurs roquent-ils presque toujours avant le dixième coup ?|Parce que c’est obligatoire|*Pour mettre le roi à l’abri et relier les tours|Pour gagner un pion|Un seul coup règle deux problèmes. Si l’adversaire tarde à roquer, ouvre le centre.
+!attackingF2F7,mateIn2 5
+-ligne|Dégager la ligne de la dame|6|Ta dame voit déjà la case de mat. Il ne reste qu’à pousser ce qui la gêne.
+@r1bq1rk1/1p1p1pp1/p7/6Np/4Nn2/3Q4/PP4PP/R3R1K1 w - - 0 18|g6f4|HZo1MZlo/black#34
+?Nf6+ Qxf6 Qh7#|Tu as les blancs. Un cavalier de trop entre d3 et h7.|Il part avec échec, donc les noirs n’ont pas le temps de défendre h7.|Fais partir le cavalier e4 avec échec.
+@r2q1r2/1bp1n2k/p2pB1pp/1pn5/3B4/2PQ1N2/P1P2PPP/R3R1K1 w - - 3 18|e4c5|4GZfnX1M/black#34
+?Ng5+ hxg5 Qh3#|Tu as les blancs. Cette fois, c’est la troisième rangée qu’il faut ouvrir.|Le cavalier f3 s’en va avec échec, la dame arrive en h3.|Ta dame d3 rêve de h3.
+!mateIn2,clearance 6
+=gagner|Gagner les parties gagnées|Être devant ne suffit pas. Il faut une technique pour ne plus laisser échapper le point.
+-echanger|Simplifier|7|Quand tu as une pièce de plus, chaque échange rapproche de la victoire.
+@3r2k1/pp3pp1/7p/8/8/1P2BP2/P4KPP/3R4 w - - 0 1
+>Tu as les blancs et un fou de plus. La règle est simple : échange les pièces, garde les pions.\nMoins il y a de pièces, plus ton avantage pèse lourd et moins l’adversaire peut te surprendre.
+~Rxd8+|Applique la règle.|Sans les tours, ton fou et ton roi sont à deux contre son roi. Il n’a plus rien pour te menacer.|Les tours se regardent sur la colonne d.
+@2r3k1/pp3pp1/7p/8/3P4/1P3N2/P4PPP/2R3K1 w - - 0 1
+~Rxc8+|Encore une fois, avec un cavalier de plus.|Le pion d devient une future dame, et rien ne peut l’inquiéter.|Même réflexe.
+qTu as un pion de MOINS dans une finale difficile. Que faut-il échanger ?|Les pièces|*Les pions|Rien du tout|C’est l’inverse. Celui qui est derrière échange les pions : s’il n’en reste plus, l’autre ne peut souvent plus gagner.
+@3r2k1/p4pp1/1p5p/8/8/1P3P2/P1P2KPP/3R4 w - - 0 1
+pwin|Termine le travail. Tu as les blancs et un pion de plus. Échange, avance ton roi, puis fais une dame.
+-contrejeu|Tuer le contre-jeu|7|Les parties gagnées se perdent presque toujours de la même façon : on attaque, et on oublie son propre roi.
+@5r1k/6pp/8/1Q6/P2N3q/2P5/1P4PP/R6K w - - 0 30
+qTu as les blancs et un cavalier de plus. Tu veux activer ta tour avec {Re1}. Est-ce sûr ?|Oui, elle prend la colonne ouverte|*Non|{Qxe1+} : la tour est prise, et après {Qf1}, {Rxf1#}. Le roi en h1 n’a pas une seule case de fuite.
+~a5,Ne6,Qe2,Qd3|Trouve un coup qui garde tout sous contrôle.|Quand tu es très en avance, un coup solide vaut mieux qu’un coup brillant.|Ta tour a1 garde la première rangée. Ne la bouge pas.
+@2r3k1/5ppp/1p2r3/pPb4P/P3Pq2/2R2P2/2KN3P/5QR1 b - - 1 34
+qTu as les noirs et tu gagnes. La tour g1 est en prise. Tu la prends avec le fou ?|Oui, une tour est une tour|*Non, le fou est cloué à une tâche|Le fou cachait la colonne c. Dès qu’il part, {Rxc8+} et mat au fond. Dans la vraie partie, les noirs ont pris la tour.
+~Rd8|Joue mieux que lui.|La dernière rangée est gardée, et l’avantage reste.|Pense d’abord à ta dernière rangée.
+xBxg1|{Rxc8+} {Re8} {Rxe8#}.
+@2r3k1/1p3ppp/p1n5/2N2Q2/1P6/P5bP/6K1/2q5 b - - 1 31
+~Rd8,Re8,Ne7|Même histoire. Tu as une tour et un fou de plus, mais ta tour c8 est attaquée par la dame blanche. Garde tout.|La tour n’est plus en prise et tes menaces continuent.|La dame f5 regarde c8.
+xQf4|{Qxc8+} et mat au fond.
+!safe 6
+-finir|Finir sans pat|8|Dame ou tour seule : il y a une méthode, et elle marche à tous les coups.
+@7k/5Q2/8/6K1/8/8/8/8 w - - 0 1
+qTu as les blancs. Quel coup fait partie nulle immédiatement ?|{Qb7}|*{Kg6}|{Qd7}|Après {Kg6}, le roi noir n’a plus de case et n’est pas en échec : pat. Avant chaque coup, vérifie que le roi seul peut bouger.
+~Qb7,Qc7,Qa7,Qd7,Qe7|Joue un coup qui lui laisse de l’air et prépare le mat.|La dame garde la septième rangée de loin. Ton roi vient en g6, et c’est mat au coup suivant.|Reste sur la septième rangée, mais plus loin.
+@8/8/8/3k4/8/8/8/R3K3 w - - 0 1
+>Avec la tour, la méthode tient en trois idées :\n1. Ta tour coupe le roi sur une rangée.\n2. Ton roi vient se placer en face du sien.\n3. Quand les rois sont face à face, un échec de la tour le fait reculer d’une rangée.
+@8/8/4k3/8/4K3/8/8/R7 w - - 0 1
+?Ra6+|Les rois sont face à face. Que faire ?|Il recule d’une rangée. Tu recommences jusqu’au bord.|Un échec sur la rangée du roi.
+@8/8/8/3k4/8/8/8/R3K3 w - - 0 1
+pmate|À toi : mate avec la tour. Si ta tour est attaquée, éloigne-la de l’autre côté.
+-convertir|Convertis contre l’ordinateur|12|Deux positions gagnantes, un adversaire qui résiste. Va jusqu’au bout.
+@r4rk1/pp3ppp/2p2q2/8/8/2NQ4/PPP2PPP/R4RK1 w - - 0 1
+>Tu as un cavalier de plus. Un plan simple : occupe les colonnes ouvertes avec tes tours, propose l’échange des dames, et ne laisse aucune pièce en l’air.
+pwin|Tu as les blancs. Gagne cette position.
+@r3r1k1/pp3ppp/2p5/8/8/1BP5/PP3PPP/R3R1K1 b - - 0 1
+qEt si tu étais de l’autre côté, avec une pièce de moins ?|J’abandonne|*Je garde les pièces et je cherche des problèmes à poser|J’échange les tours|Celui qui est derrière évite les échanges de pièces et complique. Tu as déjà sauvé des parties comme ça.
+@w:r3r1k1/pp3ppp/2p5/8/8/1BP5/PP3PPP/R3R1K1 w - - 0 1
+pwin|Tu as les blancs et un fou de plus. Même objectif.
+=plan|Trouver un plan|Pas de tactique en vue ? C’est là que tu perds le fil. Voici quoi faire quand il ne se passe rien.
+-trois|Trois questions pour un plan|6|Le roi, la pire pièce, la cible. Dans cet ordre.
+@r1bq1rk1/ppp2ppp/2np1n2/4p3/2B1P3/2NPBP2/PPPQ2PP/2KR3R w - - 0 1
+>Quand il n’y a rien à prendre et rien à défendre, pose trois questions :\n1. Quel roi est le moins bien protégé ?\n2. Quelle est ma pire pièce ?\n3. Quel est le pion ou la case la plus faible chez lui ?
+qTu as les blancs. Les rois sont sur des ailes opposées. Où attaquer ?|Au centre, avec toutes les pièces|*Sur l’aile roi, en poussant les pions|Sur l’aile dame, devant ton roi|Roques opposés : chacun court vers le roi de l’autre. Tes pions g et h ne protègent plus ton roi, ils peuvent foncer.
+~g4,h4|Lance l’attaque.|Chaque coup gagné compte. Dans ce type de position, la vitesse passe avant le matériel.|Un pion de l’aile roi peut avancer.
+!kingsideAttack 4
+-pire|Améliorer sa pire pièce|6|Le plan le plus simple du monde, et l’un des meilleurs.
+@r1bq1rk1/pp1n1ppp/2pbpn2/3p4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 1
+cc1|Tu as les blancs. Clique sur ta pire pièce.|Le fou c1 est enfermé derrière e3 et d2. C’est pour ça que dans ta londonienne, il sort en f4 AVANT e3.
+~e4,Re1|Il est déjà trop tard pour f4. Quel coup lui ouvre quand même la porte ?|{e4} ouvre la diagonale c1-h6 et prend de la place au centre. {Re1} prépare la même poussée.|Un pion bloque sa diagonale.
+@r1b2rk1/pp1n1ppp/4p3/2ppP3/3P4/2PB1N2/PP3PPP/R3R1K1 b - - 0 1
+cc8|Maintenant avec les noirs. Ta pire pièce ?|Le fou c8 est derrière ses propres pions e6 et d5. Il faut le sortir de là ou l’échanger.
+~b6|Prépare sa sortie.|Le fou va en a6 pour s’échanger contre le bon fou blanc de d3. Un mauvais fou contre un bon : excellente affaire.|Il peut sortir par b7 ou a6.
+qDans ta Caro-Kann, pourquoi joue-t-on {...Bf5} avant ...e6 ?|Pour attaquer e4|*Pour que le fou ne reste pas enfermé|Pour roquer plus vite|Même règle des deux côtés de l’échiquier : le fou d’abord, la chaîne de pions ensuite.
+-avantposte|L’avant-poste|6|Une case qu’aucun pion adverse ne peut plus attaquer. Installe-toi.
+@r2q1rk1/pp2bppp/2npb3/4p3/4P3/2N1BN2/PPP2PPP/R2Q1RK1 w - - 0 1
+cd5|Tu as les blancs. Clique sur la case du centre qu’aucun pion noir ne pourra jamais contrôler.|Les noirs n’ont plus de pion c, et leur pion e est déjà passé devant. d5 est un trou, et ton cavalier est à un saut.
+~Nd5|Occupe-la.|Un cavalier au centre, soutenu par un pion et impossible à chasser par un pion, vaut souvent plus qu’un fou.|Le cavalier c3.
+@r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ - 0 1
+~Ne5|Ta londonienne. Où ton cavalier f3 serait-il au mieux ?|En e5, il est soutenu par d4 et par ton fou f4. C’est le plan numéro un de la londonienne.|Une case centrale soutenue par d4.
+-colonnes|Colonnes ouvertes et septième rangée|6|Une tour derrière ses pions ne sert à rien. Une tour en septième rangée vaut presque une pièce de plus.
+@r4rk1/pp3ppp/2p1p3/8/8/1P2P3/P1P2PPP/R4RK1 w - - 0 1
+~Rad1,Rfd1|Tu as les blancs. Une seule colonne est entièrement ouverte. Prends-la avant lui.|Celui qui occupe la colonne ouverte en premier décide souvent de la suite.|La colonne d.
+@r5k1/pp3ppp/2p1p3/8/8/1P2P3/P1PR1PPP/6K1 w - - 0 1
+~Rd7|Les noirs n’ont pas réagi. Où va ta tour ?|En septième rangée, elle attaque b7 et f7 en même temps. Sa tour est condamnée à défendre.|Le plus loin possible sur la colonne.
+qTu as deux tours et une seule colonne ouverte. Que faire ?|En laisser une au coin pour défendre|*Les doubler sur la colonne|En échanger une tout de suite|Doublées, elles se protègent et l’une peut entrer en septième sans risque.
+!rookEndgame 5
+-fous|Bon fou, mauvais fou|5|Regarde la couleur de tes pions avant d’échanger tes fous.
+@r1b2rk1/pp1n1ppp/4p3/2ppP3/3P4/2PB1N2/PP3PPP/R3R1K1 w - - 0 1
+>Un fou est mauvais quand tes propres pions sont sur sa couleur : ils lui barrent la route. Il est bon quand tes pions sont sur l’autre couleur.
+qTu as les blancs. Les noirs veulent échanger leur fou c8 contre ton fou d3. Tu acceptes ?|Oui, un fou vaut un fou|*Non, le mien est meilleur|Tes pions centraux sont sur cases noires, ton fou de cases blanches est libre et vise h7. Le sien est bloqué par e6 et d5. Garde le tien.
+qEt dans une finale où il te reste ce bon fou contre un mauvais fou, que faire de tes pions ?|Les mettre sur la couleur de ton fou|*Les laisser sur l’autre couleur|Les échanger tous|Ainsi ton fou attaque ses pions, et ses pions restent la cible de ton fou.
+-isole|Le pion isolé|6|Un pion sans voisin ne peut être défendu que par des pièces. C’est une cible, à condition de s’y prendre dans l’ordre.
+@r2q1rk1/pp2bppp/2n1bn2/3p4/8/1NN1P3/PP2BPPP/R1BQ1RK1 w - - 0 1
+cd4|Tu as les blancs. Le pion d5 est isolé. Clique sur la case qui le bloque.|Étape 1 : bloquer. Un pion arrêté est un pion qu’on peut attaquer.
+~Nd4|Installe la meilleure pièce pour ça.|Le cavalier est le bloqueur idéal : il continue d’agir par-dessus les pions.|Ton cavalier b3.
+qÉtape 2 : contre un pion isolé, quels échanges cherches-tu ?|*Les pièces légères|Les pions de l’aile roi|Aucun|Moins il y a de pièces, moins il a d’attaque, et plus le pion est faible. Ensuite tes tours l’attaquent sur la colonne.
+@3r2k1/pp3ppp/2n5/3p4/8/2N1P3/PP3PPP/3R2K1 w - - 0 1
+~Rxd5,Nxd5|Étape 3 : récolte.|Bloquer, échanger, attaquer. Dans cet ordre, le pion finit par tomber.|Compte attaquants et défenseurs.
+-leviers|Les leviers de pions|6|Quand tout est bloqué, c’est un pion qui ouvre le jeu. Il faut savoir lequel.
+@r1bq1rk1/pp1n1ppp/2pbpn2/3p4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 1
+>Un levier, c’est un pion qui va au contact d’un pion adverse pour ouvrir des lignes. Dans chaque structure, il y en a un ou deux à connaître. Dans la tienne : e4 avec les blancs, ...c5 avec les noirs.
+~e4|Joue le levier des blancs.|Tes pièces se réveillent toutes en même temps : le fou c1, la dame, la tour f1.|Le pion e3.
+@r2q1rk1/pp1nbppp/2p1pn2/3p4/3P1B2/2PQPN2/PP1N1PPP/R4RK1 b - - 0 1
+~c5|Avec les noirs, dans ta slave. Quel pion remet en question le centre blanc ?|...c5 attaque d4 et ouvre la colonne c pour ta tour. Si tu ne le joues jamais, tu te retrouves sans plan.|Le pion c6 a déjà fait son travail de soutien.
+qQuand vaut-il mieux attendre avant de jouer un levier ?|*Quand l’adversaire est mieux développé que toi|Quand ton roi a roqué|Quand tes tours sont prêtes|Ouvrir les lignes aide le camp qui a le plus de pièces en jeu. Développe d’abord, ouvre ensuite.
+-attaquer|Attaquer un roi roqué|7|Compte tes attaquants. À moins de trois, ramènes-en un de plus avant de sacrifier.
+@rnb2rk1/pp3ppp/4pn2/3pN3/3q1P2/3B4/PP1Q1PPP/RN2K2R w KQ - 0 11|b6d4|mm569xuZ/black#20
+>[d3h7 e5f7 d2d4] Une attaque marche quand tu as plus d’attaquants près du roi qu’il n’a de défenseurs. La dame, un fou sur la diagonale et un cavalier en e5 ou g5 : c’est le trio de base.
+qTu as une dame et un fou qui visent h7. Le cavalier f6 défend. Que faire en premier ?|Sacrifier le fou en h7|*Éliminer ou chasser le cavalier f6|Échanger les dames|Le cavalier f6 est le meilleur gardien d’un petit roque. Sans lui, h7 tombe tout seul.
+@r2q1rk1/1b3ppp/p3p3/1pbnP3/8/3B1N2/PP3PPP/R1BQ1RK1 w - - 2 15|e8g8|unhfLOnp/black#28
+?Bxh7+ Kxh7 Ng5+ Qxg5 Bxg5|Trois attaquants, aucun cavalier en f6. Tu connais la suite.|Les conditions sont réunies : le sacrifice est un calcul, pas un pari.|h7.
+!kingsideAttack,exposedKing 6
+=finales|Les finales utiles|Neuf positions à connaître. Elles reviennent tout le temps, et elles changent un demi-point.
+-roi|Le roi est une pièce|5|Quand les dames ont disparu, ton roi doit sortir. Tout de suite.
+@8/pp3ppk/7p/8/8/1P4P1/P4PKP/8 w - - 0 1
+~Kf3|Tu as les blancs, matériel égal. Quel est le coup le plus utile ?|Ton roi arrive au centre avant le sien. Cette seule avance donne déjà un vrai avantage.|Pas un coup de pion.
+>[f3e4 e4d5] La suite est simple : le roi va en e4, puis d5, et attaque les pions de l’aile dame. En finale, un roi actif vaut à peu près une pièce légère.
+!pawnEndgame 5
+-carre|Le carré du pion|5|Savoir en une seconde si ton roi rattrape un pion.
+@8/8/8/8/P4k2/8/8/7K b - - 0 1
+>[a4a8 a8e8 e8e4 e4a4] Trace un carré entre le pion et la dernière rangée. Si ton roi peut y entrer à son tour, il rattrape le pion. Sinon, c’est perdu.
+?Ke5/Ke4|Tu as les noirs. Entre dans le carré.|Tu es dedans : le pion ne passera pas.|Le carré va de la colonne a à la colonne e.
+@8/8/8/8/P5k1/8/8/7K b - - 0 1
+qTon roi est maintenant en g4, à toi de jouer. Tu rattrapes le pion ?|Oui|*Non|Il te manque une colonne. Inutile de courir : cherche autre chose, ou évite d’arriver ici.
+@7K/8/k1P5/7p/8/8/8/8 w - - 0 1
+?Kg7 h4 Kf6 Kb6 Ke5|Le petit miracle de Réti (1921). Tu as les blancs, tout semble perdu. Fais nulle.|Le roi poursuit deux buts en même temps : rattraper le pion h et soutenir le pion c. En diagonale, il gagne un temps.|Avance en diagonale, vers les deux pions à la fois.
+-opposition|L’opposition|7|Deux rois face à face, une case entre eux : celui qui doit jouer recule.
+@8/3k4/8/8/3KP3/8/8/8 w - - 0 1
+>Prendre l’opposition, c’est mettre ton roi en face du sien, avec une seule case entre les deux, quand c’est à LUI de jouer.
+?Kd5|Un seul coup gagne.|Son roi doit s’écarter et le tien passe devant. Tous les autres coups font nulle.|Mets-toi en face de lui.
+@8/4k3/8/8/3KP3/8/8/8 w - - 0 1
+?Ke5|Et ici ?|Même règle, une colonne plus loin.|Où est son roi ?
+@8/4k3/4P3/3K4/8/8/8/8 b - - 0 1
+?Ke8|Maintenant tu défends, avec les noirs. Un seul coup fait nulle.|Recule toujours tout droit, sur la colonne du pion. Quand son roi avancera, tu prendras l’opposition.|Reste sur la même colonne que le pion.
+@4k3/8/3KP3/8/8/8/8/8 w - - 0 1
+?e7 Kf7 Kd7|Tu as les blancs. Le pion arrive en septième sans donner échec : est-ce gagné ?|Oui. La règle à retenir : en septième sans échec, tu gagnes. Avec échec, c’est nulle.|Pousse et vois où son roi doit aller.
+!pawnEndgame 5
+-cles|Les cases clés|8|Trois cases devant ton pion. Si ton roi en atteint une, tu gagnes.
+@4k3/8/8/8/8/4K3/4P3/8 w - - 0 1
+cd4,e4,f4|Pour un pion encore dans son camp, les cases clés sont deux rangées devant lui. Clique sur les trois cases clés du pion e2.|Ton roi doit donc passer DEVANT le pion, pas rester derrière.
+qQuelle est l’erreur la plus fréquente dans cette finale ?|Avancer le roi trop loin|*Pousser le pion trop tôt|Donner trop d’échecs|Le pion est ta réserve de temps. Garde-le en arrière jusqu’à ce que ton roi ait gagné la place.
+ppromo|À toi, avec les blancs : fais une dame contre l’ordinateur.
+-eloigne|Le pion passé éloigné|7|Il attire le roi adverse d’un côté pendant que tu manges de l’autre.
+@8/5kpp/8/8/P4K2/8/6PP/8 w - - 0 1
+>[a4a8] Ton pion a est loin de tout. Le roi noir devra aller le chercher, et pendant ce temps le tien ira prendre g7 et h7.
+qÀ quoi sert vraiment le pion a ?|À faire une dame à tout prix|*À occuper le roi adverse|À défendre ton roi|C’est un appât. S’il passe, tant mieux. Sinon, il a acheté du temps à ton roi.
+pwin|Tu as les blancs. Gagne la partie.
+-percee|La percée|4|Trois pions contre trois, et pourtant l’un d’eux va passer.
+@6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1
+?b6 axb6 c6 bxc6 a6|Tu as les blancs. Les rois sont trop loin. Trouve le sacrifice.|Tu en donnes deux, le troisième est imbattable.|Commence par le pion du milieu.
+@6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1
+?b6 cxb6 a6 bxa6 c6|Et s’il prend de l’autre côté ?|Le même principe en miroir : toujours pousser le pion du côté opposé à la prise.|Même premier coup, puis change de côté.
+-tours|Les tours et les pions passés|6|La place d’une tour est derrière le pion passé. Le tien, comme le sien.
+@8/5pk1/6p1/P7/8/6P1/1r3PK1/3R4 w - - 0 1
+~Ra1|Tu as les blancs et un pion passé. Où va la tour ?|Derrière lui, elle gagne une case à chaque fois qu’il avance. La tour noire, elle, sera coincée devant.|Derrière le pion a.
+xa6|Trop tôt : {Ra2} et c’est la tour noire qui se place derrière. Presque tout ton avantage a disparu.
+@4r3/5pk1/6p1/p7/8/6P1/5PK1/1R6 w - - 0 1
+~Ra1|Cette fois, c’est lui qui a le pion passé. Tu défends.|Derrière son pion, ta tour l’attaque sans arrêt et sa tour doit rester devant.|Même règle.
+!rookEndgame 6
+-philidor|La défense de Philidor|8|La nulle la plus utile des échecs : tour contre tour et pion.
+@4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1
+>[a6h6] Tu as les noirs et un pion de moins. Deux étapes :\n1. Ta tour reste sur la sixième rangée : son roi ne peut pas avancer.\n2. Quand il pousse le pion en sixième, ta tour file tout en bas et donne des échecs par-derrière.
+@4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1
+~Ra1,Ra2,Ra3,Ra4,Ra5+|Il vient de pousser le pion. Étape 2.|Plus aucun abri pour son roi : le pion était son seul parapluie, et il est trop haut.|Ta tour doit s’éloigner le plus possible.
+@4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1
+pdraw|Tu as les noirs. Tiens la nulle pendant 15 coups.
+-lucena|Le pont de Lucena|8|La victoire la plus utile des échecs. Elle se joue en construisant un pont.
+@1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
+>Tu as les blancs. Ton pion est à une case de la promotion, mais ton roi bouche le passage. S’il sort, il prend des échecs sans fin. Il lui faut un abri : ta tour.
+?Rd1+ Ke7 Rd4 Ra1 Kc7 Rc1+ Kb6 Rb1+ Kc6 Rc1+ Kb5 Rb1+ Rb4|D’abord un échec pour éloigner son roi, puis la tour en quatrième rangée.|Ta tour s’interpose, les échecs s’arrêtent, le pion passe. C’est le pont.|Échec sur la colonne d, puis tour en d4.
+-damepion|Dame contre pion|8|Il va faire une dame au prochain coup. Tu as le temps de l’en empêcher.
+@8/8/8/2K5/7Q/8/3pk3/8 w - - 0 1
+>La méthode : donne des échecs jusqu’à ce que son roi soit obligé de se mettre DEVANT son pion. À ce moment, il ne menace plus rien, et ton roi avance d’une case. Recommence.
+qContre quels pions cette méthode ne suffit-elle pas toujours ?|Les pions du centre|*Les pions des colonnes a, c, f et h|Tous|Dans les coins, le roi noir se sert du pat pour sauver la nulle, sauf si ton roi est déjà tout près.
+pwin|Tu as les blancs. Arrête le pion et gagne.
+=methode|S’entraîner mieux|Comment jouer, analyser et réviser pour que tout ce travail se voie dans ton classement.
+-pendule|Gérer sa pendule|4|Le temps se dépense sur les coups qui comptent, pas sur tous.
+@r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ - 0 1
+>Une règle simple en 10 minutes :\nOuverture que tu connais : joue vite.\nAprès : 10 secondes par coup normal, 45 secondes quand il y a une prise, un échec ou une menace.\nGarde 2 minutes pour la finale.
+qQuand faut-il absolument s’arrêter et réfléchir ?|À chaque coup|*Quand l’adversaire crée un contact ou une menace|Seulement quand tu es perdu|Les parties basculent sur deux ou trois coups. Ce sont ceux où des pièces se touchent.
+qPour progresser, quelle cadence privilégier ?|Bullet, pour jouer beaucoup|*10 minutes ou plus|3 minutes|En 3 minutes, tu répètes tes réflexes. En 10 minutes ou plus, tu as le temps d’appliquer la routine et d’en créer de nouveaux.
+-analyser|Analyser sa partie en cinq minutes|4|Une partie analysée vaut trois parties jouées.
+@r2qk2r/pp1n1ppp/2pbpnb1/3p4/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQkq - 0 1
+>Dans « Mes parties », ouvre ta dernière partie et fais trois choses :\n1. Trouve le coup où tout a basculé.\n2. Demande-toi laquelle des trois questions tu as oubliée.\n3. Refais ce coup, sans regarder la réponse.
+qQuelles parties faut-il analyser en priorité ?|Les victoires|*Les défaites et les gains gâchés|Les plus courtes|C’est là que se cachent tes habitudes à corriger. L’app les transforme ensuite en exercices dans « Tes erreurs ».
+qCombien de temps par jour pour progresser sans se lasser ?|Deux heures le dimanche|*15 à 20 minutes, presque tous les jours|Le plus possible|La mémoire aime les petites doses répétées. La séance du jour est prévue pour ça.

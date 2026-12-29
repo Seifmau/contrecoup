@@ -1,0 +1,40 @@
+=gagner|Gagner les parties gagnées¦Winning won games|Être devant ne suffit pas. Il faut une technique pour ne plus laisser échapper le point.¦Being ahead is not enough. You need a technique so the point stops slipping away.
+-echanger|Simplifier¦Simplify|7|Quand tu as une pièce de plus, chaque échange rapproche de la victoire.¦When you are a piece up, every trade brings you closer to winning.
+@3r2k1/pp3pp1/7p/8/8/1P2BP2/P4KPP/3R4 w - - 0 1
+>Tu as les blancs et un fou de plus. La règle est simple : échange les pièces, garde les pions.\nMoins il y a de pièces, plus ton avantage pèse lourd et moins l’adversaire peut te surprendre.¦You have White and an extra bishop. The rule is simple: trade pieces, keep pawns.\nThe fewer pieces there are, the more your advantage weighs and the less your opponent can surprise you.
+~Rxd8+|Applique la règle.¦Apply the rule.|Sans les tours, ton fou et ton roi sont à deux contre son roi. Il n’a plus rien pour te menacer.¦Without rooks, your bishop and king are two against his king. He has nothing left to threaten you with.|Les tours se regardent sur la colonne d.¦The rooks face each other on the d-file.
+@2r3k1/pp3pp1/7p/8/3P4/1P3N2/P4PPP/2R3K1 w - - 0 1
+~Rxc8+|Encore une fois, avec un cavalier de plus.¦Once more, with an extra knight.|Le pion d devient une future dame, et rien ne peut l’inquiéter.¦The d-pawn becomes a future queen, and nothing can bother it.|Même réflexe.¦Same reflex.
+qTu as un pion de MOINS dans une finale difficile. Que faut-il échanger ?¦You are a pawn DOWN in a difficult endgame. What should you trade?|Les pièces¦Pieces|*Les pions¦Pawns|Rien du tout¦Nothing at all|C’est l’inverse. Celui qui est derrière échange les pions : s’il n’en reste plus, l’autre ne peut souvent plus gagner.¦It is the other way round. The side that is behind trades pawns: if none are left, the other side often cannot win.
+@3r2k1/p4pp1/1p5p/8/8/1P3P2/P1P2KPP/3R4 w - - 0 1
+pwin|Termine le travail. Tu as les blancs et un pion de plus. Échange, avance ton roi, puis fais une dame.¦Finish the job. You have White and an extra pawn. Trade, march your king, then make a queen.
+-contrejeu|Tuer le contre-jeu¦Kill the counterplay|7|Les parties gagnées se perdent presque toujours de la même façon : on attaque, et on oublie son propre roi.¦Won games are almost always lost the same way: you attack, and you forget your own king.
+@5r1k/6pp/8/1Q6/P2N3q/2P5/1P4PP/R6K w - - 0 30
+qTu as les blancs et un cavalier de plus. Tu veux activer ta tour avec {Re1}. Est-ce sûr ?¦You have White and an extra knight. You want to activate your rook with {Re1}. Is it safe?|Oui, elle prend la colonne ouverte¦Yes, it takes the open file|*Non¦No|{Qxe1+} : la tour est prise, et après {Qf1}, {Rxf1#}. Le roi en h1 n’a pas une seule case de fuite.¦{Qxe1+}: the rook is taken, and after {Qf1}, {Rxf1#}. The king on h1 does not have a single escape square.
+~a5,Ne6,Qe2,Qd3|Trouve un coup qui garde tout sous contrôle.¦Find a move that keeps everything under control.|Quand tu es très en avance, un coup solide vaut mieux qu’un coup brillant.¦When you are far ahead, a solid move beats a brilliant one.|Ta tour a1 garde la première rangée. Ne la bouge pas.¦Your a1 rook guards the first rank. Leave it there.
+@2r3k1/5ppp/1p2r3/pPb4P/P3Pq2/2R2P2/2KN3P/5QR1 b - - 1 34
+qTu as les noirs et tu gagnes. La tour g1 est en prise. Tu la prends avec le fou ?¦You have Black and you are winning. The g1 rook is hanging. Do you take it with the bishop?|Oui, une tour est une tour¦Yes, a rook is a rook|*Non, le fou est cloué à une tâche¦No, the bishop has a job to do|Le fou cachait la colonne c. Dès qu’il part, {Rxc8+} et mat au fond. Dans la vraie partie, les noirs ont pris la tour.¦The bishop was shielding the c-file. Once it leaves, {Rxc8+} and mate on the back rank. In the real game, Black took the rook.
+~Rd8|Joue mieux que lui.¦Play better than he did.|La dernière rangée est gardée, et l’avantage reste.¦The back rank is guarded, and the advantage remains.|Pense d’abord à ta dernière rangée.¦Think of your back rank first.
+xBxg1|{Rxc8+} {Re8} {Rxe8#}.¦{Rxc8+} {Re8} {Rxe8#}.
+@2r3k1/1p3ppp/p1n5/2N2Q2/1P6/P5bP/6K1/2q5 b - - 1 31
+~Rd8,Re8,Ne7|Même histoire. Tu as une tour et un fou de plus, mais ta tour c8 est attaquée par la dame blanche. Garde tout.¦Same story. You are a rook and a bishop up, but the white queen attacks your c8 rook. Keep everything.|La tour n’est plus en prise et tes menaces continuent.¦The rook is no longer hanging and your threats go on.|La dame f5 regarde c8.¦The f5 queen looks at c8.
+xQf4|{Qxc8+} et mat au fond.¦{Qxc8+} and mate on the back rank.
+!safe 6
+-finir|Finir sans pat¦Finish without stalemate|8|Dame ou tour seule : il y a une méthode, et elle marche à tous les coups.¦Queen or rook alone: there is a method, and it works every time.
+@7k/5Q2/8/6K1/8/8/8/8 w - - 0 1
+qTu as les blancs. Quel coup fait partie nulle immédiatement ?¦You have White. Which move is an immediate draw?|Qb7|*Kg6|Qd7|Après {Kg6}, le roi noir n’a plus de case et n’est pas en échec : pat. Avant chaque coup, vérifie que le roi seul peut bouger.¦After {Kg6}, the black king has no square and is not in check: stalemate. Before every move, check that the lone king can move.
+~Qb7,Qc7,Qa7,Qd7,Qe7|Joue un coup qui lui laisse de l’air et prépare le mat.¦Play a move that leaves him some air and prepares mate.|La dame garde la septième rangée de loin. Ton roi vient en g6, et c’est mat au coup suivant.¦The queen guards the seventh rank from afar. Your king comes to g6, and mate follows.|Reste sur la septième rangée, mais plus loin.¦Stay on the seventh rank, but further away.
+@8/8/8/3k4/8/8/8/R3K3 w - - 0 1
+>Avec la tour, la méthode tient en trois idées :\n1. Ta tour coupe le roi sur une rangée.\n2. Ton roi vient se placer en face du sien.\n3. Quand les rois sont face à face, un échec de la tour le fait reculer d’une rangée.¦With the rook, the method has three ideas:\n1. Your rook cuts the king off along a rank.\n2. Your king comes to stand opposite his.\n3. When the kings face each other, a rook check pushes him back one rank.
+@8/8/4k3/8/4K3/8/8/R7 w - - 0 1
+?Ra6+|Les rois sont face à face. Que faire ?¦The kings face each other. What now?|Il recule d’une rangée. Tu recommences jusqu’au bord.¦He drops back one rank. Repeat until the edge.|Un échec sur la rangée du roi.¦A check along the king’s rank.
+@8/8/8/3k4/8/8/8/R3K3 w - - 0 1
+pmate|À toi : mate avec la tour. Si ta tour est attaquée, éloigne-la de l’autre côté.¦Your turn: mate with the rook. If your rook is attacked, move it to the far side.
+-convertir|Convertis contre l’ordinateur¦Convert against the computer|12|Deux positions gagnantes, un adversaire qui résiste. Va jusqu’au bout.¦Two winning positions, an opponent who fights back. Go all the way.
+@r4rk1/pp3ppp/2p2q2/8/8/2NQ4/PPP2PPP/R4RK1 w - - 0 1
+>Tu as un cavalier de plus. Un plan simple : occupe les colonnes ouvertes avec tes tours, propose l’échange des dames, et ne laisse aucune pièce en l’air.¦You are a knight up. A simple plan: put your rooks on the open files, offer a queen trade, and leave nothing hanging.
+pwin|Tu as les blancs. Gagne cette position.¦You have White. Win this position.
+@r3r1k1/pp3ppp/2p5/8/8/1BP5/PP3PPP/R3R1K1 b - - 0 1
+qEt si tu étais de l’autre côté, avec une pièce de moins ?¦And if you were on the other side, a piece down?|J’abandonne¦I resign|*Je garde les pièces et je cherche des problèmes à poser¦I keep pieces on and look for problems to set|J’échange les tours¦I trade rooks|Celui qui est derrière évite les échanges de pièces et complique. Tu as déjà sauvé des parties comme ça.¦The side that is behind avoids trading pieces and complicates. Plenty of games are saved that way.
+@w:r3r1k1/pp3ppp/2p5/8/8/1BP5/PP3PPP/R3R1K1 w - - 0 1
+pwin|Tu as les blancs et un fou de plus. Même objectif.¦You have White and an extra bishop. Same goal.

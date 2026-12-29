@@ -19,6 +19,7 @@ export function buildBoard(){
   const at=e=>{const r=el.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);return x<0||y<0||x>7||y>7?null:bd.flip?F[7-x]+(y+1):F[x]+(8-y)}
   const drop=()=>{if(drag){drag.o.el.classList.remove('drag');put(drag.o,drag.sq);drag=null}}
   el.addEventListener('pointerdown',e=>{if(e.button)return;const sq=at(e);if(!sq)return
+    if(bd.ontap){e.preventDefault();return bd.ontap(sq)}
     if(bd.sel&&bd.sel!==sq&&attempt(bd.sel,sq))return
     const o=bd.map.get(sq);if(o&&o.p[0]===bd.fen.split(' ')[1]&&bd.can(o.p[0])){e.preventDefault();const was=bd.sel===sq;select(sq);drag={sq,o,was};el.setPointerCapture(e.pointerId)}else select(null)})
   el.addEventListener('pointermove',e=>{if(!drag)return;const r=el.getBoundingClientRect(),s=r.width/8;drag.o.el.classList.add('drag');drag.o.el.style.transform=`translate(${e.clientX-r.left-s/2}px,${e.clientY-r.top-s/2}px)`;drag.moved=true})
