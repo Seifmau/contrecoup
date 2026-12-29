@@ -8,7 +8,7 @@ import{parseRep}from'./repdata.js'
 import{capNodes}from'./material.js'
 import{START,epd,win,sanOf}from'./core.js'
 import{live,spar as sparMove}from'./engine.js'
-import{tx,games,mine,route,go,render,addGame}from'./app.js'
+import{tx,saveDoc,games,mine,route,go,render,addGame}from'./app.js'
 const DAY=864e5,GAP=[1,3,7,16,35,70,120,240]
 const txt=id=>document.getElementById(id).textContent
 const plural=(n,s,p=s+'s')=>`${n} ${n>1?p:s}`
@@ -20,9 +20,12 @@ let R0,X0
 const R=()=>{if(!R0){R0=parseRep(lessonText('rep'));for(const o of Object.values(REP.d.own))graft(o)}return R0}
 const X=()=>X0??=JSON.parse(txt('repx')) // {f: fréquences, e: évaluations, p: exercices}
 export const REP={d:{cards:{},steps:{},own:{},best:0},t:0,
-  async load(){const x=await tx('train','readonly',s=>s.get('rep'));if(x)this.d={...this.d,...x}},
-  save(){return tx('train','readwrite',s=>s.put(REP.d,'rep'))},
+  async load(old=[]){const x=await tx('train','readonly',s=>s.get('rep'));if(x)this.d={...this.d,...x};for(const c of old)fuse(c.rep)},
+  save(){return saveDoc('rep',x=>{fuse(x);return REP.d}).catch(()=>{})},
   async restore(raw){const x=cleanRep(raw);if(!x)return;for(const k in x.cards||{})if(!this.d.cards[k]||this.d.cards[k].l<x.cards[k].l)this.d.cards[k]=x.cards[k];Object.assign(this.d.steps,x.steps,{...this.d.steps});for(const k in x.own||{})this.d.own[k]??=x.own[k];this.d.best=Math.max(this.d.best,x.best||0);R0=null;await this.save()}}
+/* Réunit deux carnets de révision : pour chaque coup, la fiche la plus travaillée l'emporte */
+function fuse(x){if(!x||typeof x!=='object')return;const D=REP.d;for(const k in x.cards||{})if(!D.cards[k]||(x.cards[k].n||0)>(D.cards[k].n||0))D.cards[k]=x.cards[k]
+  for(const p of['steps','own','puz'])for(const k in x[p]||{}){const o=D[p]??={};if(!(k in o)){o[k]=x[p][k];if(p==='own')R0=null}}D.best=Math.max(D.best||0,x.best||0)}
 function graft(o){const M=R0.map[o.side],n=M[o.key]??={fen:o.fen,side:o.side,kids:{},own:true};if(n.mv)return;n.mv=o.uci;n.kids[o.uci]={san:o.san,uci:o.uci,fen:o.after,note:o.note};n.own=true
   const p=M[o.pkey];if(p&&!p.kids[o.puci])p.kids[o.puci]={san:o.psan,uci:o.puci,fen:o.fen,note:''}}
 const cid=(s,k)=>s+' '+k,card=(s,k)=>REP.d.cards[cid(s,k)]
@@ -52,6 +55,8 @@ const line=(p,a=0,b=p.length)=>p.slice(a,b).map((m,i)=>((a+i)%2===0?no(p,a+i):i=
 
 /* ---------- Page du parcours ---------- */
 export const sparring=()=>!!SP,noSpar=()=>{SP=null}
+/* Pour le suivi : coups appris, bien ancrés, à revoir */
+export const repState=()=>{try{const all=cardsOf(),got=all.filter(([s,k])=>card(s,k));return{all:all.length,got:got.length,firm:got.filter(([s,k])=>card(s,k).l>=4).length,due:dueCards().length}}catch{return null}}
 export function repView(){const all=cardsOf(),got=all.filter(([s,k])=>card(s,k)),firm=got.filter(([s,k])=>card(s,k).l>=4),due=dueCards(),nx=nextStep(),N=nx&&step(nx)
   const key=N&&(N.lines[0]?{fen:N.lines[0].moves.at(-1).fen,uci:null}:{fen:HOUSE[N.side].fen})
   const next=N&&h('div.hero',{},h('div.hb',{},mini(key.fen,N.side==='b')),h('div.ht',{},h('span.dim',{},`Étape ${ORDER.indexOf(nx)+1} sur ${ORDER.length}`,h('i.side.'+N.side,{style:'margin:0 0 0 10px'})),h('h1',{},N.name),h('p',{},N.idea),h('div.row',{},h('button.main.lg',{onclick:()=>startStep(nx)},'Commencer'),nx==='bw'&&h('button.link.dim',{onclick:()=>go('book')},'Voir tout le répertoire'))))

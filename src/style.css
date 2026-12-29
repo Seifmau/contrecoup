@@ -179,7 +179,13 @@ nav button{display:inline-flex;align-items:center;gap:8px}nav .ic,.jeux .ic{opac
 .pzh{display:flex;align-items:center;gap:10px;height:52px;font-size:18px}.pzh .dim{margin-left:auto;font-size:15px}.pzh .side{margin:0}.pza{margin-top:12px}.pza button{flex:1 1 0;padding:12px 10px}.pza .main{flex:1.6 1 0}.pzst{display:grid;gap:16px}.pzd{display:grid;gap:2px}.pzv{font-size:24px;line-height:1.1;color:var(--dim)}.pzv.up{color:var(--okt)}.pzv.dn{color:var(--ert)}.pzs{font-size:17px;line-height:1.6}.pzc{margin:0 4px}.pz .mona{align-items:flex-start}.pz .bub{min-height:104px}.pz .bub p{margin:0 0 6px}
 @media(max-width:760px){.pzh{height:44px;padding:0 14px;font-size:16px}.pza{margin:10px 14px 0}}
 /* jeux sur le tableau de bord */
-.jx{display:grid;grid-template-columns:1fr 1fr;gap:12px}.jxi{background:var(--bg);border-radius:12px;padding:14px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between}.jxi>div{display:grid;gap:2px;font-size:14px}.jxt{font-size:15px}@media(max-width:760px){.jx{grid-template-columns:minmax(0,1fr)}}
+.jx1{display:flex;gap:14px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.jx1 p{margin:0;flex:1 1 260px}
+/* suivi de l'entraînement */
+.evo{font-weight:700}.evo.up{color:var(--okt)}.evo.dn{color:var(--ert)}.comp small.evo{font-size:13px;margin-left:8px;white-space:nowrap}.evoc{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:0}
+.lk{justify-self:start;align-self:flex-start}.box h3{margin:0;font-size:14px;font-weight:600;color:var(--dim)}
+.box .thm{table-layout:fixed}.box .thm th{font-weight:500;width:40%}.box .thm .bar{width:auto}.box .thm .n{width:62px}.box .thm .n{white-space:nowrap}
+.hm{display:grid;grid-template-columns:16px repeat(8,minmax(0,1fr));gap:3px;align-items:center;max-width:460px;width:100%;margin:0 auto}.hm i{font-style:normal;font-weight:600;font-size:13px;aspect-ratio:1;display:grid;place-items:center;border-radius:5px;font-variant-numeric:tabular-nums}.hm .no{box-shadow:inset 0 0 0 1px var(--line)}.hm span{font-size:12px;color:var(--dim);text-align:center;line-height:1.3}
+@media(max-width:760px){.subw .sub button{padding:9px 10px;font-size:14px}}
 /* deux appuis rapides ne zooment plus ; écarter les doigts zoome toujours */
 html,body,button,a,select,label,.board,.board *,main,main *{touch-action:manipulation}.board.live,.board.live *,.czbd,.czbd .sq,.czbd .pcs{touch-action:none}.chart,.chart *{touch-action:manipulation}.board,.czs,.pzh{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .eqr th,.eqr td{color:var(--dim);font-weight:400;font-size:14px}

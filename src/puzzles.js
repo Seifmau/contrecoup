@@ -1,5 +1,6 @@
 import{h,num,day,fr}from'./ui.js'
-import{tx,render,route}from'./app.js'
+import{tx,saveDoc,render,route,go}from'./app.js'
+import{dayKey}from'./days.js'
 import{bd,buildBoard,place,clearMarks,mark}from'./board.js'
 import{face,quipFree}from'./coach.js'
 import{live}from'./engine.js'
@@ -9,15 +10,29 @@ import{refLi}from'./level.js'
 import{Chess}from'chess.js'
 import{readBank}from'./pzcode.js'
 /* Puzzles tirés de vraies parties (base Lichess, CC0), chacun avec son Elo. Le tien monte ou descend selon la difficulté. */
-export const PZ={d:{e:null,e0:0,n:0,b:0,s:0,bs:0,c:null,h:[],r:[]},
-  async load(){try{const x=clean(await tx('train','readonly',s=>s.get('puzzles')));if(x)PZ.d=x}catch{}},
-  save(){return tx('train','readwrite',s=>s.put(PZ.d,'puzzles')).catch(()=>{})},
+export const PZ={d:{e:null,e0:0,n:0,b:0,s:0,bs:0,c:null,h:[],r:[],a:0,j:{}},
+  // le parcours le plus long fait foi ; une copie mise de côté ne sert que si le carnet est illisible ou plus court
+  async load(old=[]){const raw=await tx('train','readonly',s=>s.get('puzzles')),L=[raw,...old.map(c=>c.puzzles)].map(clean).filter(Boolean),x=L.reduce((a,b)=>!a||b.n>a.n?b:a,null);if(x)PZ.d=x;sync=clean(raw)?.n||0;return!!x&&x.n>sync},
+  save(){return saveDoc('puzzles',raw=>{if(raw?.n>sync)catchUp(raw);sync=PZ.d.n;return PZ.d}).catch(()=>{})},
+  // retour sur l'onglet : un autre a peut-être avancé
+  async wake(){const raw=await tx('train','readonly',s=>s.get('puzzles')).catch(()=>null);if(!(raw?.n>sync))return false;catchUp(raw);sync=raw.n;return true},
   // deux parcours ne se mélangent pas : on garde le plus long
   async restore(x){x=clean(x);if(!x||x.n<=PZ.d.n)return;PZ.d=x;P=null;await PZ.save()}}
+/* Au-delà de 3000 puzzles, les plus anciens sont résumés jour par jour dans j, pour que la courbe garde tout.
+   Un jour = [Elo du soir, puzzles, trouvés, avec indice, Elo le plus haut, puzzle le plus dur trouvé] ; a = Elo après les 10 premiers puzzles */
+const CAP=3000
+const addDay=(j,a)=>{const k=dayKey(a[3]),x=j[k]??=[0,0,0,0,0,0];x[0]=a[1];x[1]++;if(a[2]===1){x[2]++;x[5]=Math.max(x[5],a[4])}else if(a[2]===2)x[3]++;x[4]=Math.max(x[4],a[1])}
+export function pzDays(){const j={};for(const k in PZ.d.j)j[k]=[...PZ.d.j[k]];for(const a of PZ.d.h)addDay(j,a);return Object.entries(j).sort((a,b)=>a[0]<b[0]?-1:1)}
+/* sync = nombre de puzzles déjà enregistrés par cet onglet. Si la base en contient plus, on repart d'elle et on rejoue les nôtres par-dessus. */
+let sync=0
+function catchUp(raw){const x=clean(raw);if(!x)return;const o=PZ.d,mine=o.n>sync?o.h.slice(sync-o.n):[]
+  for(const a of mine){x.e=Math.max(100,x.e+a[5]);x.n++;if(x.n===10)x.a=x.e;x.b=x.n<=10?x.e:Math.max(x.b,x.e);if(a[2]===1){x.s++;x.bs=Math.max(x.bs,x.s)}else if(!a[2]){x.s=0;x.r=[...x.r.filter(i=>i!==a[0]),a[0]].slice(-200)}x.h.push([a[0],x.e,...a.slice(2)])}
+  while(x.h.length>CAP)addDay(x.j,x.h.shift());x.c=o.c;PZ.d=x}
 /* h = [numéro, Elo après, 1 trouvé | 0 raté | 2 avec indice, date, Elo du puzzle, points] ; r = à revoir ; c = en cours */
 function clean(x){const ok=v=>typeof v==='number'&&isFinite(v),id=v=>typeof v==='string'&&/^[0-9A-Za-z]{5}$/.test(v),int=(v,d=0)=>ok(v)&&v>=0?Math.round(v):d
   if(!x||!Array.isArray(x.h)||!ok(x.e))return null
-  return{e:Math.max(100,Math.min(4000,Math.round(x.e))),e0:int(x.e0,800),n:int(x.n),b:int(x.b),s:int(x.s),bs:int(x.bs),c:id(x.c)?x.c:null,r:(Array.isArray(x.r)?x.r:[]).filter(id).slice(-200),h:x.h.filter(a=>Array.isArray(a)&&id(a[0])&&a.slice(1,6).length===5&&a.slice(1,6).every(ok)).map(a=>a.slice(0,6)).slice(-3000)}}
+  return{e:Math.max(100,Math.min(4000,Math.round(x.e))),e0:int(x.e0,800),n:int(x.n),b:int(x.b),s:int(x.s),bs:int(x.bs),c:id(x.c)?x.c:null,r:(Array.isArray(x.r)?x.r:[]).filter(id).slice(-200),h:x.h.filter(a=>Array.isArray(a)&&id(a[0])&&a.slice(1,6).length===5&&a.slice(1,6).every(ok)).map(a=>a.slice(0,6)).slice(-CAP),a:int(x.a)||(int(x.n)>=10&&x.h.length===x.n&&ok(x.h[9]?.[1])?Math.round(x.h[9][1]):0),
+    j:Object.fromEntries(Object.entries(x.j&&typeof x.j==='object'?x.j:{}).filter(([k,v])=>/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(v)&&v.length===6&&v.every(n=>ok(n)&&n>=0)).slice(-9000))}}
 
 /* ---------- La banque ---------- */
 let bank=null,busy=null,P=null,tm=0,el=null
@@ -27,7 +42,8 @@ async function open(){const x=document.getElementById('pz-bank');let u8
   if(x)u8=Uint8Array.from(atob(x.textContent.trim()),c=>c.charCodeAt(0))
   else{const r=await fetch('puzzles-1.bin').catch(()=>null);if(!r?.ok)throw new Error('Les puzzles n’ont pas pu se charger. Vérifie ta connexion, puis réessaie.');u8=new Uint8Array(await r.arrayBuffer())}
   bank=readBank(new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()))}
-function boot(){busy??=open().then(()=>{busy=null;if(route.v==='puzzles'){if(!P)start();render()}},e=>{busy=null;P={st:'err',msg:e.message};if(route.v==='puzzles')render()})}
+const ready=()=>busy??=open().finally(()=>{busy=null})
+function boot(){ready().then(()=>{if(route.v==='puzzles'){if(!P)start();render()}},e=>{P={st:'err',msg:e.message};if(route.v==='puzzles')render()})}
 const low=v=>{let a=0,b=bank.n;while(a<b){const m=a+b>>1;bank.R[m]<v?a=m+1:b=m}return a}
 /* Un puzzle jamais vu, juste sous ton niveau ou un peu au-dessus */
 function pick(){const e=Math.max(bank.R[0]+60,Math.min(bank.R[bank.n-1]-60,PZ.d.e-15)),seen=new Set(PZ.d.h.map(x=>x[0]))
@@ -45,9 +61,9 @@ const K=n=>Math.max(18,120*.92**n)
 function rate(ok){const p=P,D=PZ.d;if(p.rated)return;p.rated=true
   if(p.redo){D.r=D.r.filter(x=>x!==p.z.id);if(!ok||p.hint)D.r.push(p.z.id);PZ.save();return}
   const aid=ok&&p.hint,E=1/(1+10**((p.z.r-D.e)/400)),d=aid?0:ok?Math.max(1,Math.round(K(D.n)*(1-E))):-Math.max(1,Math.round(K(D.n)*E)),was=D.e
-  D.e=Math.max(100,D.e+d);p.d=D.e-was;p.rec=D.e>D.b&&D.n>=10;D.b=D.n<10?D.e:Math.max(D.b,D.e);D.n++;D.c=null
+  D.e=Math.max(100,D.e+d);p.d=D.e-was;p.rec=D.e>D.b&&D.n>=10;D.b=D.n<10?D.e:Math.max(D.b,D.e);D.n++;D.c=null;if(D.n===10)D.a=D.e
   if(ok&&!aid){D.s++;D.bs=Math.max(D.bs,D.s)}else if(!ok){D.s=0;D.r=[...D.r.filter(x=>x!==p.z.id),p.z.id].slice(-200)}
-  D.h=[...D.h,[p.z.id,D.e,aid?2:ok?1:0,Date.now(),p.z.r,p.d]].slice(-3000);PZ.save()}
+  D.h=[...D.h,[p.z.id,D.e,aid?2:ok?1:0,Date.now(),p.z.r,p.d]];while(D.h.length>CAP)addDay(D.j,D.h.shift());PZ.save()}
 
 /* ---------- Le jeu ---------- */
 const now=()=>P.S[P.k-1].fen
@@ -81,6 +97,13 @@ const nice=t=>{const L=t.filter(x=>TH[x]&&!(x==='mate'&&t.some(y=>/^mateIn|Mate$
 function weak(){const o={};for(const a of PZ.d.h.slice(-400)){if(a[2]===2)continue;const i=bank.find(a[0]);if(i==null)continue;for(const t of bank.themes(i))if(TH[t]&&t!=='mate'&&t!=='endgame'){const x=o[t]??=[0,0];x[0]++;x[1]+=a[2]}}
   return Object.entries(o).filter(([,x])=>x[0]>=5).map(([t,x])=>[t,x[1]/x[0]*100]).filter(x=>x[1]<65).sort((a,b)=>a[1]-b[1]).slice(0,3)}
 
+/* Réussite par thème sur une période, du plus faible au plus fort : [nom, %, essais]. null tant que la banque se charge, false si elle est introuvable */
+let noBank=false
+export function themeStats(a,b){if(noBank)return false;if(!bank){ready().catch(()=>{noBank=true}).then(()=>{if(route.v==='suivi')render()});return null}
+  const o={};for(const x of PZ.d.h){if(x[2]===2||x[3]<a||x[3]>=b)continue;const i=bank.find(x[0]);if(i==null)continue;for(const t of bank.themes(i))if(TH[t]&&t!=='mate'&&t!=='endgame'){const y=o[t]??=[0,0];y[0]++;y[1]+=x[2]}}
+  const T=Object.entries(o),min=T.filter(([,y])=>y[0]>=20).length>=8?20:5
+  return T.filter(([,y])=>y[0]>=min).map(([t,y])=>[TH[t][0],y[1]/y[0]*100,y[0]]).sort((p,q)=>p[1]-q[1]||q[2]-p[2])}
+
 /* ---------- L'écran ---------- */
 const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v)
 function paint(){if(!el||!P||P.st==='err')return;const p=P,D=PZ.d,done=p.st==='done',good=done&&!p.err&&!p.shown,w=p.side==='w',btn=(l,f,main)=>h('button'+(main?'.main':''),{onclick:f},l)
@@ -101,6 +124,8 @@ function paint(){if(!el||!P||P.st==='err')return;const p=P,D=PZ.d,done=p.st==='d
   el.stat.replaceChildren(...[H.length>0&&h('section.panel.box',{},h('div.ph',{},h('h2',{},'Ta progression')),
       h('div.comp.c2',{},t('Record',String(D.b)),t('Réussite',r50.length?Math.round(r50.filter(a=>a[2]===1).length/r50.length*100)+' %':'–'),t('Meilleure série',String(D.bs)),t('Aujourd’hui',td.length?`${td.length} (${sg(td1)||'0'})`:'0')),
       H.length>1?lineChart({height:180,labels:H.slice(-200).map((a,i)=>({t:`${day(a[3])}, puzzle à ${a[4]}`,d:day(a[3]),id:i})),fmt:v=>String(Math.round(v)),lines:[{name:'Ton Elo',v:H.slice(-200).map(a=>a[1]),c:'var(--s1)'}]}):h('p.dim.well',{},'La courbe apparaît à partir de deux puzzles.'),
+      H.length>200&&h('p.dim.small',{},'Courbe de tes 200 derniers puzzles.'),
+      h('button.link.lk',{onclick:()=>go('suivi')},'Voir mon suivi dans le temps'),
       wk.length>0&&h('p.dim',{},'À travailler : ',h('b.ink',{},wk.map(([t,v])=>`${TH[t][0].toLowerCase()} (${Math.round(v)} %)`).join(', '))),
       T.L.length>1&&(done||p.st==='look')&&h('p.dim',{},'Thèmes de ce puzzle : '+T.L.slice(0,4).map(x=>TH[x][0].toLowerCase()).join(', '))),
     (D.r.length>0||p.redo)&&h('section.panel.box',{},h('div.ph',{},h('h2',{},'Tes puzzles ratés')),h('p.dim',{},p.redo?`Encore ${D.r.length} à revoir. Trouve-les du premier coup pour les sortir de la liste.`:`${D.r.length} puzzle${D.r.length>1?'s':''} à refaire, sans toucher à ton Elo.`),h('div.row',{},p.redo?btn('Reprendre avec l’Elo',()=>following(false)):btn('Les revoir',()=>following(true)))),

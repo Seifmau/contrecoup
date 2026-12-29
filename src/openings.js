@@ -3,17 +3,18 @@ import{K,$,h,fr,num,toast}from'./ui.js'
 import{bd,buildBoard,mini,place,clearMarks,mark,arrow}from'./board.js'
 import{builtin,studyToCourse}from'./tree.js'
 import{lessonText}from'./i18n.js'
-import{tx,games,mine,outcome,route,go,render}from'./app.js'
+import{tx,saveDoc,games,mine,outcome,route,go,render}from'./app.js'
 const DAY=864e5,GAP=[1,3,7,16,35,70]
 // Études publiques Lichess vérifiées : l'app les télécharge depuis Lichess quand tu les ajoutes.
 const CAT=[['vIEKP8t3','Système de Londres','LeninPerez','w'],['vJsZScnC','Partie italienne','LeninPerez','w'],['TJFJHp41','Italienne, répertoire court','martin202016','w'],['ZkCxh0nB','Partie espagnole','LeninPerez','w'],['JkPnQ5g5','Gambit dame','LeninPerez','w'],['emgikEGQ','Partie écossaise','heyucatchthis','w'],['ePMOV5k4','Partie viennoise, cours complet','anomality','w'],['6qTvB7PB','Partie anglaise','LeninPerez','w'],
  ['Sw1lC13A','Défense Caro-Kann','heyucatchthis','b'],['8isfzJc8','Caro-Kann approfondie','NoseKnowsAll','b'],['4wIIAqhD','Défense sicilienne','heyucatchthis','b'],['GZi874Eu','Défense française, cours complet','Shreksify','b'],['pdoTyqq4','Défense slave','heyucatchthis','b'],['QwF7sN3z','Pièges d’ouverture','Wonderous123','b']]
 const base=()=>base.c??=builtin(lessonText('courses'))
 export const OP={mine:[],train:{},t:0,
-  async load(){this.mine=await tx('courses','readonly',s=>s.getAll())||[];this.train=await tx('train','readonly',s=>s.get('all'))||{}},
+  async load(old=[]){this.mine=await tx('courses','readonly',s=>s.getAll())||[];this.train=await tx('train','readonly',s=>s.get('all'))||{};for(const c of old)fuse(c.all)},
   async restore(j){for(const raw of(Array.isArray(j.courses)?j.courses:[]).slice(0,200)){const c=cleanCourse(raw);if(!c||this.mine.some(x=>x.id===c.id))continue;this.mine.push(c);await tx('courses','readwrite',s=>s.put(c))}
     const T=cleanTrain(j.train);for(const k in T)if(!this.train[k]||this.train[k].lvl<T[k].lvl)this.train[k]=T[k];await saveTrain()}}
-const saveTrain=()=>tx('train','readwrite',s=>s.put(OP.train,'all'))
+const fuse=x=>{for(const k in x||{})if(!OP.train[k]||(x[k].n||0)>(OP.train[k].n||0))OP.train[k]=x[k]}
+const saveTrain=()=>saveDoc('all',x=>{fuse(x);return OP.train}).catch(()=>{})
 const all=()=>[...base(),...OP.mine],rec=(c,l)=>OP.train[c.id+'/'+l.id]
 const due=()=>{const n=Date.now(),o=[];for(const c of all())for(const l of c.lines){const r=rec(c,l);if(r&&r.due<=n)o.push([c,l])}return o.sort((a,b)=>rec(...a).due-rec(...b).due)}
 const plural=(n,s,p=s+'s')=>`${n} ${n>1?p:s}`

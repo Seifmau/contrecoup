@@ -14,7 +14,8 @@ function frame(H,n,draw,tipOf,onpick,legend){
 const bold=t=>Object.assign(document.createElement('b'),{textContent:t})
 /* Dates sous l'axe : début, fin, et milieu s'il y a la place */
 const dates=(svg,labels,X,W,y)=>{const n=labels.length,I=n<2?[0]:W>430&&n>4?[0,Math.round((n-1)/2),n-1]:[0,n-1];I.forEach((i,j)=>{if(j&&labels[i].d===labels[I[j-1]].d)return;svg.append(S('text',{x:X(i),y,class:'tick',style:`text-anchor:${n<2?'middle':i===0?'start':i===n-1?'end':'middle'}`},labels[i].d))})}
-export function lineChart({labels,lines,dots,min,max,unit='',fmt,onpick,height=210}){
+export function lineChart({labels,lines,lines0,v0,dots,min,max,unit='',fmt,onpick,height=210}){
+  if(lines0)lines=[{...lines0,v:v0}]
   const n=labels.length,H=height,l=38,r=8,t=10,b=28,all=[...lines.flatMap(x=>x.v),...(dots?.v||[])].filter(x=>x!=null)
   let lo=min??Math.min(...all),hi=max??Math.max(...all),step;if(min!=null)lo=Math.max(min,Math.floor((Math.min(...all)-5)/10)*10);else{step=hi-lo>6000?2000:hi-lo>2400?1000:hi-lo>800?500:hi-lo>300?200:100;lo=Math.floor((lo-20)/step)*step;if(fmt)lo=Math.max(0,lo);hi=Math.ceil((hi+20)/step)*step}
   step??=(hi-lo)>50?20:10;const Y=v=>t+(1-(v-lo)/(hi-lo))*(H-t-b),f=v=>v==null?'–':fmt?fmt(v):v.toLocaleString('fr-FR',{maximumFractionDigits:unit?1:0})+unit

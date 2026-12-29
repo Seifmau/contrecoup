@@ -1,5 +1,6 @@
 import{h,num,day}from'./ui.js'
-import{tx,render}from'./app.js'
+import{tx,saveDoc,render,go}from'./app.js'
+import{dayKey}from'./days.js'
 import{blank}from'./board.js'
 import{lineChart}from'./charts.js'
 import{face}from'./coach.js'
@@ -7,13 +8,29 @@ import{face}from'./coach.js'
 const N=10,F='abcdefgh',START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w'
 /* Côté : w, b, ou m = mélangé : avant chaque case, une chance sur deux d'être côté noirs */
 const side=s=>s==='w'||s==='b'?s:'m'
-export const CZ={d:{s:'m',r:[]},
-  async load(){try{const x=clean(await tx('train','readonly',s=>s.get('cases')));if(x)CZ.d=x}catch{}},
-  save(){return tx('train','readwrite',s=>s.put(CZ.d,'cases')).catch(()=>{})},
-  async restore(x){x=clean(x);if(!x)return;const seen=new Set(CZ.d.r.map(a=>a.t));CZ.d.r=[...CZ.d.r,...x.r.filter(a=>!seen.has(a.t))].sort((a,b)=>a.t-b.t).slice(-500);await CZ.save()}}
+export const CZ={d:{s:'m',r:[],f:0,j:{}},
+  async load(old=[]){const x=clean(await tx('train','readonly',s=>s.get('cases')));if(x)CZ.d=x;const n=czCount();for(const c of old)join(c.cases);return czCount()>n},
+  save(){return saveDoc('cases',raw=>{join(raw);return CZ.d}).catch(()=>{})},
+  async wake(){const n=czCount();join(await tx('train','readonly',s=>s.get('cases')).catch(()=>null));return czCount()>n},
+  async restore(x){join(x);await CZ.save()}}
+/* Réunit deux carnets : chaque manche compte une seule fois, d'où qu'elle vienne */
+function join(x){x=clean(x);if(!x)return;const D=CZ.d,f=Math.max(D.f,x.f);fold(D,f);fold(x,f)
+    for(const k in x.j)for(const s in x.j[k])if(!(D.j[k]?.[s]?.[1]>=x.j[k][s][1]))(D.j[k]??={})[s]=x.j[k][s]
+    const seen=new Set(D.r.map(a=>a.t)),add=x.r.filter(a=>!seen.has(a.t));if(add.length){D.r=[...D.r,...add].sort((a,b)=>a.t-b.t);trail(D.r,true);trim(D)}}
+export const czCount=()=>CZ.d.r.length+Object.values(CZ.d.j).reduce((t,x)=>t+Object.values(x).reduce((u,v)=>u+v[1],0),0)
+/* On garde le détail des 500 dernières manches. Les plus anciennes sont résumées jour par jour dans j, et f est la date jusqu'où c'est fait.
+   Un jour, par côté = [indice du soir, manches, somme des temps moyens, somme des précisions, meilleure manche] */
+const CAP=500,addDay=(j,a)=>{const x=(j[dayKey(a.t)]??={})[a.s]??=[0,0,0,0,0];x[0]=a.i;x[1]++;x[2]+=mean(a.m);x[3]+=precise(a.m);x[4]=Math.max(x[4],score(a.m))}
+function fold(D,f){for(const a of D.r)if(a.t<=f)addDay(D.j,a);D.r=D.r.filter(a=>a.t>f);D.f=Math.max(D.f,f)}
+const trim=D=>{if(D.r.length>CAP)fold(D,D.r[D.r.length-CAP-1].t)}
+// i = indice juste après la manche
+function trail(R,all){const o={};for(const a of R){const L=o[a.s]??=[];L.push(score(a.m));if(all||!a.i)a.i=Math.round(avg(L.slice(-5)))}}
+export function czDays(s){const j={};for(const k in CZ.d.j)if(CZ.d.j[k][s])j[k]={[s]:[...CZ.d.j[k][s]]};for(const a of CZ.d.r)if(a.s===s)addDay(j,a);return Object.entries(j).map(([k,x])=>[k,x[s]]).sort((a,b)=>a[0]<b[0]?-1:1)}
 /* Une manche : t = date, s = côté, m = [[case, millisecondes, erreurs] × 10] */
 function clean(x){if(!x||!Array.isArray(x.r))return null;const ok=v=>typeof v==='number'&&isFinite(v)&&v>=0
-  return{s:side(x.s),r:x.r.filter(a=>a&&ok(a.t)&&Array.isArray(a.m)&&a.m.length===N&&a.m.every(m=>Array.isArray(m)&&/^[a-h][1-8]$/.test(m[0])&&ok(m[1])&&ok(m[2]))).slice(-500).map(a=>({t:a.t,s:side(a.s),m:a.m.map(m=>[m[0],m[1],m[2]])}))}}
+  const r=x.r.filter(a=>a&&ok(a.t)&&Array.isArray(a.m)&&a.m.length===N&&a.m.every(m=>Array.isArray(m)&&/^[a-h][1-8]$/.test(m[0])&&ok(m[1])&&ok(m[2]))).slice(-CAP).map(a=>({t:a.t,s:side(a.s),m:a.m.map(m=>[m[0],Math.max(1,m[1]),m[2]]),...(ok(a.i)?{i:a.i}:{})})),j={}
+  for(const k in x.j&&typeof x.j==='object'?x.j:{})if(/^\d{4}-\d\d-\d\d$/.test(k))for(const s of['m','w','b']){const v=x.j[k]?.[s];if(Array.isArray(v)&&v.length===5&&v.every(ok)&&v[1]>0)(j[k]??={})[s]=[...v]}
+  trail(r);return{s:side(x.s),r,f:ok(x.f)?x.f:0,j}}
 const mean=a=>a.reduce((t,m)=>t+m[1],0)/a.length,sec=(ms,d=2)=>num(ms/1000,d)+' s'
 /* Indice sans maximum : 1000 divisé par le temps moyen par case, en secondes. Deux fois plus vite = deux fois plus de points.
    Chaque erreur ajoute 2 secondes à la case. */
@@ -22,8 +39,9 @@ export const score=m=>1e6/avg(m.map(x=>x[1]+PEN*x[2]))
 const precise=m=>100*m.filter(x=>!x[2]).length/m.length
 // indice de progression : moyenne des 5 dernières manches, pour lisser la chance
 const idx=(R,i=R.length)=>avg(R.slice(Math.max(0,i-5),i).map(a=>score(a.m)))
-// indice du mode choisi, pour le tableau de bord
-export const czIndex=()=>{const R=CZ.d.r.filter(a=>a.s===CZ.d.s);return R.length?String(Math.round(idx(R))):null}
+export const czNow=s=>{const R=CZ.d.r.filter(a=>a.s===s);return R.length?Math.round(idx(R)):null}
+/* Temps moyen par case sur une période */
+export function czMap(s,a,b){const o={};for(const x of CZ.d.r)if(x.s===s&&x.t>=a&&x.t<b)for(const[q,t,e]of x.m){const y=o[q]??=[0,0,0];y[0]++;y[1]+=t;y[2]+=e}return o}
 let view='i'
 /* on : attente, 3-2-1, jeu, fin */
 let G={on:'idle'},el=null,tm=0,raf=0
@@ -48,7 +66,7 @@ function hit(e){if(G.on!=='play'||!G.t0||e.button)return;e.preventDefault()
   G.on='turn';G.last=true;paint();tm=setTimeout(end,480)}
 function end(){
   const a={t:Date.now(),s:G.s,m:G.m},old=CZ.d.r.filter(x=>x.s===a.s),best=old.length?Math.max(...old.map(x=>score(x.m))):null
-  G={on:'done',a,best,f:G.f};CZ.d.r=[...CZ.d.r,a].slice(-500);CZ.save();render();scrollTo(0,0)}
+  G={on:'done',a,best,f:G.f};CZ.d.r=[...CZ.d.r,a];trail(CZ.d.r);trim(CZ.d);CZ.save();render();scrollTo(0,0)}
 const chips=m=>{const t=m.map(x=>x[1]),lo=Math.min(...t),hi=Math.max(...t),done=m.length===N
   return h('ol.czl',{},Array.from({length:N},(_,i)=>{const x=m[i];return h('li'+(!x?'.no':done&&x[1]===lo?'.lo':done&&x[1]===hi?'.hi':''),{},h('b',{},x?x[0]:'–'),h('span',{},x?sec(x[1]):''),x?.[2]>0&&h('small',{},`${x[2]} erreur${x[2]>1?'s':''}`))}))}
 /* Met à jour l'annonce, le voile et la liste sans redessiner l'échiquier, pour ne pas ralentir le jeu */
@@ -82,5 +100,7 @@ export function casesView(){const s=G.on==='idle'?CZ.d.s:G.on==='done'?G.a.s:G.s
         h('div.comp.c2',{},t('Record',String(Math.round(Math.max(...P)))),t('Temps moyen',sec(avg(l5.map(a=>mean(a.m))))),t('Précision',pc(avg(l5.map(a=>precise(a.m))))),t('Manches',String(n))),
         n>1&&h('div.seg',{role:'group','aria-label':'Courbe'},[['i','Indice'],['t','Temps']].map(([v,l])=>h('button',{'aria-pressed':String(view===v),onclick:()=>{view=v;render()}},l))),
         n>1?(L=>view==='i'?lineChart({height:180,labels:L,fmt:v=>String(Math.round(v)),dots:{name:'Une manche',v:P.slice(-60)},lines:[{name:'Ton indice',v:R.map((_,i)=>idx(R,i+1)).slice(-60),c:'var(--s1)'}]}):lineChart({height:180,labels:L,fmt:v=>num(v/1000,1)+' s',lines:[{name:'Temps moyen par case',v:M.slice(-60),c:'var(--s2)'}]}))(R.slice(-60).map((a,i)=>({t:day(a.t),d:day(a.t),id:i}))):h('p.dim.well',{},'La courbe apparaît à partir de deux manches.'),
+        n>60&&h('p.dim.small',{},'Courbe de tes 60 dernières manches.'),
+        h('button.link.lk',{onclick:()=>go('suivi')},'Voir mon suivi dans le temps'),
         slow.length===3&&h('p.dim',{},'Les cases qui te ralentissent : ',h('b.ink',{},slow.map(([q,t])=>`${q} (${sec(t,1)})`).join(', '))),
         h('details.why',{},h('summary',{},'Comment c’est calculé'),h('p.dim.small',{},'Ton indice est 1000 divisé par ton temps moyen par case : 3 s donnent 333 points, 2 s donnent 500, 1 s donne 1000. Si tu vas deux fois plus vite, il double, et il n’a pas de maximum. Chaque erreur ajoute 2 secondes à la case. Il est calculé sur tes 5 dernières manches.')))))}
