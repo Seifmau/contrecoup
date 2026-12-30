@@ -1,5 +1,5 @@
 import{splitPgn,parseGame,speed,review,win,matesIn1,pvLine,judge,slope,strength,sanOf,liId,VERSION}from'./core.js'
-import{daysBox,heads,since6,buckets}from'./days.js'
+import{daysBox,buckets}from'./days.js'
 import{analyse,resetPool,live,known,rank,rankStop}from'./engine.js'
 import{epd}from'./core.js'
 import{EN,LANG,NOTE,keep}from'./i18n.js'
@@ -11,6 +11,7 @@ import{bd,buildBoard,mini,place,clearMarks,mark,arrow,addArrow}from'./board.js'
 import{openingsView,courseView,trainView,importStudy,OP,courseFor,openCourse}from'./openings.js'
 import{cleanGame,cleanSet,chessLink,cleanTomb,packGame,mergeGame}from'./clean.js'
 import{js}from'./merge.js'
+import{SP,liGame,ccGame,gameSecs,timeBox,joinHist,cleanHist}from'./temps.js'
 import{bucket,touch,startSync,syncView,syncNote,syncLine,linked}from'./sync.js'
 import{explain,ouv}from'./explain.js'
 import{face,coach as who,setCoach,coachPick,quips,quipFree,opener,greet}from'./coach.js'
@@ -243,7 +244,7 @@ function home(){
   return h('main',{},
     h('div#queue.queue',{hidden:true},h('span#qt'),h('button.link',{onclick:()=>{paused=!paused;render();run()}},paused?'Reprendre':'Mettre en pause après cette partie')),
     route.v==='home'&&(favNote()||syncNote()||bkNote()),
-    route.v==='home'&&me.length>0&&perBar(Math.min(...list.map(g=>g.date).filter(Boolean)),perNote(me.filter(g=>inR(g,range(per))).length,per.k!=='all'&&filt==='Tous'&&plat==='all'&&hist?.who===histWho()?(T=>Object.keys(hist.g).filter(t=>inR({date:+t},range(per))&&!T.has(+t)).length)(new Set(games.map(g=>g.date))):0)),
+    route.v==='home'&&me.length>0&&perBar(Math.min(...list.map(g=>g.date).filter(Boolean),histNow()?Object.keys(hist.g).reduce((m,t)=>Math.min(m,+t),1/0):1/0),perNote(me.filter(g=>inR(g,range(per))).length,per.k!=='all'&&filt==='Tous'&&plat==='all'&&hist?.who===histWho()?(T=>Object.keys(hist.g).filter(t=>inR({date:+t},range(per))&&!T.has(+t)).length)(new Set(games.map(g=>g.date))):0)),
     (two||speeds.length>2)&&h('div.filters',{},two&&h('div.seg',{role:'group','aria-label':'Site'},[['all','Tous les sites'],['li','Lichess'],['cc','chess.com']].map(([k,l])=>h('button',{'aria-pressed':String(k===plat),onclick:()=>{plat=k;shown=40;render()}},l))),
       speeds.length>2&&h('div.seg',{role:'group','aria-label':'Cadence'},speeds.map(s=>h('button',{'aria-pressed':String(s===filt),onclick:()=>{filt=s;shown=40;render()}},s==='Tous'?'Toutes':spd(s))))),
     route.v==='games'?h('section',{},h('h2.lh',{},`${list.length} partie${list.length>1?'s':''} jouée${list.length>1?'s':''}`,aside>0&&h('small',{},`dont ${aside} non comptée${aside>1?'s':''}`)),h('div.list',{},list.slice(0,shown).map(row)),list.length>shown&&h('button',{onclick:()=>{shown+=60;render()}},`Afficher plus (${list.length-shown})`)):
@@ -254,22 +255,30 @@ function tally(L){const N={v:0,d:0,l:0},E={v:{},l:{}};let k=0;for(const g of L){
   return box('tour','Tes résultats','.six',h('div.lead2',{},h('b.big-n',{},Math.round((N.v+N.d/2)/k*100)+' %'),h('span.dim',{},`des points gagnés, sur ${pl(k,'partie')}`)),
     h('div.vdl',{role:'img','aria-label':[pl(N.v,'victoire'),pl(N.d,NUL),pl(N.l,'défaite')].join(', ')},[['v',N.v],['d',N.d],['l',N.l]].map(([c,n])=>n>0&&h('i.'+c,{style:`flex:${n}`}))),
     h('div.how',{},[['v',N.v,'victoire',how(E.v)],['d',N.d,NUL,''],['l',N.l,'défaite',how(E.l)]].map(([c,n,w,t])=>n>0&&h('div',{},h('i.tp.sm.tp-'+c,{'aria-hidden':'true'}),h('b',{},pl(n,w)),h('span.dim',{},t)))))}
-/* Décompte léger des 6 derniers mois : dates et résultats, sans les coups. Repart de la dernière fois. */
+/* Décompte léger de toutes les parties : date, résultat, durée et cadence, sans les coups.
+   On part des plus récentes, puis on remonte par paquets jusqu'à la première ; si l'app se ferme en route, la suite reprend la fois d'après. */
 let hist=null,histBusy=false
-const histWho=()=>[set.user,set.cc].map(x=>(x||'').trim().toLowerCase()).join('|')
+const histWho=()=>[set.user,set.cc].map(x=>(x||'').trim().toLowerCase()).join('|'),histNow=()=>hist?.who===histWho()?hist:null
 async function pullHist(loud){if(histBusy||!known1())return;histBusy=true;if(atHome())render()
-  const who=histWho(),H=hist?.who===who?{...hist,g:{...hist.g}}:{who,g:{},from:since6(),li:0,cc:0},t0=Date.now(),u=set.user?.trim(),c=set.cc?.trim(),safe=36e5*6
-  try{if(u){const q=new URLSearchParams({moves:'false',max:'3000',since:String(Math.max(since6(),H.li-safe)),perfType:'ultraBullet,bullet,blitz,rapid,classical,correspondence'})
-      Object.assign(H.g,heads(await(await ask(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?${q}`,'Lichess',u,{headers:{Accept:'application/x-chess-pgn'}})).text(),u));H.li=t0}
-    if(c){const{archives=[]}=await(await ask(`https://api.chess.com/pub/player/${encodeURIComponent(c.toLowerCase())}/games/archives`,'chess.com',c)).json(),lim=new Date(Math.max(since6(),H.cc-safe)),ym=lim.getUTCFullYear()*100+lim.getUTCMonth()+1
-      for(const a of archives){const m=/\/(\d{4})\/(\d\d)$/.exec(a);if(!m||+m[1]*100+ +m[2]<ym||!a.startsWith('https://api.chess.com/pub/player/'))continue
-        for(const g of(await(await ask(a,'chess.com',c)).json()).games||[])if(g.rules==='chess'&&g.pgn)Object.assign(H.g,heads(g.pgn,c))}
-      H.cc=t0}
-    H.from=since6();for(const t in H.g)if(+t<H.from)delete H.g[t]
-    if(who===histWho()){hist=H;await setKey('hist',H)}}
-  catch(e){if(loud)toast(e.message,true)}
+  const who=histWho(),old=histNow(),H=old?.v===2?{...old,g:{...old.g},s:{...old.s}}:{v:2,who,g:{...old?.g},s:{},from:old?.from??Date.now(),li:0,lo:0,la:0,cc:0,cm:0,ca:0},t0=Date.now(),u=set.user?.trim().toLowerCase(),c=set.cc?.trim().toLowerCase(),safe=36e5*6
+  const put=(x,cc)=>{if(x){H.g[x[0]]=x[1];H.s[x[0]]=[x[2],x[3],cc]}},ym=t=>new Date(t).getUTCFullYear()*100+new Date(t).getUTCMonth()+1
+  const keep=async()=>{const f=Math.max(u&&!H.la?H.lo||t0:0,c&&!H.ca?H.cm?Date.UTC(Math.floor(H.cm/100),H.cm%100-1,1):t0:0);H.from=Math.min(H.from,f);if(who===histWho()){const first=!hist?.s||hist.who!==who;hist=structuredClone(H);await setKey('hist',hist);touch('jours');if(first&&atHome())render()}}
+  try{if(u){const page=async o=>{const q=new URLSearchParams({moves:'false',tags:'false',perfType:'ultraBullet,bullet,blitz,rapid,classical,correspondence',...o}),L=(await(await ask(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?${q}`,'Lichess',u,{headers:{Accept:'application/x-ndjson'}})).text()).split('\n').filter(x=>x.trim()).map(x=>{try{return JSON.parse(x)}catch{return null}}).filter(x=>x?.createdAt);for(const j of L)put(liGame(j,u),0);return L}
+      if(H.li){await page({max:3000,since:H.li-safe});H.li=t0;await keep()}
+      for(let k=0;k<12&&!H.la;k++){const L=await page({max:500,...(H.li?{until:H.lo-1}:{})});if(!H.li)H.li=t0;if(L.length)H.lo=Math.min(H.lo||1/0,...L.map(x=>x.createdAt));if(L.length<500)H.la=1;await keep()}}
+    if(c){const A=((await(await ask(`https://api.chess.com/pub/player/${encodeURIComponent(c)}/games/archives`,'chess.com',c)).json()).archives||[]).filter(a=>a.startsWith('https://api.chess.com/pub/player/')).map(a=>[/\/(\d{4})\/(\d\d)$/.exec(a),a]).filter(x=>x[0]).map(([m,a])=>[+m[1]*100+ +m[2],a]).sort((x,y)=>y[0]-x[0])
+      const month=async([m,a])=>{for(const g of(await(await ask(a,'chess.com',c)).json()).games||[])if(g.rules==='chess'&&g.pgn)put(ccGame(g,c),1);H.cm=Math.min(H.cm||1/0,m)}
+      if(H.cc){const lim=ym(H.cc-safe);for(const x of A.filter(x=>x[0]>=lim))await month(x);H.cc=t0;await keep()}
+      if(!H.ca){const L=A.filter(x=>!H.cm||x[0]<H.cm).slice(0,36);for(const x of L){await month(x);if(!H.cc)H.cc=t0;await keep()}if(!A.some(x=>x[0]<H.cm)||!A.length){H.ca=1;if(!H.cc)H.cc=t0;await keep()}}}}
+  catch(e){console.warn(e);if(loud)toast(e.message,true)}
   histBusy=false;if(atHome())render()}
-const regular=()=>daysBox(box,games.filter(mine).map(g=>[g.date,outcome(g,mine(g))]),hist?.who===histWho()?hist:null,{busy:histBusy,count:known1()&&(()=>pullHist(true))})
+export const histOut=()=>{const H=histNow();return H?.v===2?cleanHist(H):null}
+export async function histIn(x){x=cleanHist(x);if(!x||x.who!==histWho())return;hist=joinHist(histNow(),x);await setKey('hist',hist)}
+/* Toutes les parties connues, importées ou seulement comptées : [heure, secondes, cadence, site] */
+function played(){const H=histNow(),E=[],seen=new Set;for(const g of games)if(g.date&&mine(g)){seen.add(g.date);const x=H?.s?.[g.date];E.push([g.date,x?.[0]??gameSecs(g),SP.indexOf(speed(g.h)),g.cc?1:0])}
+  for(const t in H?.g)if(!seen.has(+t)){const x=H.s?.[t];E.push([+t,x?.[0]??null,x?.[1]??5,x?.[2]??0])}return E}
+const byDay=()=>known1()&&(()=>pullHist(true)),regular=()=>daysBox(box,games.filter(mine).map(g=>[g.date,outcome(g,mine(g)),histNow()?.s?.[g.date]?.[0]??gameSecs(g)]),histNow(),{busy:histBusy,count:byDay()})
+const spent=()=>{const H=histNow(),E=played().filter(x=>(filt==='Tous'||SP[x[2]]===filt)&&(plat==='all'||(plat==='cc')===!!x[3]));return timeBox(box,E,range(per),{k:per.k,busy:histBusy,count:byDay(),own:H?.v!==2,from:H?.v===2?H.from:Math.min(...E.map(x=>x[0])),prev:per.k==='all'||per.k==='own'?null:before1(per),split:filt==='Tous'?spd:null,zoom})}
 /* Un encadré du tableau de bord, avec sa petite pièce en pixels */
 export const box=(piece,title,cls,...k)=>h('div.panel.box'+cls,{},h('div.ph',{},h('h2',{},title),h('i.px.px-'+piece,{'aria-hidden':'true'})),...k)
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null
@@ -286,7 +295,7 @@ function long(L,lab,pick,round){const t0=L[0].g.date,B=L.length>150&&t0?buckets(
   return{labels:T,dots:{name:B.u==='d'?'Moyenne du jour':B.u==='w'?'Moyenne de la semaine':'Moyenne du mois',v:D},v0:V,onpick:([a,b])=>zoom(a,b)}}
 function progress(full,short,list){
   const R=range(per),all=per.k==='all',me=full.filter(g=>inR(g,R)),past1=all?[]:full.filter(g=>inR(g,before1(per))),SF=full.map(g=>g.rev[mine(g)]),S=me.map(g=>g.rev[mine(g)]),N=10,last=all?S.slice(-N):S,before=all?S.slice(-2*N,-N):past1.map(g=>g.rev[mine(g)]),cmp=before.length>=(all?5:3)
-  if(!me.length)return h('section.dash',{},h('section.panel.note.six2',{},'Aucune partie analysée sur cette période. ',h('button.link',{onclick:()=>{per={k:'all',o:0};render()}},'Tout afficher')),regular())
+  if(!me.length)return h('section.dash',{},h('section.panel.note.six2',{},'Aucune partie analysée sur cette période. ',h('button.link',{onclick:()=>{per={k:'all',o:0};render()}},'Tout afficher')),spent(),regular())
   const A=avg(last.map(s=>s.acc)),A0=cmp?avg(before.map(s=>s.acc)):null,okF=full.filter(g=>counts(g,mine(g))&&!(g.date>=R[1])).map(g=>[g,mine(g)]),okP=okF.filter(x=>inR(x[0],R)),ok=okP.length?okP:okF,grp={}
   for(const x of ok.slice(-30))(grp[groupOf(x[0])]??=[]).push(x)
   const main=Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length)[0],GF=okF.filter(x=>groupOf(x[0])===main),LF=GF.map((_,i)=>level(GF.slice(Math.max(0,i-19),i+1))),k0=all?0:GF.findIndex(x=>x[0].date>=R[0]),GM=k0<0?[]:GF.slice(k0),LV=k0<0?[]:LF.slice(k0),now=LF.at(-1),past=all?(GF.length>=25?LF[GF.length-21]:null):(k0>0?LF[k0-1]:null),r10=v=>Math.round(v/10)*10
@@ -312,7 +321,7 @@ function progress(full,short,list){
         (others.length>0||nul>0||short>0)&&h('p.dim.small',{},others.length>0&&`Ailleurs : ${others.map(([k,l])=>`≈ ${r10(l.v)} ${nm1(k)}`).join(', ')}. `,(nul>0||short>0)&&`Non comptées : ${[nul>0&&`${nul} nulle${nul>1?'s':''}`,short>0&&`${short} trop courte${short>1?'s':''}`].filter(Boolean).join(' et ')}.`),
         h('details.why',{},h('summary',{},'Comment c’est calculé'),h('p.dim.small',{},'Trois mesures combinées selon leur fiabilité : ton classement, tes résultats face au niveau de tes adversaires, et la qualité de tes coups comparée à celle de vrais joueurs à la même cadence. Une partie seule (les carrés) fait bouger l’estimation autour de ton niveau : un peu vers le haut si elle est propre, nettement vers le bas si les erreurs s’accumulent. Sur un compte récent, le classement de départ est peu fiable : l’app attend qu’il se stabilise. Lichess affiche 1500 aux comptes sans partie classée : ce chiffre est ignoré.'))),
       GM.length>(all?2:1)?lineChart({height:250,...long(GM.map(([g,c],i)=>({g,dot:elo(g,c),v:LV[i]&&r10(LV[i].v)})),lab,pick,x=>Math.round(x)),lines0:{name:'Ton niveau',c:'var(--s1)'}}):h('p.dim.well',{},all?'La courbe apparaît à partir de trois parties gagnées ou perdues.':'Pas assez de parties gagnées ou perdues sur cette période pour tracer la courbe.'))),
-    regular(),
+    regular(),spent(),
     box('fou','Précision','.six',h('div.lead2',{},h('b.big-n',{},num(A)+' %'),h('span.dim',{},`sur ${few}`,delta(A,A0,1,' pt'))),
       me.length>1?lineChart({height:180,min:0,max:100,unit:' %',...long(((V)=>me.map((g,i)=>({g,dot:S[i].acc,v:V[i]})))(roll(s=>s.acc)),lab,pick,x=>x),lines0:{name:'Moyenne sur 10 parties',c:'var(--s2)'}}):h('p.dim.well',{},'La courbe apparaît à partir de deux parties analysées.')),
     box('couche','Erreurs et gaffes','.six',h('div.lead2',{},h('b.big-n',{},num(ER)),h('span.dim',{},'par partie',delta(ER,ER0,1,''))),
@@ -486,4 +495,4 @@ addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.cli
   for(let k=1;;k++)try{await read();awake=true;for(const x of heal)await x.save();break}catch(e){console.warn(e);if(k<3){await new Promise(r=>setTimeout(r,500*k));continue}if(db){sealed=true;look();$('#app').replaceChildren(h('main',{},h('section.panel.note',{},h('b',{},'Ton historique n’a pas pu s’ouvrir. '),'Rien n’est effacé, et l’app n’y touchera pas. Ferme les autres onglets de Contrecoup, puis réessaie. ',h('button.link',{onclick:()=>location.reload()},'Recharger la page'))));return}break}
   try{if(!db)throw 0;const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.().then(x=>{firm=x},()=>{})}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
   graves();await fixLi();
-  if(relang())return;look();sort();render();run();regrade();startSync();if(set.auto&&known1())pull(set.max||30,true)})()
+  if(relang())return;look();sort();render();run();regrade();startSync();if(hist&&histNow()&&(hist.v!==2||set.user?.trim()&&!hist.la||set.cc?.trim()&&!hist.ca))pullHist();if(set.auto&&known1())pull(set.max||30,true)})()

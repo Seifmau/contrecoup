@@ -38,6 +38,15 @@ export function unitChart({labels,series,onpick,height=210}){
     dates(svg,labels,i=>i===0?x0+2:i===n-1?x0+cw*n-2:X(i),W,H-8)
     return{x:X,at:x=>Math.floor((x-x0)/cw),on:i=>{hov.setAttribute('x',x0+cw*i);hov.setAttribute('visibility','visible')},off:()=>hov.setAttribute('visibility','hidden')}},
     i=>[D('dim',labels[i].t),...series.map(q=>D('',q.name+' : ',bold(String(q.v[i]))))],i=>onpick?.(labels[i].id),series.map(q=>({name:q.name,c:q.c,sq:true})))}
+/* Des durées : une barre par jour, semaine ou mois. v en secondes, fmt les écrit. */
+export function barChart({labels,v,sub,c,fmt,onpick,height=210}){
+  const n=labels.length,H=height,l=58,r=6,t=10,b=28,hi=Math.max(...v,60),ST=[60,300,600,900,1800,3600,7200,10800,18000,36000,72000,108000,180000,360000,720000,1800000,3600000],step=ST.find(x=>hi/x<=4)||hi/4,top=Math.ceil(hi/step)*step
+  return frame(H,n,(svg,W)=>{const cw=(W-l-r)/n,w=Math.max(1.5,Math.min(28,cw-(cw>8?3:cw>4?2:.7))),X=i=>l+cw*(i+.5),Y=x=>t+(1-x/top)*(H-t-b),hov=S('rect',{y:t,height:H-t-b,width:Math.max(cw,3),class:'hov',visibility:'hidden'});svg.append(hov)
+    for(let x=0;x<=top+1;x+=step)svg.append(S('line',{x1:l,x2:W-r,y1:Math.round(Y(x))+.5,y2:Math.round(Y(x))+.5,class:'grid'}),S('text',{x:l-8,y:Y(x)+4,class:'tick'},x?fmt(x).replace(/ h 00( min)?$/,' h'):'0'))
+    v.forEach((x,i)=>{if(!x)return;const y=Math.min(Y(x),H-b-2),k=Math.min(3,w/2,H-b-y),x0=X(i)-w/2;svg.append(S('path',{d:`M${x0.toFixed(1)} ${H-b}V${(y+k).toFixed(1)}q0 ${-k} ${k} ${-k}h${(w-2*k).toFixed(1)}q${k} 0 ${k} ${k}V${H-b}Z`,style:'fill:'+c}))})
+    dates(svg,labels,i=>i===0?l+2:i===n-1?W-r:X(i),W,H-8)
+    return{x:X,at:x=>Math.floor((x-l)/cw),on:i=>{hov.setAttribute('x',X(i)-Math.max(cw,3)/2);hov.setAttribute('visibility','visible')},off:()=>hov.setAttribute('visibility','hidden')}},
+    i=>[D('dim',labels[i].t),D('',bold(v[i]?fmt(v[i]):'0 min'),sub[i]?`, ${sub[i]}`:'')],i=>onpick?.(labels[i].id),[])}
 export function evalGraph(g,mv,pick){const n=g.moves.length,H=40,svg=S('svg',{viewBox:`0 0 ${n} ${H}`,preserveAspectRatio:'none',role:'img','aria-label':'Avantage au fil de la partie'}),y=i=>H*(1-win(g.evals[i])/100)
   let d=`M0 ${H}`;for(let i=0;i<=n;i++)d+=`L${i} ${y(i).toFixed(2)}`;svg.append(S('path',{d:d+`L${n} ${H}Z`,class:'adv'}),S('line',{x1:0,x2:n,y1:H/2,y2:H/2,class:'mid'}),S('line',{x1:0,x2:0,y1:0,y2:H,class:'now'}))
   const box=D('eg',svg);mv.forEach((m,i)=>{if(!['brilliant','great','mistake','miss','blunder'].includes(m.k))return;const p=document.createElement('i');p.style.cssText=`left:${(i+1)/n*100}%;top:${y(i+1)/H*100}%;background:var(--${m.k})`;box.append(p)})

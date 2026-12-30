@@ -1,11 +1,11 @@
 import{h,num,day}from'./ui.js'
+import{dur}from'./temps.js'
 /* Régularité : jours joués d'affilée et parties par jour. Le décompte ne garde que la date et le résultat de chaque partie. */
 export const WEEKS=26
 const pad=n=>String(n).padStart(2,'0')
 export const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())
 export const dayKey=t=>key(new Date(t)),dayT=k=>{const[y,m,d]=k.split('-').map(Number);return+new Date(y,m-1,d)}
 const back=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()-n)
-export const since6=()=>+back(new Date,WEEKS*7)
 /* Lit seulement les en-têtes d'un PGN : {heure de début: v|d|l} */
 export function heads(pgn,name){const o={},me=name.trim().toLowerCase()
   for(const b of pgn.split(/(?=\[Event ")/)){const H={};for(const m of b.matchAll(/^\[(\w+) "([^"\n]*)"\]/gm))H[m[1]]=m[2]
@@ -17,10 +17,10 @@ export function buckets(a,b){const at=(t,k=0)=>{const d=new Date(t);return+new D
   let s=u==='d'?at(a):u==='w'?at(a,-((d.getDay()+6)%7)):+new Date(d.getFullYear(),d.getMonth(),1);while(s<=b){const x=new Date(s),e=u==='d'?at(s,1):u==='w'?at(s,7):+new Date(x.getFullYear(),x.getMonth()+1,1)
     B.push({s,e,t:u==='d'?day(s):u==='w'?`Semaine du ${day(s)}`:x.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})});s=e}
   B.u=u;return B}
-/* own = [[heure, résultat]…] des parties importées ; hist = décompte récupéré sur Lichess et chess.com */
-export function tallyDays(own,hist){const D=new Map,add=(t,r)=>{const k=key(new Date(+t)),x=D.get(k)||{n:0,v:0,d:0,l:0};x.n++;if(r)x[r]++;D.set(k,x)},seen=new Set
-  for(const[t,r]of own)if(t){seen.add(t);add(t,r)}
-  for(const t in hist?.g||{})if(!seen.has(+t))add(t,hist.g[t])
+/* own = [[heure, résultat, secondes]…] des parties importées ; hist = décompte récupéré sur Lichess et chess.com */
+export function tallyDays(own,hist){const D=new Map,add=(t,r,s)=>{const k=key(new Date(+t)),x=D.get(k)||{n:0,v:0,d:0,l:0,s:0};x.n++;if(r)x[r]++;x.s+=s||0;D.set(k,x)},seen=new Set
+  for(const[t,r,s]of own)if(t){seen.add(t);add(t,r,s)}
+  for(const t in hist?.g||{})if(!seen.has(+t))add(t,hist.g[t],hist.s?.[t]?.[0])
   return D}
 export function streaks(D,now=new Date){const at=n=>D.get(key(back(now,n)))?.n||0;let cur=0,i=at(0)?0:1;while(at(i)){cur++;i++}
   let best=0,run=0,prev=null;for(const k of[...D.keys()].sort()){const[y,m,d]=k.split('-').map(Number),u=Date.UTC(y,m-1,d);run=prev!=null&&u-prev===864e5?run+1:1;prev=u;best=Math.max(best,run)}
@@ -39,7 +39,7 @@ function calendar(D,from,tellOf,lv=[2,4,6]){const grid=h('div.cal'),say=h('p.cal
     grid.style.setProperty('--n',n);grid.replaceChildren(...kids);tell(...today)}
   new ResizeObserver(e=>{const w=Math.floor(e[0].contentRect.width);if(w>100&&w!==W)paint(w)}).observe(grid)
   return h('div.well.calw',{},grid,say)}
-const tellGames=x=>{const parts=x?[x.v&&`${x.v} gagnée${x.v>1?'s':''}`,x.d&&(x.d>1?`${x.d} nulles`:`${x.d} nulle`),x.l&&`${x.l} perdue${x.l>1?'s':''}`].filter(Boolean).join(', '):'';return games(x?.n||0)+(parts?` (${parts})`:'')}
+const tellGames=x=>{const parts=x?[x.v&&`${x.v} gagnée${x.v>1?'s':''}`,x.d&&(x.d>1?`${x.d} nulles`:`${x.d} nulle`),x.l&&`${x.l} perdue${x.l>1?'s':''}`].filter(Boolean).join(', '):'';return games(x?.n||0)+(parts?` (${parts})`:'')+(x?.s?`, ${dur(x.s)}`:'')}
 /* Régularité à l'entraînement : D = jour → {n, p puzzles, c manches de cases} */
 export function trainBox(box,D){const s=streaks(D),t=(l,v)=>h('div',{},h('span.dim',{},l),h('b',{},v)),pl=(n,w)=>`${n} ${w}${n>1?'s':''}`,W=(p,c,l)=>[p&&pl(p,'puzzle'),c&&(c>1?`${c} manches de cases`:'1 manche de cases'),l&&(l>1?`${l} exercices de cours`:'1 exercice de cours')].filter(Boolean).join(', ')
   return box('sablier','Ta régularité à l’entraînement','.lvl',h('div.lv',{},h('div.lvn',{},h('b.big-n.xl',{},days(s.cur)),
@@ -52,5 +52,5 @@ export function daysBox(box,own,hist,opt){const D=tallyDays(own,hist);if(!D.size
   return box('sablier','Ta régularité','.lvl',h('div.lv',{},h('div.lvn',{},h('b.big-n.xl',{},days(s.cur)),
       h('span.dim',{},!s.cur?'Pas de série en cours. Une partie suffit pour en lancer une.':s.today?'d’affilée, aujourd’hui compris.':'d’affilée jusqu’à hier. Joue aujourd’hui pour continuer.'),
       h('div.comp.c2',{},t('Aujourd’hui',s.today?games(s.today):'0'),t('Sur 7 jours',s.week?games(s.week):'0'),t('Par jour joué',num(s.per)),t('Meilleure série',days(s.best))),
-      h('p.dim.small.cal-note',{},opt.busy?'Je compte tes parties des 6 derniers mois…':hist?'Toutes tes parties des 6 derniers mois, tous sites et cadences confondus.':[`Compté sur tes ${own.length} parties importées. `,opt.count&&h('button.link',{onclick:opt.count},'Compter toutes mes parties')])),
+      h('p.dim.small.cal-note',{},opt.busy?'Je compte toutes tes parties…':hist?(hist.from>0?`Tes parties depuis le ${day(hist.from)}, tous sites et cadences confondus.`:'Toutes tes parties, tous sites et cadences confondus.'):[`Compté sur tes ${own.length} parties importées. `,opt.count&&h('button.link',{onclick:opt.count},'Compter toutes mes parties')])),
     calendar(D,from,tellGames)))}
