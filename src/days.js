@@ -12,8 +12,8 @@ export function heads(pgn,name){const o={},me=name.trim().toLowerCase()
     const w=H.White?.toLowerCase()===me,d=(H.UTCDate||'').split('.').map(Number),t=(H.UTCTime||'').split(':').map(Number);if(!w&&H.Black?.toLowerCase()!==me||d.length<3||t.length<3||[...d,...t].some(isNaN))continue
     const r=H.Result==='1/2-1/2'?'d':H.Result==='1-0'?(w?'v':'l'):H.Result==='0-1'?(w?'l':'v'):null;if(r)o[Date.UTC(d[0],d[1]-1,d[2],...t)]=r}
   return o}
-/* Découpe une durée : par jour jusqu'à 4 mois, par semaine jusqu'à 2 ans, par mois ensuite. Chaque tranche : s début, e fin, t nom. */
-export function buckets(a,b){const at=(t,k=0)=>{const d=new Date(t);return+new Date(d.getFullYear(),d.getMonth(),d.getDate()+k)},n=Math.round((at(b)-at(a))/864e5)+1,u=n<=120?'d':n<=730?'w':'m',B=[],d=new Date(a)
+/* Découpe une durée (force : 'd', 'w' ou 'm') : par jour jusqu'à 4 mois, par semaine jusqu'à 2 ans, par mois ensuite. Chaque tranche : s début, e fin, t nom. */
+export function buckets(a,b,force){const at=(t,k=0)=>{const d=new Date(t);return+new Date(d.getFullYear(),d.getMonth(),d.getDate()+k)},n=Math.round((at(b)-at(a))/864e5)+1,u=force||(n<=120?'d':n<=730?'w':'m'),B=[],d=new Date(a)
   let s=u==='d'?at(a):u==='w'?at(a,-((d.getDay()+6)%7)):+new Date(d.getFullYear(),d.getMonth(),1);while(s<=b){const x=new Date(s),e=u==='d'?at(s,1):u==='w'?at(s,7):+new Date(x.getFullYear(),x.getMonth()+1,1)
     B.push({s,e,t:u==='d'?day(s):u==='w'?`Semaine du ${day(s)}`:x.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})});s=e}
   B.u=u;return B}

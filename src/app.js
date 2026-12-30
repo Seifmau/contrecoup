@@ -225,13 +225,14 @@ export function range(p){const n=new Date,y=n.getFullYear(),m=n.getMonth(),d=n.g
   return p.k==='own'?[p.a,p.b]:[-Infinity,Infinity]}
 const inR=(g,[a,b])=>g.date>=a&&g.date<b,before1=p=>p.k==='own'?[2*p.a-p.b,p.a]:range({...p,o:p.o-1})
 function perName(p){const[a,b]=range(p),A=new Date(a),l=x=>new Date(x).toLocaleDateString('fr-FR',{day:'numeric',month:'long',...(new Date(x).getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})}).replace(/^1 (?=[a-zéû]+( \d{4})?$)/,EN?'1 ':'1er ')
-  return p.k==='day'?p.o===0?'Aujourd’hui':p.o===-1?'Hier':capi(A.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})):p.k==='month'?capi(A.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})):p.k==='year'?String(A.getFullYear()):`Du ${l(a)} au ${l(b-36e5*12)}`}
+  return p.k==='day'?p.o===0?'Aujourd’hui':p.o===-1?'Hier':capi(A.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})):p.k==='month'?capi(A.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})):p.k==='year'?String(A.getFullYear()):(z=>A.getMonth()===z.getMonth()&&A.getFullYear()===z.getFullYear()?`Du ${A.getDate()===1&&!EN?'1er':A.getDate()} au ${l(b-36e5*12)}`:`Du ${l(a)} au ${l(b-36e5*12)}`)(new Date(b-36e5*12))}
 function pickDates(){const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},[a,b]=per.k==='all'?range({k:'month',o:0}):range(per),day0=v=>{const[y,m,d]=v.split('-').map(Number);return y>1900&&y<3000?D0(y,m-1,d):null}
   const A=h('input',{type:'date',value:iso(a),max:iso(Date.now())}),B=h('input',{type:'date',value:iso(Math.min(b-1,Date.now())),max:iso(Date.now())})
   dialog('Choisir les dates',h('div.form',{},h('label',{},'Du',A),h('label',{},'Au',B)),[['Afficher',()=>{let x=day0(A.value),y=day0(B.value);if(!x||!y){toast('Indique les deux dates.',true);return false}if(x>y)[x,y]=[y,x];per={k:'own',o:0,a:+x,b:+D0(y.getFullYear(),y.getMonth(),y.getDate()+1)};render()}]])}
 /* first : date la plus ancienne ; note : ce que contient la période */
-export function perBar(first,note){const R=range(per),set1=k=>{per={k,o:0};render()},mv=d=>{per={...per,o:per.o+d};render()},nav=!['all','own'].includes(per.k)
-  return h('div.per',{},h('div.seg',{role:'group','aria-label':'Période'},[['all','Tout'],['day','Jour'],['week','Semaine'],['month','Mois'],['year','Année']].map(([k,l])=>h('button',{'aria-pressed':String(per.k===k),onclick:()=>set1(k)},l)),h('button',{'aria-pressed':String(per.k==='own'),onclick:pickDates},'Dates')),
+export const perBar=(first,note)=>perCtl(per,p=>{per=p;render()},first,note,true)
+function perCtl(per,to,first,note,own){const R=range(per),set1=k=>to({k,o:0}),mv=d=>to({...per,o:per.o+d}),nav=!['all','own'].includes(per.k)
+  return h('div.per',{},h('div.seg',{role:'group','aria-label':'Période'},[['all','Tout'],['day','Jour'],['week','Semaine'],['month','Mois'],['year','Année']].map(([k,l])=>h('button',{'aria-pressed':String(per.k===k),'data-z':k,onclick:()=>set1(k)},l)),own&&h('button',{'aria-pressed':String(per.k==='own'),onclick:pickDates},'Dates')),
     per.k!=='all'&&h('div.pern',{},nav&&h('button.pa',{'aria-label':'Période précédente',title:'Période précédente',disabled:!(R[0]>first),onclick:()=>mv(-1)},'‹'),h('b',{},perName(per)),nav&&h('button.pa',{'aria-label':'Période suivante',title:'Période suivante',disabled:per.o>=0,onclick:()=>mv(1)},'›'),
       note&&h('span.dim',{},note)))}
 /* n : parties analysées dans la période ; more : jouées mais pas dans l'app */
@@ -278,7 +279,9 @@ export async function histIn(x){x=cleanHist(x);if(!x||x.who!==histWho())return;h
 function played(){const H=histNow(),E=[],seen=new Set;for(const g of games)if(g.date&&mine(g)){seen.add(g.date);const x=H?.s?.[g.date];E.push([g.date,x?.[0]??gameSecs(g),SP.indexOf(speed(g.h)),g.cc?1:0])}
   for(const t in H?.g)if(!seen.has(+t)){const x=H.s?.[t];E.push([+t,x?.[0]??null,x?.[1]??5,x?.[2]??0])}return E}
 const byDay=()=>known1()&&(()=>pullHist(true)),regular=()=>daysBox(box,games.filter(mine).map(g=>[g.date,outcome(g,mine(g)),histNow()?.s?.[g.date]?.[0]??gameSecs(g)]),histNow(),{busy:histBusy,count:byDay()})
-const spent=()=>{const H=histNow(),E=played().filter(x=>(filt==='Tous'||SP[x[2]]===filt)&&(plat==='all'||(plat==='cc')===!!x[3]));return timeBox(box,E,range(per),{k:per.k,busy:histBusy,count:byDay(),own:H?.v!==2,from:H?.v===2?H.from:Math.min(...E.map(x=>x[0])),prev:per.k==='all'||per.k==='own'?null:before1(per),split:filt==='Tous'?spd:null,zoom})}
+/* Le zoom du temps de jeu est à part : il suit la période du haut, jusqu'à ce qu'on en choisisse une autre dans l'encadré */
+let tz=null,tzOf=null,tBox=null;const tUnit={}
+const spent=()=>{if(tzOf!==per){tz=null;tzOf=per}const p=tz||per,redo=()=>{const k=document.activeElement?.dataset?.z,old=tBox,n=spent();old.replaceWith(n);if(k)n.querySelector(`[data-z=${k}]`)?.focus({preventScroll:true})},to=x=>{tz=x;redo()},H=histNow(),E=played().filter(x=>(filt==='Tous'||SP[x[2]]===filt)&&(plat==='all'||(plat==='cc')===!!x[3]));return tBox=timeBox(box,E,range(p),{k:p.k,nav:E.length>0&&perCtl(p,to,E.reduce((m,x)=>Math.min(m,x[0]),1/0)),unit:tUnit[p.k],setUnit:u=>{tUnit[p.k]=u;redo()},busy:histBusy,count:byDay(),own:H?.v!==2,from:H?.v===2?H.from:Math.min(...E.map(x=>x[0])),prev:p.k==='all'||p.k==='own'?null:before1(p),split:filt==='Tous'?spd:null,zoom:to})}
 /* Un encadré du tableau de bord, avec sa petite pièce en pixels */
 export const box=(piece,title,cls,...k)=>h('div.panel.box'+cls,{},h('div.ph',{},h('h2',{},title),h('i.px.px-'+piece,{'aria-hidden':'true'})),...k)
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null

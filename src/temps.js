@@ -36,20 +36,26 @@ export function cleanHist(x){if(x?.v!==2||typeof x.who!=='string')return null;co
   return{v:2,who:x.who.slice(0,90),g,s,from:n(x.from),li:n(x.li),lo:n(x.lo),la:x.la?1:0,cc:n(x.cc),cm:n(x.cm),ca:x.ca?1:0}}
 
 /* ---------- L'encadré ----------
-   E = [[heure, secondes ou null, cadence]…] ; R = période ; o = {k, busy, count, from, prev, own, split, zoom} */
+   E = [[heure, secondes ou null, cadence]…] ; R = période ; o = {k, busy, count, from, prev, own, split, nav, unit, setUnit, zoom} */
+const D0=(t,k=0)=>{const d=new Date(t);return+new Date(d.getFullYear(),d.getMonth(),d.getDate()+k)},short=(t,o)=>new Date(t).toLocaleDateString('fr-FR',o)
+/* La période qui correspond à une barre : le jour, la semaine ou le mois, compté depuis aujourd'hui */
+const zoomTo=(u,s)=>{const n=new Date,d=new Date(s),days=Math.round((D0(s)-D0(n))/864e5);return u==='m'?{k:'month',o:(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth()}:u==='w'?{k:'week',o:Math.round((days+(n.getDay()+6)%7)/7)}:{k:'day',o:days}}
 export function timeBox(box,E,R,o){if(!E.length)return null
-  const D0=(t,k=0)=>{const d=new Date(t);return+new Date(d.getFullYear(),d.getMonth(),d.getDate()+k)},inn=(a,b)=>K.filter(x=>x[0]>=a&&x[0]<b),sum=L=>L.reduce((t,x)=>t+x[1],0),pl=n=>`${num(n,0)} partie${n>1?'s':''}`
+  const inn=(a,b)=>K.filter(x=>x[0]>=a&&x[0]<b),sum=L=>L.reduce((t,x)=>t+x[1],0),pl=n=>`${num(n,0)} partie${n>1?'s':''}`,or0=x=>x?dur(x):'0 min'
   const K=E.filter(x=>x[1]!=null).sort((a,b)=>a[0]-b[0]),L=inn(...R),all=o.k==='all',lost=E.filter(x=>x[1]==null&&x[0]>=R[0]&&x[0]<R[1]).length,st=(l,v)=>h('div',{},h('span.dim',{},l),h('b',{},v))
   const more=o.busy?'Je compte toutes tes parties. Tu peux continuer à jouer.':o.own?[`Compté sur tes parties importées. `,o.count&&h('button.link',{onclick:o.count},'Compter toutes mes parties')]:null
   const note=h('p.dim.small.cal-note',{},more||'Du début à la fin de chaque partie, réflexion de l’adversaire comprise.',!more&&o.from>0&&` Compté depuis le ${day(o.from)}.`,lost>0&&(lost>1?` ${lost} parties par correspondance ou sans durée connue ne sont pas comptées.`:' 1 partie par correspondance ou sans durée connue n’est pas comptée.'))
-  if(!L.length)return box('pendule','Temps de jeu','.lvl',h('p.dim',{},K.length?'Aucune partie sur cette période.':'Tes parties importées n’ont pas de pendule, leur durée est inconnue.'),(!K.length||o.busy)&&note)
-  const T=sum(L),days=new Set(L.map(x=>dayKey(x[0]))).size,now=Date.now(),one=R[1]-R[0]<9.1e7||all&&dayKey(L[0][0])===dayKey(now)
-  const S=all?[st('Aujourd’hui',(x=>x?dur(x):'0 min')(sum(inn(D0(now),1/0)))),st('Sur 7 jours',(x=>x?dur(x):'0 min')(sum(inn(D0(now,-6),1/0))))]:[st('Plus longue partie',dur(Math.max(...L.map(x=>x[1])))),o.prev&&(o.from<=o.prev[0]||inn(...o.prev).length>0)?st('Période d’avant',(x=>x?dur(x):'0 min')(sum(inn(...o.prev)))):st('Jours joués',String(days))]
-  // une barre par heure sur une journée, sinon par jour, par semaine ou par mois
-  const d0=D0(L[0][0]),B=one?Array.from({length:24},(_,i)=>{const s=+new Date(new Date(d0).getFullYear(),new Date(d0).getMonth(),new Date(d0).getDate(),i);return{s,e:s+36e5,t:EN?String.raw`${i}:00–${i+1}:00`:String.raw`${i} h – ${i+1} h`,d:EN?String.raw`${i}:00`:String.raw`${i} h`}}):buckets(['week','month'].includes(o.k)||K[0][0]<R[0]&&!all?R[0]:L[0][0],D0(Math.min(now,R[1]-36e5)))
+  if(!L.length)return box('pendule','Temps de jeu','.lvl',K.length>0&&o.nav,h('p.dim',{},K.length?'Aucune partie sur cette période.':'Tes parties importées n’ont pas de pendule, leur durée est inconnue.'),(!K.length||o.busy)&&note)
+  const T=sum(L),days=new Set(L.map(x=>dayKey(x[0]))).size,now=Date.now(),span=all?(D0(now)-D0(L[0][0]))/864e5+1:(R[1]-R[0])/864e5,one=span<1.1
+  const S=all?[st('Aujourd’hui',or0(sum(inn(D0(now),1/0)))),st('Sur 7 jours',or0(sum(inn(D0(now,-6),1/0))))]:[st('Plus longue partie',dur(Math.max(...L.map(x=>x[1])))),o.prev&&(o.from<=o.prev[0]||inn(...o.prev).length>0)?st('Période d’avant',or0(sum(inn(...o.prev)))):st('Jours joués',String(days))]
+  // une barre par heure sur une journée, sinon par jour, semaine ou mois, au choix tant que ça reste lisible
+  const U=one?[]:[['d','jour',span<=120],['w','semaine',span>10&&span<=1100],['m','mois',span>62]].filter(x=>x[2]),u=U.some(x=>x[0]===o.unit)?o.unit:o.k==='year'?'m':span<=120?'d':span<=730?'w':'m',d0=D0(all?now:R[0]),fix=['week','month','year'].includes(o.k)
+  const B=one?Array.from({length:24},(_,i)=>{const d=new Date(d0),s=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),i);return{s,e:s+36e5,t:EN?String.raw`${i}:00–${i+1}:00`:String.raw`${i} h – ${i+1} h`,d:EN?String.raw`${i}:00`:String.raw`${i} h`}}):buckets(all||!fix&&K[0][0]>=R[0]?L[0][0]:R[0],fix?R[1]-36e5:D0(Math.min(now,R[1]-36e5)),u)
   let i=0;const V=B.map(b=>{let s=0,n=0;while(i<L.length&&L[i][0]<b.e){s+=L[i][1];n++;i++}return[s,n]})
+  const name=(b,i)=>b.d||(u==='m'?short(b.s,{month:'short',...(!i&&o.k!=='year'||o.k!=='year'&&!new Date(b.s).getMonth()?{year:'numeric'}:{})}):o.k==='week'?short(b.s,{weekday:'short',day:'numeric'}):day(Math.max(b.s,all?0:R[0]))),full=b=>u==='w'&&!one&&!all?`${day(Math.max(b.s,R[0]))} – ${day(Math.min(b.e,R[1])-432e5)}`:u==='d'&&!one?short(b.s,{weekday:'long',day:'numeric',month:'long'}):b.t
   const C=SP.map((n,k)=>[n,L.filter(x=>x[2]===k)]).filter(x=>x[1].length).map(([n,l])=>[n,sum(l),l.length]).sort((a,b)=>b[1]-a[1])
-  return box('pendule','Temps de jeu','.lvl',h('div.lv.tpl',{},h('div.lvn',{},h('b.big-n.xl',{},dur(T)),h('span.dim',{},`passées à jouer, en ${pl(L.length)}`),
-      h('div.comp.c2',{},S,one&&!all?st('Parties jouées',String(L.length)):st('Par jour joué',dur(T/days)),st('Partie moyenne',dur(T/L.length))),note),
-    barChart({height:innerWidth<760?230:290,labels:B.map(b=>({t:b.t,d:b.d||day(b.s),id:one||B.u==='d'?null:[b.s,b.e]})),v:V.map(x=>x[0]),fmt:dur,sub:V.map(x=>x[1]?pl(x[1]):'aucune partie'),c:'var(--s1)',onpick:x=>x&&o.zoom(...x)})),
+  const chart=barChart({height:innerWidth<760?230:290,labels:B.map((b,i)=>({t:full(b),d:name(b,i),n:o.k==='week'?short(b.s,{weekday:'narrow'}):o.k==='year'&&u==='m'?short(b.s,{month:'narrow'}):null,id:one?null:[u,b.s]})),v:V.map(x=>x[0]),fmt:dur,sub:V.map(x=>x[1]?pl(x[1]):'aucune partie'),c:'var(--s1)',onpick:x=>x&&o.zoom(zoomTo(...x))})
+  if(U.length>1)chart.prepend(h('div.tpu',{role:'group','aria-label':'Une barre par'},h('span.dim',{},'Une barre par'),h('div.seg',{},U.map(([k,l])=>h('button',{'aria-pressed':String(k===u),'data-z':k,onclick:()=>o.setUnit(k)},l)))))
+  return box('pendule','Temps de jeu','.lvl',o.nav,h('div.lv.tpl',{},h('div.lvn',{},h('b.big-n.xl',{},dur(T)),h('span.dim',{},`passées à jouer, en ${pl(L.length)}`),
+      h('div.comp.c2',{},S,one&&!all?st('Parties jouées',String(L.length)):st('Par jour joué',dur(T/days)),st('Partie moyenne',dur(T/L.length))),note),chart),
     o.split&&C.length>1&&h('table.bars.tps',{},C.map(([n,s,k])=>h('tr',{},h('th',{scope:'row'},o.split(n)),h('td.bar',{},h('span',{style:`width:${Math.max(1,s/C[0][1]*100)}%;background:var(--s1)`})),h('td.n',{},dur(s)),h('td.n.dim',{},pl(k))))))}

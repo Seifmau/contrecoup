@@ -1490,7 +1490,12 @@
 "passées à jouer, en {0}": "spent playing, over {0}",
 " {0} parties par correspondance ou sans durée connue ne sont pas comptées.": " {0} correspondence games or games of unknown length are not counted.",
 " 1 partie par correspondance ou sans durée connue n’est pas comptée.": " 1 correspondence game or game of unknown length is not counted.",
-"Parties jouées": "Games played"
+"Parties jouées": "Games played",
+"Touche encore pour zoomer": "Tap again to zoom",
+"Clique pour zoomer": "Click to zoom",
+"Une barre par": "One bar per",
+"semaine": "week",
+"mois": "month"
 },
 "explain": {
 "pion": "pawn",
