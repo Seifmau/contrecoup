@@ -9,7 +9,9 @@ import{K,$,h,fr,num,evalTxt,badge,day,toast}from'./ui.js'
 import{capNodes,capMove}from'./material.js'
 import{bd,buildBoard,mini,place,clearMarks,mark,arrow,addArrow}from'./board.js'
 import{openingsView,courseView,trainView,importStudy,OP,courseFor,openCourse}from'./openings.js'
-import{cleanGame,cleanSet,chessLink}from'./clean.js'
+import{cleanGame,cleanSet,chessLink,cleanTomb,packGame,mergeGame}from'./clean.js'
+import{js}from'./merge.js'
+import{bucket,touch,startSync,syncView,syncNote,syncLine,linked}from'./sync.js'
 import{explain,ouv}from'./explain.js'
 import{face,coach as who,setCoach,coachPick,quips,quipFree,opener,greet}from'./coach.js'
 import{ending}from'./ending.js'
@@ -32,18 +34,38 @@ export async function tx(s,m,f){if(!db)return;const w=m==='readwrite';if(w&&seal
   catch(e){if(w&&Date.now()-warned>3e4){warned=Date.now();toast(e?.name==='QuotaExceededError'?'Plus assez de place pour enregistrer. Télécharge une copie depuis les réglages, puis libère de l’espace sur ton appareil.':'Le dernier enregistrement a échoué. Télécharge une copie depuis les réglages, puis recharge la page.',true)}throw e}
   if(w&&s!=='set')changed();return x}
 /* Enregistre un carnet entier sans jamais écraser plus récent : on relit ce qui est déjà gardé (autre onglet, autre version) et on fusionne. */
-export const saveDoc=(k,merge)=>tx('train','readwrite',s=>{const r=s.get(k);r.onsuccess=()=>s.put(merge(r.result),k);return r})
+export const saveDoc=(k,merge)=>tx('train','readwrite',s=>{const r=s.get(k);r.onsuccess=()=>s.put(merge(r.result),k);return r}).then(x=>{touch(k);return x})
 /* Avant chaque nouvelle version, et une fois par jour, une copie intacte de l'entraînement est mise de côté. Elle sert si un carnet devient illisible. */
 const BUILD=/sha256-([\w+/]{16})/.exec(document.querySelector('meta[http-equiv]')?.content||'')?.[1]||'',DOCS=['puzzles','cases','rep','all','cours'],getDoc=k=>tx('train','readonly',s=>s.get(k))
 async function copies(){const[a,b,...L]=await Promise.all(['copie-1','copie-2',...DOCS].map(getDoc))
   if(L.some(Boolean)&&!(a&&a.v===BUILD&&Date.now()-a.t<864e5))await tx('train','readwrite',s=>{if(a)s.put(a,'copie-2');return s.put({t:Date.now(),v:BUILD,d:Object.fromEntries(DOCS.map((k,i)=>[k,L[i]]))},'copie-1')})
   return[a?.d,b?.d].filter(Boolean)}
-const save=g=>tx('games','readwrite',s=>s.put(g))
+const save=async g=>{await tx('games','readwrite',s=>s.put(g));touch(bucket(g.id))},drop=async id=>{await tx('games','readwrite',s=>s.delete(id));touch(bucket(id))}
 /* Parties Lichess enregistrées avant que l'app connaisse les liens lichess.org/game/… : on leur rend leur vrai numéro */
 async function fixLi(){for(const g of [...games]){const m=!g.lichess&&!g.cc&&liId(g.h);if(!m)continue;const old=g.id,twin=games.find(x=>x!==g&&x.id===m[1])
   try{if(twin&&(twin.evals||!g.evals))games=games.filter(x=>x!==g);else{if(twin)games=games.filter(x=>x!==twin);g.id=m[1];g.lichess=true;await save(g)}
-  if(old!==m[1])await tx('games','readwrite',s=>s.delete(old))}catch(e){console.warn(e)}}}
+  if(old!==m[1])await drop(old)}catch(e){console.warn(e)}}}
 const saveSet=()=>tx('set','readwrite',s=>s.put(set,'set'))
+
+/* ---------- Ce qui voyage entre deux appareils reliés (voir sync.js) ---------- */
+export const DB=()=>!!db&&!sealed,prefs=()=>set,keepPrefs=saveSet
+// un nom court par appareil, tiré au hasard : il sert seulement à additionner les exercices faits le même jour sur deux appareils
+export const devId=()=>{if(!/^[a-z\d]{4}$/.test(set.dev||'')){set.dev=Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>'abcdefghijklmnopqrstuvwxyz234567'[x&31]).join('');saveSet()}return set.dev}
+const stamp=()=>{set.at=Date.now();touch('reglages')}
+export const gone=id=>!!set.tomb?.[id]&&!set.tomb[id][1],bury=(id,back)=>{if(back&&!gone(id))return;(set.tomb??={})[id]=[Date.now(),back];saveSet();touch('reglages')}
+const graves=x=>{const t=set.tomb=cleanTomb(set.tomb);for(const[k,v]of Object.entries(cleanTomb(x)))if(!t[k]||v[0]>t[k][0]||v[0]===t[k][0]&&v[1]>t[k][1])t[k]=v;for(const k of set.gone||[])t[k]??=[1,0];delete set.gone;set.tomb=cleanTomb(t)}
+export const prefsOut=()=>{const tomb=cleanTomb(set.tomb),p={user:(set.user||'').trim(),cc:(set.cc||'').trim(),coach:set.coach||'',scale:set.scale||'',auto:!!set.auto,max:set.max||0};return set.at||p.user||p.cc||Object.keys(tomb).length?{v:1,at:set.at||0,...p,tomb}:null}
+/* Au premier contact, les réglages de l'autre appareil l'emportent, complétés par ceux d'ici ; ensuite, le dernier changement compte. */
+export async function prefsIn(x,first){if(x?.v>1)throw Object.assign(new Error,{k:'version'})
+  const p=cleanSet(x),me=prefsOut()||{},at=x.at>0?x.at:0,F=['user','cc','coach','scale','max'],put=(o,b)=>{for(const f of F){const v=o[f]||b?.[f];if(v)set[f]=v;else if(f==='user'||f==='cc')set[f]='';else delete set[f]}set.auto=!!o.auto}
+  if(first){const plus=F.some(f=>!p[f]&&me[f]);put(p,me);set.at=plus?Date.now():at}else if(at>(set.at||0)||at===(set.at||0)&&js({...p,tomb:0})>js({...cleanSet(me),tomb:0})){put(p);set.at=at}
+  graves(x.tomb);for(const g of games.filter(g=>gone(g.id)))await drop(g.id);games=games.filter(g=>!gone(g.id));for(const c of OP.mine.filter(c=>gone('c:'+c.id)))await tx('courses','readwrite',s=>s.delete(c.id));OP.mine=OP.mine.filter(c=>!gone('c:'+c.id));look();await saveSet()}
+export const partOut=n=>{const L=games.filter(g=>bucket(g.id)===n).map(packGame).sort((a,b)=>a.id<b.id?-1:1);return L.length?L:null}
+export async function partIn(L){for(const raw of Array.isArray(L)?L.slice(0,1e4):[]){if(!raw||gone(raw.id))continue;const own=games.find(g=>g.id===raw.id),was=own&&packGame(own),m=was?mergeGame(was,raw):raw;if(was&&js(m)===js(was))continue
+    const g=cleanGame(m);if(!g)continue;if(!own){if(g.evals)g.rev=review(g,g.evals,book);games.push(g);await save(g);continue}
+    const fresh=js(g.evals)!==js(own.evals);for(const k of['out','outAt'])delete own[k];if(g.evals)delete own.err;Object.assign(own,g);if(fresh&&g.evals)own.rev=review(own,own.evals,book);await save(own)}}
+/* Des nouveautés sont arrivées : on rafraîchit l'écran, sauf en plein exercice */
+export async function settle(){sort();if(route.v==='game'&&!cur())return go('home');if(['home','games','palmares','suivi','cours','openings','library'].includes(route.v)&&!document.querySelector('dialog')&&!document.activeElement?.closest?.('input,select'))render();run()}
 const book=JSON.parse(document.getElementById('book').textContent);book.pos=new Set([...book.pos,...Object.keys(book.names)])
 
 /* ---------- Apparence : thème et coach ---------- */
@@ -51,7 +73,7 @@ const osDark=matchMedia('(prefers-color-scheme:dark)'),root=document.documentEle
 const isLight=()=>set.theme==='clair'||(set.theme==='auto'&&!osDark.matches)
 function look(){const l=isLight();root.dataset.theme=l?'clair':'sombre';setCoach(set.coach);document.querySelector('meta[name=theme-color]')?.setAttribute('content',l?'#ECE5F2':'#211B2B');try{localStorage.setItem('contrecoup-theme',set.theme||'')}catch{}}
 try{set.theme=localStorage.getItem('contrecoup-theme')||undefined}catch{}root.lang=LANG;if(EN)document.title='Contrecoup';look();osDark.addEventListener('change',look)
-function pickCoach(){let id=who().id;dialog('Choisis ton coach',coachPick(id,x=>id=x),[['Choisir',()=>{set.coach=id;saveSet();look();render()}]])}
+function pickCoach(){let id=who().id;dialog('Choisis ton coach',coachPick(id,x=>id=x),[['Choisir',()=>{set.coach=id;stamp();saveSet();look();render()}]])}
 
 /* ---------- Fichier de sauvegarde sur le Mac, tenu à jour tout seul ---------- */
 const canFile='showSaveFilePicker'in window,ftype=[{description:'Sauvegarde Contrecoup',accept:{'application/json':['.json']}}]
@@ -59,7 +81,7 @@ let firm=null,bk={h:null,ok:false,at:0,t:0,busy:false,again:false}
 /* Les positions et les commentaires se recalculent à la restauration : on n'écrit que les coups et l'analyse, le fichier est trois fois plus léger */
 const slim=({rev,moves,...g})=>({...g,moves:moves.map(m=>m.clk!=null?{uci:m.uci,clk:m.clk}:{uci:m.uci})})
 const dump=()=>JSON.stringify({app:'contrecoup',set,games:games.map(slim),courses:OP.mine,train:OP.train,rep:REP.d,cases:CZ.d,puzzles:PZ.d,cours:CO.d})
-const setKey=(k,v)=>tx('set','readwrite',s=>s.put(v,k))
+export const setKey=(k,v)=>tx('set','readwrite',s=>s.put(v,k)),getKey=k=>tx('set','readonly',s=>s.get(k))
 function changed(){if(!bk.ok)return;clearTimeout(bk.t);bk.t=setTimeout(writeBk,2500)}
 async function writeBk(){if(!bk.ok)return;if(bk.busy){bk.again=true;return}bk.busy=true
   try{const w=await bk.h.createWritable();await w.write(dump());await w.close();bk.at=Date.now()}
@@ -69,13 +91,13 @@ async function useFile(h){bk={...bk,h,ok:true,err:false};await setKey('file',h).
 async function pickBk(){try{const h=await showSaveFilePicker({id:'contrecoup',startIn:'documents',suggestedName:'Contrecoup-historique.json',types:ftype});await useFile(h);if(bk.ok)toast('Sauvegarde automatique activée');document.querySelector('dialog')?.close();if(atHome())render()}catch(e){if(e.name!=='AbortError')toast('Chrome n’a pas pu créer ce fichier. Choisis un autre dossier, par exemple Documents.',true)}}
 async function wakeBk(){try{if(await bk.h.requestPermission({mode:'readwrite'})==='granted'){bk.ok=true;bk.err=false;await writeBk();if(bk.ok)toast('Sauvegarde automatique réactivée')}}catch{return pickBk()}if(atHome())render()}
 async function restoreText(t){const j=JSON.parse(t);if(j.app!=='contrecoup')throw 0;let n=0
-  for(const raw of(Array.isArray(j.games)?j.games:[]).slice(0,1e5)){const g=cleanGame(raw);if(!g)continue;const i=games.findIndex(x=>x.id===g.id);if(g.evals)g.rev=review(g,g.evals,book);if(i<0){games.push(g);n++;await save(g)}else if(!games[i].rev&&g.rev&&games[i]!==busy){games[i]=g;await save(g)}}
-  await fixLi();await OP.restore(j);await REP.restore(j.rep);await CZ.restore(j.cases);await PZ.restore(j.puzzles);await CO.restore(j.cours);if(!set.user&&!set.cc&&j.set){set={...set,...cleanSet(j.set)};look()}saveSet();sort();document.querySelector('dialog')?.close();render();run();toast(`${n} partie${n>1?'s':''} restaurée${n>1?'s':''}`)}
+  for(const raw of(Array.isArray(j.games)?j.games:[]).slice(0,1e5)){const g=cleanGame(raw);if(!g)continue;bury(g.id,1);const i=games.findIndex(x=>x.id===g.id);if(g.evals)g.rev=review(g,g.evals,book);if(i<0){games.push(g);n++;await save(g)}else if(!games[i].rev&&g.rev&&games[i]!==busy){games[i]=g;await save(g)}}
+  await fixLi();await OP.restore(j);await REP.restore(j.rep);await CZ.restore(j.cases);await PZ.restore(j.puzzles);await CO.restore(j.cours);if(!set.user&&!set.cc&&j.set){const old=set.tomb;set={...set,...cleanSet(j.set)};graves(old);look();stamp()}saveSet();sort();document.querySelector('dialog')?.close();render();run();toast(`${n} partie${n>1?'s':''} restaurée${n>1?'s':''}`)}
 async function restorePick(){if(!canFile)return rest.click()
   try{const[h]=await showOpenFilePicker({id:'contrecoup',types:ftype});await restoreText(await(await h.getFile()).text());if(!bk.h&&await h.requestPermission({mode:'readwrite'})==='granted')await useFile(h);if(atHome())render()}
   catch(e){if(e?.name!=='AbortError')toast("Ce fichier n'est pas une sauvegarde Contrecoup.",true)}}
 const since=()=>games.filter(g=>g.rev&&g.added>(set.copyAt||0)).length,sinceT=()=>Math.max(0,PZ.d.n+czCount()-(set.copyN||0))
-export const bkNote=()=>!canFile?since()<10&&sinceT()<100?null:h('section.panel.note',{},since()?`${since()} partie${since()>1?'s':''} et ${sinceT()} exercice${sinceT()>1?'s':''} ne sont pas encore dans ta copie de secours. `:`${sinceT()} exercices ne sont pas encore dans ta copie de secours. `,h('button.link',{onclick:()=>{backup();render()}},'Télécharger une copie'))
+export const bkNote=()=>!canFile?linked()||since()<10&&sinceT()<100?null:h('section.panel.note',{},since()?`${since()} partie${since()>1?'s':''} et ${sinceT()} exercice${sinceT()>1?'s':''} ne sont pas encore dans ta copie de secours. `:`${sinceT()} exercices ne sont pas encore dans ta copie de secours. `,h('button.link',{onclick:()=>{backup();render()}},'Télécharger une copie'))
   :bk.h&&!bk.ok?h('section.panel.note',{},'La sauvegarde automatique attend ton accord. ',h('button.link',{onclick:wakeBk},'Réactiver'),h('span.dim',{},' Si Chrome le propose, choisis d’autoriser à chaque visite.'))
   :!bk.h&&!set.noBk?h('section.panel.note',{},'Ton historique est gardé dans ce navigateur. Pour ne jamais le perdre, ajoute un fichier de sauvegarde sur ton ordinateur : il se mettra à jour tout seul. ',h('button.link',{onclick:pickBk},'Choisir où le ranger'),' ',h('button.link.dim',{onclick:()=>{set.noBk=true;saveSet();render()}},'Plus tard')):null
 
@@ -94,9 +116,9 @@ const elo=(g,c)=>{const v=c&&perf(g,c,c===me(g));return v?Math.round(v/10)*10:nu
 async function importText(text,quiet,pulled){
   if(/^\[StudyName /m.test(text)){try{await importStudy(text)}catch(e){toast(e.message,true)}return[]}
   const parts=splitPgn(text);let add=0,dup=0;const bad=[],fresh=[]
-  for(const p of parts){try{const g=parseGame(p);if(games.some(x=>x.id===g.id)){dup++;continue}if(set.gone?.includes(g.id)){if(pulled)continue;set.gone=set.gone.filter(x=>x!==g.id);saveSet()}g.added=Date.now();games.push(g);fresh.push(g);add++;await save(g)}catch(e){bad.push(e.message)}}
+  for(const p of parts){try{const g=parseGame(p);if(games.some(x=>x.id===g.id)){dup++;continue}if(gone(g.id)){if(pulled)continue;bury(g.id,1)}g.added=Date.now();games.push(g);fresh.push(g);add++;await save(g)}catch(e){bad.push(e.message)}}
   if(!known1()&&fresh.length>=2){const cc=fresh[0].cc,n={};for(const g of games)if(!!g.cc===!!cc)for(const p of[g.h.White,g.h.Black])if(p&&p!=='?')n[p]=(n[p]||0)+1
-    const top=Object.entries(n).sort((a,b)=>b[1]-a[1]);if(top[0]&&top[0][1]>(top[1]?.[1]||0)){set[cc?'cc':'user']=top[0][0];saveSet()}}
+    const top=Object.entries(n).sort((a,b)=>b[1]-a[1]);if(top[0]&&top[0][1]>(top[1]?.[1]||0)){set[cc?'cc':'user']=top[0][0];stamp();saveSet()}}
   sort();if(add||!quiet){let m=add?`${add} partie${add>1?'s':''} ajoutée${add>1?'s':''}`:parts.length&&dup?'Ces parties sont déjà dans ton historique':pulled?'Pas de nouvelle partie':'Aucune partie trouvée dans ce fichier'
     if(add&&dup)m+=`, ${dup} déjà présente${dup>1?'s':''}`;if(bad.length)m+=`, ${bad.length} ignorée${bad.length>1?'s':''} (${bad[0]})`;toast(m,!add&&!dup&&!pulled)}
   if(atHome())render();run();return fresh}
@@ -148,7 +170,7 @@ const leave=()=>go(route.v==='game'?from:'home')
 const cur=()=>games.find(g=>g.id===route.id)
 const picker=h('input',{type:'file',accept:'.pgn,.txt',multiple:true,hidden:true,onchange:e=>{importFiles(e.target.files);e.target.value=''}})
 export function render(){setMine(games.filter(g=>mine(g)&&!g.out).map(g=>[g,mine(g)]),!!set.cc?.trim()||!set.user?.trim(),scale());document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
-  root.replaceChildren(header(),subnav(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView,cases:casesView,puzzles:puzzlesView,suivi:suiviView,cours:coursView,classe:classeView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
+  root.replaceChildren(header(),subnav(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView,cases:casesView,puzzles:puzzlesView,suivi:suiviView,cours:coursView,classe:classeView,sync:syncView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
 /* Quatre rubriques, chacune avec ses pages */
 let jeu='puzzles'
 const SECT=()=>[['home','Progrès','bilan',['home','suivi','palmares'],[['home','Parties en ligne'],['suivi','Entraînement'],['palmares','Coups brillants']]],
@@ -186,7 +208,7 @@ function welcome(){const seg=h('div.seg',{role:'group','aria-label':'Où joues-t
   return h('main.empty',{},h('div.mona.big',{},face('smile'),h('div.bub',{},h('h1',{},who().hi),h('p',{},'Donne-moi ton pseudo : je récupère tes parties, Stockfish les analyse ici, sur ton ordinateur, et je t’explique chaque coup.'),
       h('form.who',{onsubmit:e=>{e.preventDefault();set[wSite==='cc'?'cc':'user']=e.target.u.value.trim();set.fresh=true;saveSet();pull(30)}},seg,
         h('div.row',{},h('input',{id:'u',name:'u',value:(wSite==='cc'?set.cc:set.user)||'','aria-label':'Ton pseudo '+SITE[wSite],placeholder:'Ton pseudo '+SITE[wSite],autocomplete:'off',autocapitalize:'off',spellcheck:'false',required:true}),h('button.main',{disabled:fetching},fetching?'Recherche…':'C’est parti'))))),
-    h('section.panel.pickw',{},h('h2',{},'Choisis ton coach'),coachPick(who().id,id=>{set.coach=id;saveSet();look();$('.mona.big .face').replaceWith(face('smile'));$('.mona.big h1').textContent=who().hi})),
+    h('section.panel.pickw',{},h('h2',{},'Choisis ton coach'),coachPick(who().id,id=>{set.coach=id;stamp();saveSet();look();$('.mona.big .face').replaceWith(face('smile'));$('.mona.big h1').textContent=who().hi})),
     h('button.dropbig',{onclick:()=>picker.click()},h('b',{},'Ou dépose un fichier PGN ici'),h('span.dim',{},'De Lichess, de chess.com ou d’ailleurs, avec une ou plusieurs parties.')),
     h('div.row',{},h('button.link',{onclick:async()=>{const f=await importText(SAMPLE,true);if(f[0])go('game',f[0].id)}},"Essayer avec une partie d'exemple"),h('button.link.dim',{onclick:restorePick},'Restaurer une sauvegarde')))}
 const favNote=()=>!set.fresh?null:h('section.panel.note',{},h('b',{},'Garde cette page sous la main. '),`${matchMedia('(pointer:coarse)').matches?'Ajoute-la à ton écran d’accueil depuis le menu de ton navigateur':`Ajoute-la à tes favoris (${/Mac/.test(navigator.platform)?'Cmd':'Ctrl'} + D)`} : tes parties et leurs analyses t’y attendront.`,location.protocol==='file:'&&' Laisse aussi le fichier Contrecoup à sa place : si tu le déplaces ou le renommes, l’historique ne suit pas.',' ',h('button.link',{onclick:()=>{delete set.fresh;saveSet();render()}},'C’est fait'))
@@ -220,7 +242,7 @@ function home(){
   const list=games.filter(g=>(filt==='Tous'||speed(g.h)===filt)&&(plat==='all'||(plat==='cc')===!!g.cc)),done=list.filter(g=>g.rev&&mine(g)&&!g.out),aside=list.filter(g=>g.out).length,me=done.filter(g=>enough(g,mine(g))).reverse()
   return h('main',{},
     h('div#queue.queue',{hidden:true},h('span#qt'),h('button.link',{onclick:()=>{paused=!paused;render();run()}},paused?'Reprendre':'Mettre en pause après cette partie')),
-    route.v==='home'&&(favNote()||bkNote()),
+    route.v==='home'&&(favNote()||syncNote()||bkNote()),
     route.v==='home'&&me.length>0&&perBar(Math.min(...list.map(g=>g.date).filter(Boolean)),perNote(me.filter(g=>inR(g,range(per))).length,per.k!=='all'&&filt==='Tous'&&plat==='all'&&hist?.who===histWho()?(T=>Object.keys(hist.g).filter(t=>inR({date:+t},range(per))&&!T.has(+t)).length)(new Set(games.map(g=>g.date))):0)),
     (two||speeds.length>2)&&h('div.filters',{},two&&h('div.seg',{role:'group','aria-label':'Site'},[['all','Tous les sites'],['li','Lichess'],['cc','chess.com']].map(([k,l])=>h('button',{'aria-pressed':String(k===plat),onclick:()=>{plat=k;shown=40;render()}},l))),
       speeds.length>2&&h('div.seg',{role:'group','aria-label':'Cadence'},speeds.map(s=>h('button',{'aria-pressed':String(s===filt),onclick:()=>{filt=s;shown=40;render()}},s==='Tous'?'Toutes':spd(s))))),
@@ -311,9 +333,9 @@ function row(g){const c=mine(g),r=c&&outcome(g,c),s=c&&g.rev?.[c],o=g.rev?.openi
       h('span.nums',{},s?.acc!=null?[h('b',{},num(s.acc)+' %'),h('span.dim',{},g.out?'Non comptée':!enough(g,c)?'Partie courte':'≈ '+elo(g,c)+' '+unit(g))]:h('span.dim',{},'Analysée'))]
      :g.err?h('span.dim.st',{},'Analyse échouée'):busy===g?h('span.pbar.st',{'data-prog':g.id},h('b',{},'0 %')):h('span.dim.st',{},'En attente')),
     h('button.x',{title:'Ne plus compter ou supprimer','aria-label':'Ne plus compter ou supprimer la partie contre '+opp(g),onclick:()=>del(g)},'×'))}
-async function aside(g){g.out=!g.out;await save(g);toast(g.out?'Cette partie ne compte plus dans ta progression':'Cette partie compte à nouveau');render()}
+async function aside(g){g.out=!g.out;g.outAt=Date.now();await save(g);toast(g.out?'Cette partie ne compte plus dans ta progression':'Cette partie compte à nouveau');render()}
 function del(g){dialog('Que faire de cette partie ?',h('p',{},mine(g)?(g.out?`La partie contre ${opp(g)} n’est pas comptée. Tu peux la compter à nouveau, ou l’effacer avec son analyse.`:`Contre ${opp(g)}. Si tu ne la comptes plus, elle reste dans ta liste avec son analyse, mais ne joue plus sur ton niveau ni sur tes graphiques. Si tu la supprimes, elle disparaît.`):`La partie contre ${opp(g)} et son analyse seront effacées de ton historique.`),
-  [['Supprimer',async()=>{games=games.filter(x=>x!==g);set.gone=[...new Set([...(set.gone||[]),g.id])].slice(-2000);saveSet();await tx('games','readwrite',s=>s.delete(g.id));render()},mine(g)?'.danger':'.main'],mine(g)&&[g.out?'Compter à nouveau':'Ne plus compter',()=>aside(g)]].filter(Boolean))}
+  [['Supprimer',async()=>{games=games.filter(x=>x!==g);bury(g.id,0);await drop(g.id);render()},mine(g)?'.danger':'.main'],mine(g)&&[g.out?'Compter à nouveau':'Ne plus compter',()=>aside(g)]].filter(Boolean))}
 
 /* ---------- Analyse d'une partie ---------- */
 function gameView(){if(tab==='bilan'&&cur().rev&&line){line=null;live(null)}const g=cur(),top=bd.flip?'w':'b',R=g.rev
@@ -443,9 +465,9 @@ function settings(){let cid=who().id;const f=h('div.form',{},
   h('label',{},'Notation des coups',h('select',{id:'s-n'},[['fr','Française (Cf3, Dd4)'],['en','Anglaise (Nf3, Qd4)']].map(([v,l])=>h('option',{value:v,selected:NOTE===v},String(l))))),
   h('label',{},'Thème',h('select',{id:'s-t'},[['sombre','Sombre'],['clair','Clair'],['auto','Comme mon appareil']].map(([v,l])=>h('option',{value:v,selected:(set.theme||'sombre')===v},l)))),
   h('div.fs',{},h('span',{},'Ton coach'),coachPick(cid,x=>cid=x)),
-  h('div.row',{},canFile&&h('button',{onclick:pickBk},bk.h?'Changer le fichier de sauvegarde':'Activer la sauvegarde automatique'),h('button',{onclick:backup},'Télécharger une copie'),h('button',{onclick:restorePick},'Restaurer une sauvegarde')),h('p.dim.small',{},bk.ok?`Sauvegarde automatique dans « ${bk.h.name} »${bk.at?', dernière à '+new Date(bk.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}.`:canFile?'Chaque partie analysée est gardée dans ce navigateur. Un fichier de sauvegarde la protège si tu effaces ses données.':location.protocol==='file:'?'Chaque partie analysée est gardée dans ce navigateur, pour ce fichier à cet emplacement. Ne le déplace pas et ne le renomme pas : pour changer de dossier, télécharge une copie puis restaure-la.':'Tes parties et ton entraînement sont gardés dans ce navigateur. Pour les retrouver ailleurs, télécharge une copie puis restaure-la.',' ',firm===true?'Il s’est engagé à ne pas les effacer de lui-même. Les mises à jour de l’app n’y touchent pas.':firm===false&&'Il pourrait les effacer s’il manque de place ou si tu vides ses données : garde une copie.'),
+  h('div.row',{},canFile&&h('button',{onclick:pickBk},bk.h?'Changer le fichier de sauvegarde':'Activer la sauvegarde automatique'),h('button',{onclick:e=>{e.target.closest('dialog').close();go('sync')}},linked()?'Synchronisation':'Relier mes appareils'),h('button',{onclick:backup},'Télécharger une copie'),h('button',{onclick:restorePick},'Restaurer une sauvegarde')),syncLine(),h('p.dim.small',{},bk.ok?`Sauvegarde automatique dans « ${bk.h.name} »${bk.at?', dernière à '+new Date(bk.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}.`:canFile?'Chaque partie analysée est gardée dans ce navigateur. Un fichier de sauvegarde la protège si tu effaces ses données.':location.protocol==='file:'?'Chaque partie analysée est gardée dans ce navigateur, pour ce fichier à cet emplacement. Ne le déplace pas et ne le renomme pas : pour changer de dossier, télécharge une copie puis restaure-la.':'Tes parties et ton entraînement sont gardés dans ce navigateur. Pour les retrouver ailleurs, télécharge une copie puis restaure-la.',' ',firm===true?'Il s’est engagé à ne pas les effacer de lui-même. Les mises à jour de l’app n’y touchent pas.':firm===false&&'Il pourrait les effacer s’il manque de place ou si tu vides ses données : garde une copie.'),
   h('details',{},h('summary',{},'Crédits et licences'),h('p.dim.small',{},'Analyse : ',lk('https://github.com/nmrugg/stockfish.js','Stockfish 19 (GPLv3)'),'. Pièces : Colin M.L. Burnett (GPLv2+), via ',lk('https://github.com/lichess-org/chessground','Chessground'),'. Règles : ',lk('https://github.com/jhlywa/chess.js','chess.js'),'. Noms d’ouvertures : ',lk('https://github.com/lichess-org/chess-openings','lichess-org'),'. Équivalences de classement : ',lk('https://chessgoals.com/rating-comparison/','ChessGoals'),'. Contrecoup n’est lié ni à Lichess ni à chess.com.')))
-  dialog('Réglages',f,[['Enregistrer',()=>{set.user=$('#s-u').value.trim();set.cc=$('#s-c').value.trim();set.max=+$('#s-m').value;set.depth=+$('#s-d').value;set.auto=$('#s-a').checked;set.theme=$('#s-t').value;set.coach=cid;set.lang=$('#s-l').value;set.note=$('#s-n').value;set.scale=$('#s-e').value;saveSet().then(relang);look();render()}]])}
+  dialog('Réglages',f,[['Enregistrer',()=>{const was=js(prefsOut());set.user=$('#s-u').value.trim();set.cc=$('#s-c').value.trim();set.max=+$('#s-m').value;set.depth=+$('#s-d').value;set.auto=$('#s-a').checked;set.theme=$('#s-t').value;set.coach=cid;set.lang=$('#s-l').value;set.note=$('#s-n').value;set.scale=$('#s-e').value;if(js(prefsOut())!==was)stamp();saveSet().then(relang);look();render()}]])}
 function relang(){if(!set.lang&&!set.note)return false;if(!keep(set.lang||LANG,set.note||NOTE))return false;location.reload();return true}
 function backup(){set.copyAt=Date.now();set.copyN=PZ.d.n+czCount();saveSet();const a=h('a',{href:URL.createObjectURL(new Blob([dump()],{type:'application/json'})),download:`contrecoup-${new Date().toISOString().slice(0,10)}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const rest=h('input',{type:'file',accept:'.json',hidden:true,onchange:async e=>{try{await restoreText(await e.target.files[0].text())}catch(e){console.warn(e);toast("Ce fichier n'est pas une sauvegarde Contrecoup.",true)}e.target.value=''}})
@@ -463,5 +485,5 @@ addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.cli
   let heal=[];const read=async()=>{db??=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};hist=await tx('set','readonly',s=>s.get('hist'))||null;const old=await copies();for(const x of[OP,REP,CO])await x.load(old);heal=[await CZ.load(old)&&CZ,await PZ.load(old)&&PZ].filter(Boolean)}
   for(let k=1;;k++)try{await read();awake=true;for(const x of heal)await x.save();break}catch(e){console.warn(e);if(k<3){await new Promise(r=>setTimeout(r,500*k));continue}if(db){sealed=true;look();$('#app').replaceChildren(h('main',{},h('section.panel.note',{},h('b',{},'Ton historique n’a pas pu s’ouvrir. '),'Rien n’est effacé, et l’app n’y touchera pas. Ferme les autres onglets de Contrecoup, puis réessaie. ',h('button.link',{onclick:()=>location.reload()},'Recharger la page'))));return}break}
   try{if(!db)throw 0;const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.().then(x=>{firm=x},()=>{})}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
-  await fixLi();
-  if(relang())return;look();sort();render();run();regrade();if(set.auto&&known1())pull(set.max||30,true)})()
+  graves();await fixLi();
+  if(relang())return;look();sort();render();run();regrade();startSync();if(set.auto&&known1())pull(set.max||30,true)})()

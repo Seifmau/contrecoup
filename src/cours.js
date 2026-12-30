@@ -10,7 +10,8 @@ import{PZ,drill,TH}from'./puzzles.js'
 import{dayKey}from'./days.js'
 import{EN}from'./i18n.js'
 import{parseCours}from'./coursdata.js'
-import{tx,saveDoc,games,mine,route,go,render}from'./app.js'
+import{tx,saveDoc,games,mine,route,go,render,devId}from'./app.js'
+import{top}from'./merge.js'
 /* Les cours : un programme, des révisions espacées, tes propres erreurs à rejouer et des positions à finir contre l'ordinateur. */
 const DAY=864e5,GAP=[1,3,7,16,35,70,120,240],today=()=>dayKey(Date.now()),many=(n,w,p=w+'s')=>`${n} ${n>1?p:w}`
 const nextMorning=n=>{const d=new Date;if(d.getHours()<4)d.setDate(d.getDate()-1);d.setHours(4,0,0,0);return+d+n*DAY}
@@ -21,14 +22,16 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const KEYS={les:/^\w{1,20}$/,cards:/^\w{1,20}#\d{1,2}$/,err:/^[\w-]{1,60}:\d{1,3}$/,conv:/^[\w-]{1,60}$/,day:/^\d{4}-\d\d-\d\d$/}
 export const CO={d:{les:{},cards:{},err:{},conv:{},day:{}},
   async load(old=[]){join(await tx('train','readonly',s=>s.get('cours')));for(const c of old)join(c.cours)},
-  save(){return saveDoc('cours',x=>{join(x);return CO.d}).catch(()=>{})},
+  join,put(){return saveDoc('cours',x=>{join(x);return CO.d})},
+  out:()=>Object.values(CO.d).some(x=>Object.keys(x).length)?CO.d:null,
+  save(){return CO.put().catch(()=>{})},
   async restore(x){join(x);await CO.save()}}
 /* Réunit deux carnets : la fiche la plus travaillée l'emporte. Rien d'autre que des nombres n'entre ici. */
 function join(x){if(!x||typeof x!=='object')return;for(const g in KEYS)for(const k of Object.keys(x[g]&&typeof x[g]==='object'?x[g]:{})){const v=x[g][k];if(!KEYS[g].test(k)||!v||typeof v!=='object')continue
-    const c={};for(const p in v)if(/^[a-z]$/.test(p)&&typeof v[p]==='number'&&isFinite(v[p]))c[p]=v[p];const o=CO.d[g][k]
-    if(g==='day'){const d=CO.d.day[k]??={};for(const p in c)d[p]=Math.max(d[p]||0,c[p])}else if(!o||(c.n||0)>(o.n||0))CO.d[g][k]=c}}
-const did=p=>{const d=CO.d.day[today()]??={};d[p]=1},one=()=>{const d=CO.d.day[today()]??={};d.n=(d.n||0)+1}
-export const coDays=()=>Object.entries(CO.d.day).filter(([,x])=>x.n>0).map(([k,x])=>[k,x.n])
+    const c={};for(const p in v)if(/^([a-z]|n[a-z\d]{4})$/.test(p)&&typeof v[p]==='number'&&isFinite(v[p]))c[p]=v[p];const o=CO.d[g][k]
+    if(g==='day'){const d=CO.d.day[k]??={};for(const p in c)d[p]=Math.max(d[p]||0,c[p])}else CO.d[g][k]=top(o,c)}}
+const did=p=>{const d=CO.d.day[today()]??={};d[p]=1},one=()=>{const d=CO.d.day[today()]??={},p='n'+devId();d[p]=(d[p]||0)+1} // compté par appareil : deux appareils le même jour s'additionnent
+export const coDays=()=>Object.entries(CO.d.day).map(([k,x])=>[k,Object.keys(x).reduce((t,p)=>p[0]==='n'?t+x[p]:t,0)]).filter(x=>x[1]>0)
 function grade(g,k,ok){const c=CO.d[g][k]??={l:0,d:0,n:0,f:0};c.n++;if(ok){c.l=Math.min(GAP.length,c.l+1);c.d=nextMorning(GAP[c.l-1])}else{c.l=Math.max(0,c.l-2);c.f++;c.d=nextMorning(1)}CO.save()}
 
 /* ---------- Le programme ---------- */

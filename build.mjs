@@ -19,7 +19,7 @@ const B='node_modules/stockfish/bin/stockfish-19-lite-single',safe=s=>s.replace(
 const data=(id,t)=>`<script type="text/plain" id="${id}">${safe(t)}</script>`
 const main=safe(r.outputFiles[0].text),sha=t=>`'sha256-${crypto.createHash('sha256').update(t).digest('base64')}'`
 const png=f=>`url(data:image/png;base64,${fs.readFileSync(`face/${f}.png`).toString('base64')})`
-const csp=x=>`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${sha(main)}${x} 'wasm-unsafe-eval' blob:; worker-src blob:${x?" 'self'":''}; style-src 'unsafe-inline'; img-src data:${x?" 'self'":''}; connect-src ${x?"'self' ":''}https://lichess.org https://api.chess.com; ${x?"manifest-src 'self'; ":''}base-uri 'none'; form-action 'none'">\n<meta name="referrer" content="no-referrer">`
+const csp=x=>`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${sha(main)}${x} 'wasm-unsafe-eval' blob:; worker-src blob:${x?" 'self'":''}; style-src 'unsafe-inline'; img-src data:${x?" 'self'":''}; connect-src ${x?"'self' ":''}https://lichess.org https://api.chess.com https://api.github.com; ${x?"manifest-src 'self'; ":''}base-uri 'none'; form-action 'none'">\n<meta name="referrer" content="no-referrer">`
 const PZ=data('pz-bank',fs.readFileSync('data/puzzles.bin').toString('base64')) // dans le fichier autonome ; le site charge puzzles-1.bin à part
 const html=`<!DOCTYPE html>
 <!-- Contrecoup. Moteur : Stockfish 19 (stockfish.js, GPLv3). Pièces : Colin M.L. Burnett (GPLv2+). Règles : chess.js (BSD). Ouvertures et puzzles : Lichess (CC0). -->

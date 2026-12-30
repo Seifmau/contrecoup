@@ -3,7 +3,8 @@ import{K,$,h,fr,num,toast}from'./ui.js'
 import{bd,buildBoard,mini,place,clearMarks,mark,arrow}from'./board.js'
 import{builtin,studyToCourse}from'./tree.js'
 import{lessonText}from'./i18n.js'
-import{tx,saveDoc,games,mine,outcome,route,go,render}from'./app.js'
+import{top}from'./merge.js'
+import{bury,gone,tx,saveDoc,games,mine,outcome,route,go,render}from'./app.js'
 const DAY=864e5,GAP=[1,3,7,16,35,70]
 // Études publiques Lichess vérifiées : l'app les télécharge depuis Lichess quand tu les ajoutes.
 const CAT=[['vIEKP8t3','Système de Londres','LeninPerez','w'],['vJsZScnC','Partie italienne','LeninPerez','w'],['TJFJHp41','Italienne, répertoire court','martin202016','w'],['ZkCxh0nB','Partie espagnole','LeninPerez','w'],['JkPnQ5g5','Gambit dame','LeninPerez','w'],['emgikEGQ','Partie écossaise','heyucatchthis','w'],['ePMOV5k4','Partie viennoise, cours complet','anomality','w'],['6qTvB7PB','Partie anglaise','LeninPerez','w'],
@@ -11,9 +12,14 @@ const CAT=[['vIEKP8t3','Système de Londres','LeninPerez','w'],['vJsZScnC','Part
 const base=()=>base.c??=builtin(lessonText('courses'))
 export const OP={mine:[],train:{},t:0,
   async load(old=[]){this.mine=await tx('courses','readonly',s=>s.getAll())||[];this.train=await tx('train','readonly',s=>s.get('all'))||{};for(const c of old)fuse(c.all)},
+  join(x){fuse(cleanTrain(x?.train));for(const raw of(Array.isArray(x?.mine)?x.mine:[]).slice(0,200)){if(gone('c:'+raw?.id)||OP.mine.some(c=>c.id===raw?.id))continue;const c=cleanCourse(raw);if(c)OP.mine.push(c)}},
+  async put(){for(const c of OP.mine)await tx('courses','readwrite',s=>s.put(c));await saveDoc('all',x=>{fuse(x);return OP.train})},
+  out:()=>OP.mine.length||Object.keys(OP.train).length?{train:cleanTrain(OP.train),mine:OP.mine.map(neat).filter(Boolean).sort((a,b)=>a.id<b.id?-1:1)}:null,
   async restore(j){for(const raw of(Array.isArray(j.courses)?j.courses:[]).slice(0,200)){const c=cleanCourse(raw);if(!c||this.mine.some(x=>x.id===c.id))continue;this.mine.push(c);await tx('courses','readwrite',s=>s.put(c))}
     const T=cleanTrain(j.train);for(const k in T)if(!this.train[k]||this.train[k].lvl<T[k].lvl)this.train[k]=T[k];await saveTrain()}}
-const fuse=x=>{for(const k in x||{})if(!OP.train[k]||(x[k].n||0)>(OP.train[k].n||0))OP.train[k]=x[k]}
+const fuse=x=>{for(const k in x||{})OP.train[k]=top(OP.train[k],x[k])}
+// la forme nettoyée d'un cours, gardée en mémoire : la refaire rejoue tous ses coups
+const NEAT=new WeakMap,neat=c=>{if(!NEAT.has(c))NEAT.set(c,cleanCourse(c));return NEAT.get(c)}
 const saveTrain=()=>saveDoc('all',x=>{fuse(x);return OP.train}).catch(()=>{})
 const all=()=>[...base(),...OP.mine],rec=(c,l)=>OP.train[c.id+'/'+l.id]
 const due=()=>{const n=Date.now(),o=[];for(const c of all())for(const l of c.lines){const r=rec(c,l);if(r&&r.due<=n)o.push([c,l])}return o.sort((a,b)=>rec(...a).due-rec(...b).due)}
@@ -27,7 +33,7 @@ const record=c=>{const L=games.filter(g=>!g.out&&mine(g)===c.side&&c.match?.some
 
 /* ---------- Études ---------- */
 export async function importStudy(text,meta){const c=studyToCourse(text,meta),i=OP.mine.findIndex(x=>x.id===c.id);if(i<0)OP.mine.push(c);else OP.mine[i]=c
-  await tx('courses','readwrite',s=>s.put(c));toast(`Cours ajouté : ${plural(c.lines.length,'ligne')}`);openCourse(c)}
+  await tx('courses','readwrite',s=>s.put(c));bury('c:'+c.id,1);toast(`Cours ajouté : ${plural(c.lines.length,'ligne')}`);openCourse(c)}
 let loading=null
 async function fetchStudy(id,name){if(loading)return;loading=id;render()
   try{const r=await fetch(`https://lichess.org/api/study/${id}.pgn`)
@@ -65,7 +71,7 @@ function state(c,l){const r=rec(c,l);if(!r)return'';if(r.due<=Date.now())return 
 export function courseView(){const c=C,next=c.lines.find(l=>!rec(c,l)),G=new Map;for(const l of c.lines){const n=l.name.replace(/ \(\d+\)$/,'');G.has(n)?G.get(n).push(l):G.set(n,[l])}
   const line=(l,t)=>h('div.lrow',{},h('span',{},h('b',{},t),h('span.dim',{},state(c,l))),h('span.dim.pvt',{},l.from?preview(l):''),h('button',{onclick:()=>start(c,l,'learn')},'Apprendre'),h('button',{onclick:()=>start(c,l,'train')},"S'entraîner"))
   return h('main.course',{},h('button.link',{onclick:()=>go('library')},'Toutes les ouvertures'),
-    h('div.head',{},h('div',{},h('h1',{},c.name),c.intro&&h('p.dim',{},c.intro),c.study&&h('p.dim',{},c.author&&`Étude de ${c.author}. `,studyLink(c.url)&&h('a',{href:studyLink(c.url),target:'_blank',rel:'noreferrer'},'Voir sur Lichess'),' ',h('button.link',{onclick:async()=>{OP.mine=OP.mine.filter(x=>x!==c);await tx('courses','readwrite',s=>s.delete(c.id));toast('Cours retiré');go('library')}},'Retirer ce cours'))),
+    h('div.head',{},h('div',{},h('h1',{},c.name),c.intro&&h('p.dim',{},c.intro),c.study&&h('p.dim',{},c.author&&`Étude de ${c.author}. `,studyLink(c.url)&&h('a',{href:studyLink(c.url),target:'_blank',rel:'noreferrer'},'Voir sur Lichess'),' ',h('button.link',{onclick:async()=>{OP.mine=OP.mine.filter(x=>x!==c);await tx('courses','readwrite',s=>s.delete(c.id));bury('c:'+c.id,0);toast('Cours retiré');go('library')}},'Retirer ce cours'))),
       next&&h('button.main',{onclick:()=>start(c,next,'learn')},c.lines.some(l=>rec(c,l))?'Continuer':'Commencer')),
     h('div.lines',{},[...G].map(([n,L])=>L.length===1?line(L[0],n):h('details',{open:G.size===1},h('summary',{},h('b',{},n),h('span.dim',{},` ${L.length} variantes, ${L.filter(l=>rec(c,l)?.lvl>0).length} en mémoire`)),L.map((l,i)=>line(l,'Variante '+(i+1)))))))}
 const label=(l,i)=>{const m=l.moves[i],f=l.start.split(' '),k=i+(f[1]==='b'?1:0),n=+f[5]+Math.floor(k/2);return(m.color==='w'?n+'. ':n+'… ')+fr(m.san)}

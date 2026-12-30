@@ -1,4 +1,5 @@
 import{cleanRep}from'./clean.js'
+import{js,top}from'./merge.js'
 import{face}from'./coach.js'
 import{lessonText}from'./i18n.js'
 import{Chess}from'chess.js'
@@ -21,11 +22,13 @@ const R=()=>{if(!R0){R0=parseRep(lessonText('rep'));for(const o of Object.values
 const X=()=>X0??=JSON.parse(txt('repx')) // {f: fréquences, e: évaluations, p: exercices}
 export const REP={d:{cards:{},steps:{},own:{},best:0},t:0,
   async load(old=[]){const x=await tx('train','readonly',s=>s.get('rep'));if(x)this.d={...this.d,...x};for(const c of old)fuse(c.rep)},
-  save(){return saveDoc('rep',x=>{fuse(x);return REP.d}).catch(()=>{})},
+  join(x){fuse(cleanRep(x))},put(){return saveDoc('rep',x=>{fuse(x);return REP.d})},
+  out(){const d=cleanRep(REP.d);return d&&(d.best||['cards','steps','own','puz'].some(k=>Object.keys(d[k]).length))?d:null},
+  save(){return REP.put().catch(()=>{})},
   async restore(raw){const x=cleanRep(raw);if(!x)return;for(const k in x.cards||{})if(!this.d.cards[k]||this.d.cards[k].l<x.cards[k].l)this.d.cards[k]=x.cards[k];Object.assign(this.d.steps,x.steps,{...this.d.steps});for(const k in x.own||{})this.d.own[k]??=x.own[k];this.d.best=Math.max(this.d.best,x.best||0);R0=null;await this.save()}}
 /* Réunit deux carnets de révision : pour chaque coup, la fiche la plus travaillée l'emporte */
-function fuse(x){if(!x||typeof x!=='object')return;const D=REP.d;for(const k in x.cards||{})if(!D.cards[k]||(x.cards[k].n||0)>(D.cards[k].n||0))D.cards[k]=x.cards[k]
-  for(const p of['steps','own','puz'])for(const k in x[p]||{}){const o=D[p]??={};if(!(k in o)){o[k]=x[p][k];if(p==='own')R0=null}}D.best=Math.max(D.best||0,x.best||0)}
+function fuse(x){if(!x||typeof x!=='object')return;const D=REP.d;for(const k in x.cards||{})D.cards[k]=top(D.cards[k],x.cards[k])
+  for(const p of['steps','own','puz'])for(const k in x[p]||{}){const o=D[p]??={};if(!(k in o)||js(x[p][k])<js(o[k])){o[k]=x[p][k];if(p==='own')R0=null}}D.best=Math.max(D.best||0,x.best||0)}
 function graft(o){const M=R0.map[o.side],n=M[o.key]??={fen:o.fen,side:o.side,kids:{},own:true};if(n.mv)return;n.mv=o.uci;n.kids[o.uci]={san:o.san,uci:o.uci,fen:o.after,note:o.note};n.own=true
   const p=M[o.pkey];if(p&&!p.kids[o.puci])p.kids[o.puci]={san:o.psan,uci:o.puci,fen:o.fen,note:''}}
 const cid=(s,k)=>s+' '+k,card=(s,k)=>REP.d.cards[cid(s,k)]

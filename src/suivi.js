@@ -1,4 +1,5 @@
 import{h,num,day}from'./ui.js'
+import{syncNote}from'./sync.js'
 import{per,range,perBar,box,go,render,zoom,bkNote}from'./app.js'
 import{dayT,trainBox,buckets}from'./days.js'
 import{lineChart}from'./charts.js'
@@ -66,6 +67,6 @@ export function suiviView(){const R=range(per),all=per.k==='all',modes=['m','w',
   for(const[k,n]of coDays())add(k,0,0,n)
   const from=D0(Date.now(),-6);let p=0,c=0,l=0;for(const[k,x]of D)if(dayT(k)>=from){p+=x.p;c+=x.c;l+=x.l}
   const did=[p&&cnt(p,'puzzle'),c&&(c>1?`${c} manches de cases`:'1 manche de cases'),l&&(l>1?`${l} exercices de cours`:'1 exercice de cours')].filter(Boolean),ms=modes.map(x=>x[0])
-  return h('main',{},D.size>0&&bkNote(),D.size>0&&perBar(Math.min(...[...D.keys()].map(dayT)),null),h('section.dash',{},
+  return h('main',{},D.size>0&&(syncNote()||bkNote()),D.size>0&&perBar(Math.min(...[...D.keys()].map(dayT)),null),h('section.dash',{},
     h('div.panel.word',{},face(did.length?'smile':'calm'),h('div.wt',{},h('span.dim',{},'Tes 7 derniers jours d’entraînement'),h('b',{},did.length?(did.length>1?did.slice(0,-1).join(', ')+' et '+did.at(-1):did[0]):'Rien pour l’instant. Un puzzle pour commencer ?')),h('div.row',{},h('button.main',{onclick:()=>go('puzzles')},'Faire un puzzle'),h('button',{onclick:()=>go('cases')},'Jouer aux cases'))),
     puzzles(R,all),cases(R,all,ms),PZ.d.n>0&&themes(R),ms.length>0&&board(R),D.size>0&&trainBox(box,D),openings()))}

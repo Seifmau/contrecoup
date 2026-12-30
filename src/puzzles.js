@@ -1,6 +1,6 @@
 import{h,num,day,fr}from'./ui.js'
 import{tx,saveDoc,render,route,go}from'./app.js'
-import{dayKey}from'./days.js'
+import{joinPz,cleanPz,after,addDay,trim}from'./pzlog.js'
 import{bd,buildBoard,place,clearMarks,mark}from'./board.js'
 import{face,quipFree}from'./coach.js'
 import{live}from'./engine.js'
@@ -10,29 +10,17 @@ import{refLi}from'./level.js'
 import{Chess}from'chess.js'
 import{readBank}from'./pzcode.js'
 /* Puzzles tirés de vraies parties (base Lichess, CC0), chacun avec son Elo. Le tien monte ou descend selon la difficulté. */
-export const PZ={d:{e:null,e0:0,n:0,b:0,s:0,bs:0,c:null,h:[],r:[],a:0,j:{}},
-  // le parcours le plus long fait foi ; une copie mise de côté ne sert que si le carnet est illisible ou plus court
-  async load(old=[]){const raw=await tx('train','readonly',s=>s.get('puzzles')),L=[raw,...old.map(c=>c.puzzles)].map(clean).filter(Boolean),x=L.reduce((a,b)=>!a||b.n>a.n?b:a,null);if(x)PZ.d=x;sync=clean(raw)?.n||0;return!!x&&x.n>sync},
-  save(){return saveDoc('puzzles',raw=>{if(raw?.n>sync)catchUp(raw);sync=PZ.d.n;return PZ.d}).catch(()=>{})},
+export const PZ={d:{e:null,e0:0,n:0,b:0,s:0,bs:0,c:null,h:[],r:[],a:0,j:{},f:0,o:{}},
+  // une copie mise de côté ne sert que si le carnet est illisible ou plus court
+  async load(old=[]){const raw=cleanPz(await tx('train','readonly',s=>s.get('puzzles')));if(raw)PZ.d=raw;for(const c of old)PZ.join(c.puzzles);return PZ.d.n>(raw?.n||0)},
+  join(x){PZ.d=joinPz(PZ.d,cleanPz(x))},
+  out(){if(!PZ.d.n)return null;const{c,...d}=PZ.d;return d},
+  put(){return saveDoc('puzzles',raw=>{PZ.join(raw);return PZ.d})},
+  save(){return PZ.put().catch(()=>{})},
   // retour sur l'onglet : un autre a peut-être avancé
-  async wake(){const raw=await tx('train','readonly',s=>s.get('puzzles')).catch(()=>null);if(!(raw?.n>sync))return false;catchUp(raw);sync=raw.n;return true},
-  // deux parcours ne se mélangent pas : on garde le plus long
-  async restore(x){x=clean(x);if(!x||x.n<=PZ.d.n)return;PZ.d=x;P=null;await PZ.save()}}
-/* Au-delà de 3000 puzzles, les plus anciens sont résumés jour par jour dans j, pour que la courbe garde tout.
-   Un jour = [Elo du soir, puzzles, trouvés, avec indice, Elo le plus haut, puzzle le plus dur trouvé] ; a = Elo après les 10 premiers puzzles */
-const CAP=3000
-const addDay=(j,a)=>{const k=dayKey(a[3]),x=j[k]??=[0,0,0,0,0,0];x[0]=a[1];x[1]++;if(a[2]===1){x[2]++;x[5]=Math.max(x[5],a[4])}else if(a[2]===2)x[3]++;x[4]=Math.max(x[4],a[1])}
+  async wake(){const n=PZ.d.n;PZ.join(await tx('train','readonly',s=>s.get('puzzles')).catch(()=>null));return PZ.d.n>n},
+  async restore(x){PZ.join(x);await PZ.save()}}
 export function pzDays(){const j={};for(const k in PZ.d.j)j[k]=[...PZ.d.j[k]];for(const a of PZ.d.h)addDay(j,a);return Object.entries(j).sort((a,b)=>a[0]<b[0]?-1:1)}
-/* sync = nombre de puzzles déjà enregistrés par cet onglet. Si la base en contient plus, on repart d'elle et on rejoue les nôtres par-dessus. */
-let sync=0
-function catchUp(raw){const x=clean(raw);if(!x)return;const o=PZ.d,mine=o.n>sync?o.h.slice(sync-o.n):[]
-  for(const a of mine){x.e=Math.max(100,x.e+a[5]);x.n++;if(x.n===10)x.a=x.e;x.b=x.n<=10?x.e:Math.max(x.b,x.e);if(a[2]===1){x.s++;x.bs=Math.max(x.bs,x.s)}else if(!a[2]){x.s=0;x.r=[...x.r.filter(i=>i!==a[0]),a[0]].slice(-200)}x.h.push([a[0],x.e,...a.slice(2)])}
-  while(x.h.length>CAP)addDay(x.j,x.h.shift());x.c=o.c;PZ.d=x}
-/* h = [numéro, Elo après, 1 trouvé | 0 raté | 2 avec indice, date, Elo du puzzle, points] ; r = à revoir ; c = en cours */
-function clean(x){const ok=v=>typeof v==='number'&&isFinite(v),id=v=>typeof v==='string'&&/^[0-9A-Za-z]{5}$/.test(v),int=(v,d=0)=>ok(v)&&v>=0?Math.round(v):d
-  if(!x||!Array.isArray(x.h)||!ok(x.e))return null
-  return{e:Math.max(100,Math.min(4000,Math.round(x.e))),e0:int(x.e0,800),n:int(x.n),b:int(x.b),s:int(x.s),bs:int(x.bs),c:id(x.c)?x.c:null,r:(Array.isArray(x.r)?x.r:[]).filter(id).slice(-200),h:x.h.filter(a=>Array.isArray(a)&&id(a[0])&&a.slice(1,6).length===5&&a.slice(1,6).every(ok)).map(a=>a.slice(0,6)).slice(-CAP),a:int(x.a)||(int(x.n)>=10&&x.h.length===x.n&&ok(x.h[9]?.[1])?Math.round(x.h[9][1]):0),
-    j:Object.fromEntries(Object.entries(x.j&&typeof x.j==='object'?x.j:{}).filter(([k,v])=>/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(v)&&v.length===6&&v.every(n=>ok(n)&&n>=0)).slice(-9000))}}
 
 /* ---------- La banque ---------- */
 let bank=null,busy=null,P=null,tm=0,el=null
@@ -53,17 +41,16 @@ function steps(z){const c=new Chess(z.fen);return z.ix.map(k=>{const m=c.moves({
 function start(redo){const D=PZ.d
   if(D.e==null){const r=refLi();D.e=D.e0=r?Math.round(Math.max(600,Math.min(2000,r))/50)*50:800;D.b=D.e}
   if(redo&&!D.r.length)redo=false
-  let i=redo?bank.find(D.r[0]):D.c!=null?bank.find(D.c):null;if(i==null){if(redo)D.r.shift();i=pick()}
+  let i=redo?bank.find(D.r[0]):D.c!=null?bank.find(D.c):null;if(i==null){if(redo)D.o[D.r.shift()]=[Date.now(),1];i=pick()}
   const z=bank.get(i),S=steps(z);if(!redo){D.c=z.id;PZ.save()}
   P={z,S,redo:!!redo,st:'intro',k:1,side:S[1].color,err:0,hint:false,rated:false,msg:null,why:null,d:null,q:D.n}}
-const K=n=>Math.max(18,120*.92**n)
 /* Le résultat compte une seule fois, au premier échec ou à la fin */
 function rate(ok){const p=P,D=PZ.d;if(p.rated)return;p.rated=true
-  if(p.redo){D.r=D.r.filter(x=>x!==p.z.id);if(!ok||p.hint)D.r.push(p.z.id);PZ.save();return}
-  const aid=ok&&p.hint,E=1/(1+10**((p.z.r-D.e)/400)),d=aid?0:ok?Math.max(1,Math.round(K(D.n)*(1-E))):-Math.max(1,Math.round(K(D.n)*E)),was=D.e
-  D.e=Math.max(100,D.e+d);p.d=D.e-was;p.rec=D.e>D.b&&D.n>=10;D.b=D.n<10?D.e:Math.max(D.b,D.e);D.n++;D.c=null;if(D.n===10)D.a=D.e
-  if(ok&&!aid){D.s++;D.bs=Math.max(D.bs,D.s)}else if(!ok){D.s=0;D.r=[...D.r.filter(x=>x!==p.z.id),p.z.id].slice(-200)}
-  D.h=[...D.h,[p.z.id,D.e,aid?2:ok?1:0,Date.now(),p.z.r,p.d]];while(D.h.length>CAP)addDay(D.j,D.h.shift());PZ.save()}
+  if(p.redo){D.r=D.r.filter(x=>x!==p.z.id);const won=ok&&!p.hint;D.o[p.z.id]=[Date.now(),won?1:0];if(!won)D.r.push(p.z.id);PZ.save();return}
+  const aid=ok&&p.hint,res=aid?2:ok?1:0,was=D.e,t=Date.now()
+  D.e=after(was,D.n,p.z.r,res);p.d=D.e-was;p.rec=D.e>D.b&&D.n>=10;D.b=D.n<10?D.e:Math.max(D.b,D.e);D.n++;D.c=null;if(D.n===10)D.a=D.e
+  if(ok&&!aid){D.s++;D.bs=Math.max(D.bs,D.s)}else if(!ok){D.s=0;D.r=[...D.r.filter(x=>x!==p.z.id),p.z.id].slice(-200);D.o[p.z.id]=[t,0]}
+  D.h=[...D.h,[p.z.id,D.e,res,t,p.z.r,p.d]];trim(D);PZ.save()}
 
 /* ---------- Le jeu ---------- */
 const now=()=>P.S[P.k-1].fen

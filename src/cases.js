@@ -1,5 +1,6 @@
 import{h,num,day}from'./ui.js'
 import{tx,saveDoc,render,go}from'./app.js'
+import{js}from'./merge.js'
 import{dayKey}from'./days.js'
 import{blank}from'./board.js'
 import{lineChart}from'./charts.js'
@@ -10,12 +11,14 @@ const N=10,F='abcdefgh',START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w'
 const side=s=>s==='w'||s==='b'?s:'m'
 export const CZ={d:{s:'m',r:[],f:0,j:{}},
   async load(old=[]){const x=clean(await tx('train','readonly',s=>s.get('cases')));if(x)CZ.d=x;const n=czCount();for(const c of old)join(c.cases);return czCount()>n},
-  save(){return saveDoc('cases',raw=>{join(raw);return CZ.d}).catch(()=>{})},
+  join,put(){return saveDoc('cases',raw=>{join(raw);return CZ.d})},
+  out:()=>czCount()?{r:CZ.d.r.map(({t,s,m})=>({t,s,m})),f:CZ.d.f,j:CZ.d.j}:null,
+  save(){return CZ.put().catch(()=>{})},
   async wake(){const n=czCount();join(await tx('train','readonly',s=>s.get('cases')).catch(()=>null));return czCount()>n},
   async restore(x){join(x);await CZ.save()}}
 /* Réunit deux carnets : chaque manche compte une seule fois, d'où qu'elle vienne */
 function join(x){x=clean(x);if(!x)return;const D=CZ.d,f=Math.max(D.f,x.f);fold(D,f);fold(x,f)
-    for(const k in x.j)for(const s in x.j[k])if(!(D.j[k]?.[s]?.[1]>=x.j[k][s][1]))(D.j[k]??={})[s]=x.j[k][s]
+    for(const k in x.j)for(const s in x.j[k]){const u=D.j[k]?.[s],v=x.j[k][s];if(!u||v[1]>u[1]||v[1]===u[1]&&js(v)>js(u))(D.j[k]??={})[s]=v}
     const seen=new Set(D.r.map(a=>a.t)),add=x.r.filter(a=>!seen.has(a.t));if(add.length){D.r=[...D.r,...add].sort((a,b)=>a.t-b.t);trail(D.r,true);trim(D)}}
 export const czCount=()=>CZ.d.r.length+Object.values(CZ.d.j).reduce((t,x)=>t+Object.values(x).reduce((u,v)=>u+v[1],0),0)
 /* On garde le détail des 500 dernières manches. Les plus anciennes sont résumées jour par jour dans j, et f est la date jusqu'où c'est fait.

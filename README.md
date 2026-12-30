@@ -12,13 +12,19 @@
 - **Explique le pourquoi** : pièce en prise, fourchette, clouage, mat raté, mauvais échange. Un bouton rejoue la punition sur l'échiquier.
 - **Dit combien de coups étaient meilleurs**, et lesquels.
 - **Suit ton niveau** cadence par cadence, sans compter les parties nulles ou trop courtes.
+- **Te fait progresser** : 44 leçons vérifiées avec Stockfish, une séance de 15 minutes par jour bâtie sur tes propres erreurs, et des positions à finir contre l'ordinateur.
+- **T'entraîne** : près de 40 000 puzzles classés par Elo et un jeu pour apprendre les cases.
 - **T'apprend un répertoire** : londonienne avec les blancs, Caro-Kann et slave avec les noirs, avec des révisions espacées.
 
 Ça marche sur ordinateur et sur téléphone. Tu peux aussi l'ajouter à ton écran d'accueil.
 
 ## Tes données restent chez toi
 
-Il n'y a pas de serveur. Stockfish tourne dans ton navigateur et tes analyses y restent enregistrées. La page ne peut contacter que `lichess.org` et `api.chess.com`, pour lire des parties publiques. Aucun mot de passe n'est demandé, il n'y a ni cookie ni mesure d'audience.
+Il n'y a pas de serveur. Stockfish tourne dans ton navigateur et tes analyses y restent enregistrées. La page ne peut contacter que `lichess.org` et `api.chess.com`, pour lire des parties publiques, et `api.github.com` si tu relies tes appareils. Aucun mot de passe n'est demandé, il n'y a ni cookie ni mesure d'audience.
+
+### Relier son ordinateur et son téléphone (facultatif)
+
+Dans « Réglages », « Relier mes appareils » synchronise les puzzles, les cours, les ouvertures et les parties analysées. Il n'y a toujours pas de serveur à nous : la copie est rangée dans deux gists secrets de **ton** compte GitHub, avec une clé que tu crées et que tu peux supprimer à tout moment. Tout est chiffré dans ton navigateur (AES-GCM, 256 bits) avant l'envoi, et la clé de chiffrement ne quitte pas tes appareils. Quand deux appareils ont avancé chacun de leur côté, leurs carnets sont réunis et l'Elo des puzzles est recalculé dans l'ordre des dates.
 
 ## Limites connues
 
