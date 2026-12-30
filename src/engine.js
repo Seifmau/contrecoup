@@ -30,15 +30,17 @@ export const resetPool=()=>{pool?.forEach(e=>e.w.terminate());pool=null}
 /* Analyse en direct pour les coups libres : un moteur à part, toujours sur la dernière position demandée. */
 let lv,want=null,on=false;const memo=new Map
 export const known=fen=>memo.get(fen)
-export function live(fen,cb){
-  want=fen&&{fen,cb};const m=fen&&memo.get(fen);if(m)cb(m);if(m?.d>=18||m?.end)want=null
+/* n = nombre de coups à comparer (2 par défaut) */
+export function live(fen,cb,n=2){
+  want=fen&&{fen,cb,n};const w=want,m=fen&&memo.get(fen);if(m)cb(m);if(want===w&&m&&(m.n||2)>=n&&(m.d>=18||m.end))want=null
   if(on)lv.w.postMessage('stop');else if(want)loop()}
 async function loop(){on=true
   try{lv??=new Engine();await lv.ready
-    while(want){const{fen,cb}=want;const cur=want,s=fen.split(' ')[1]==='w'?1:-1,L={};lv.w.postMessage('position fen '+fen)
+    while(want){const{fen,cb,n}=want;const cur=want,s=fen.split(' ')[1]==='w'?1:-1,L={},old=memo.get(fen);if(lv.n!==n){lv.n=n;lv.w.postMessage('setoption name MultiPV value '+n)}lv.w.postMessage('position fen '+fen)
       await lv.ask('go depth 18 movetime 8000',l=>l.startsWith('bestmove'),l=>{const m=/ depth (\d+) .*?multipv (\d) .*?score (cp|mate) (-?\d+)( \w+bound)?.* pv (.+)/.exec(l);if(!m||m[5])return
         L[m[2]]={[m[3]]:s*+m[4],pv:m[6].split(' '),d:+m[1]};const x=L[1];if(m[2]!=='1'||x.d<8)return
-        const o={d:x.d,best:x.pv[0],pv:x.pv.slice(0,10)};if(x.mate!=null)o.mate=x.mate;else o.cp=x.cp;memo.set(fen,o);if(memo.size>600)memo.delete(memo.keys().next().value);if(want===cur)cb(o)})
+        const o={d:x.d,best:x.pv[0],pv:x.pv.slice(0,10)};if(x.mate!=null)o.mate=x.mate;else o.cp=x.cp;const sc=y=>y.mate!=null?{mate:y.mate}:{cp:y.cp};o.n=n;o.l=[];for(const q of Object.keys(L).sort())if(!o.l.some(y=>y.pv[0]===L[q].pv[0]))o.l.push({...sc(L[q]),pv:L[q].pv.slice(0,10)});if(o.l[1])o.second=sc(o.l[1]); // d'une profondeur à l'autre, un même coup peut apparaître deux fois
+        if(old&&old.d>x.d&&(old.n||2)>=n)return;memo.set(fen,o);if(memo.size>600)memo.delete(memo.keys().next().value);if(want===cur)cb(o)})
       if(want===cur){const o=memo.get(fen);if(o){o.d=18;cb(o)}want=null}}
   }catch(e){lv?.w.terminate();lv=null;want=null}
   on=false}

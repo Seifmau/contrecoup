@@ -14,7 +14,7 @@ function pin(l,sq,k,flip){const b=badge(k),[x,y]=xy(sq,flip);b.classList.add('on
 export function buildBoard(){
   const el=h('div.board.live',{role:'group','aria-label':'Échiquier'});squares(el,bd.flip)
   bd.el=el;bd.layer=el.appendChild(h('div.pcs'));bd.svg=document.createElementNS(NS,'svg');bd.svg.setAttribute('viewBox','0 0 8 8');bd.svg.setAttribute('class','arr');el.append(bd.svg)
-  bd.map=new Map;bd.sel=null;bd.onmove=null;bd.promo=null;bd.can=()=>false
+  bd.map=new Map;bd.sel=null;bd.onmove=null;bd.promo=null;bd.pick=null;bd.can=()=>false
   let drag=null
   const at=e=>{const r=el.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);return x<0||y<0||x>7||y>7?null:bd.flip?F[7-x]+(y+1):F[x]+(8-y)}
   const drop=()=>{if(drag){drag.o.el.classList.remove('drag');put(drag.o,drag.sq);drag=null}}
@@ -29,7 +29,7 @@ export function buildBoard(){
 const legal=sq=>{try{return new Chess(bd.fen).moves({square:sq,verbose:true})}catch{return[]}}
 function select(sq){bd.sel=sq;bd.el.querySelectorAll('.sel,.dot-m').forEach(s=>s.classList.remove('sel','dot-m','cap'));if(!sq)return
   bd.el.querySelector(`[data-sq=${sq}]`).classList.add('sel');for(const m of legal(sq)){const c=bd.el.querySelector(`[data-sq=${m.to}]`).classList;c.add('dot-m');if(m.captured)c.add('cap')}}
-function attempt(a,b){const ms=legal(a).filter(m=>m.to===b);if(!ms.length)return false;select(null);const m=ms.find(m=>m.promotion===(bd.promo?.(a+b)||'q'))||ms[0];bd.onmove?.({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:m.after,color:m.color});return true}
+function attempt(a,b){const ms=legal(a).filter(m=>m.to===b);if(!ms.length)return false;select(null);if(ms.length>1&&bd.pick&&!bd.promo){bd.pick(ms,m=>bd.onmove?.({san:m.san,uci:m.from+m.to+m.promotion,fen:m.after,color:m.color}));return true}const m=ms.find(m=>m.promotion===(bd.promo?.(a+b)||'q'))||ms[0];bd.onmove?.({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:m.after,color:m.color});return true}
 function put(o,s){const[x,y]=xy(s);o.el.style.transform=`translate(${x*100}%,${y*100}%)`}
 export function place(fen){bd.fen=fen;select(null);const next=parse(fen),old=bd.map,map=new Map,need=[];for(const[s,p]of next){const o=old.get(s);if(o&&o.p===p){map.set(s,o);old.delete(s);put(o,s)}else need.push([s,p])}
   for(const[s,p]of need){let o;for(const[k,v]of old)if(v.p===p){o=v;old.delete(k);break}

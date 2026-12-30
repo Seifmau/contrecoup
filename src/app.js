@@ -11,6 +11,7 @@ import{bd,buildBoard,mini,place,clearMarks,mark,arrow,addArrow}from'./board.js'
 import{openingsView,courseView,trainView,importStudy,OP,courseFor,openCourse}from'./openings.js'
 import{cleanGame,cleanSet,chessLink,cleanTomb,packGame,mergeGame}from'./clean.js'
 import{js}from'./merge.js'
+import{LB,libreView,libreKey,loadText,pickPromo}from'./libre.js'
 import{SP,liGame,ccGame,gameSecs,timeBox,joinHist,cleanHist}from'./temps.js'
 import{bucket,touch,startSync,syncView,syncNote,syncLine,linked}from'./sync.js'
 import{explain,ouv}from'./explain.js'
@@ -66,8 +67,8 @@ export async function partIn(L){for(const raw of Array.isArray(L)?L.slice(0,1e4)
     const g=cleanGame(m);if(!g)continue;if(!own){if(g.evals)g.rev=review(g,g.evals,book);games.push(g);await save(g);continue}
     const fresh=js(g.evals)!==js(own.evals);for(const k of['out','outAt'])delete own[k];if(g.evals)delete own.err;Object.assign(own,g);if(fresh&&g.evals)own.rev=review(own,own.evals,book);await save(own)}}
 /* Des nouveautés sont arrivées : on rafraîchit l'écran, sauf en plein exercice */
-export async function settle(){sort();if(route.v==='game'&&!cur())return go('home');if(['home','games','palmares','suivi','cours','openings','library'].includes(route.v)&&!document.querySelector('dialog')&&!document.activeElement?.closest?.('input,select'))render();run()}
-const book=JSON.parse(document.getElementById('book').textContent);book.pos=new Set([...book.pos,...Object.keys(book.names)])
+export async function settle(){sort();if(route.v==='game'&&!cur())return go('home');if(['home','games','palmares','suivi','cours','openings','library','libre'].includes(route.v)&&!document.querySelector('dialog')&&!document.activeElement?.closest?.('input,select'))render();run()}
+export const book=JSON.parse(document.getElementById('book').textContent);book.pos=new Set([...book.pos,...Object.keys(book.names)])
 
 /* ---------- Apparence : thème et coach ---------- */
 const osDark=matchMedia('(prefers-color-scheme:dark)'),root=document.documentElement
@@ -81,7 +82,7 @@ const canFile='showSaveFilePicker'in window,ftype=[{description:'Sauvegarde Cont
 let firm=null,bk={h:null,ok:false,at:0,t:0,busy:false,again:false}
 /* Les positions et les commentaires se recalculent à la restauration : on n'écrit que les coups et l'analyse, le fichier est trois fois plus léger */
 const slim=({rev,moves,...g})=>({...g,moves:moves.map(m=>m.clk!=null?{uci:m.uci,clk:m.clk}:{uci:m.uci})})
-const dump=()=>JSON.stringify({app:'contrecoup',set,games:games.map(slim),courses:OP.mine,train:OP.train,rep:REP.d,cases:CZ.d,puzzles:PZ.d,cours:CO.d})
+const dump=()=>JSON.stringify({app:'contrecoup',set,games:games.map(slim),courses:OP.mine,train:OP.train,rep:REP.d,cases:CZ.d,puzzles:PZ.d,cours:CO.d,libre:LB.now()})
 export const setKey=(k,v)=>tx('set','readwrite',s=>s.put(v,k)),getKey=k=>tx('set','readonly',s=>s.get(k))
 function changed(){if(!bk.ok)return;clearTimeout(bk.t);bk.t=setTimeout(writeBk,2500)}
 async function writeBk(){if(!bk.ok)return;if(bk.busy){bk.again=true;return}bk.busy=true
@@ -114,7 +115,7 @@ const unit=g=>twin(1000,g).cc?'chess.com':'Lichess',elo2=(v,g)=>Math.round(twin(
 const elo=(g,c)=>{const v=c&&perf(g,c,c===me(g));return v?Math.round(v/10)*10:null}
 
 /* ---------- Import ---------- */
-async function importText(text,quiet,pulled){
+export async function importText(text,quiet,pulled){
   if(/^\[StudyName /m.test(text)){try{await importStudy(text)}catch(e){toast(e.message,true)}return[]}
   const parts=splitPgn(text);let add=0,dup=0;const bad=[],fresh=[]
   for(const p of parts){try{const g=parseGame(p);if(games.some(x=>x.id===g.id)){dup++;continue}if(gone(g.id)){if(pulled)continue;bury(g.id,1)}g.added=Date.now();games.push(g);fresh.push(g);add++;await save(g)}catch(e){bad.push(e.message)}}
@@ -171,11 +172,11 @@ const leave=()=>go(route.v==='game'?from:'home')
 const cur=()=>games.find(g=>g.id===route.id)
 const picker=h('input',{type:'file',accept:'.pgn,.txt',multiple:true,hidden:true,onchange:e=>{importFiles(e.target.files);e.target.value=''}})
 export function render(){setMine(games.filter(g=>mine(g)&&!g.out).map(g=>[g,mine(g)]),!!set.cc?.trim()||!set.user?.trim(),scale());document.body.dataset.v=route.v;const root=$('#app'),y=scrollY,ml=$('.moves')?.scrollTop
-  root.replaceChildren(header(),subnav(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView,cases:casesView,puzzles:puzzlesView,suivi:suiviView,cours:coursView,classe:classeView,sync:syncView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
+  root.replaceChildren(header(),subnav(),({home,games:home,game:gameView,palmares,openings:repView,library:openingsView,lesson:lessonView,spar:sparView,book:bookView,course:courseView,train:trainView,cases:casesView,puzzles:puzzlesView,suivi:suiviView,cours:coursView,classe:classeView,sync:syncView,libre:libreView}[route.v])());for(const e of document.querySelectorAll('.seg')){const b=e.querySelector('[aria-pressed=true]');if(b&&e.scrollWidth>e.clientWidth+2)e.scrollLeft=b.offsetLeft-e.offsetLeft-40}paintProg();if(route.v==='game'){sync();if(ml)$('.moves')&&($('.moves').scrollTop=ml)}else scrollTo(0,y)}
 /* Quatre rubriques, chacune avec ses pages */
 let jeu='puzzles'
 const SECT=()=>[['home','Progrès','bilan',['home','suivi','palmares'],[['home','Parties en ligne'],['suivi','Entraînement'],['palmares','Coups brillants']]],
-  ['games',narrow()?'Parties':'Mes parties','parties',['games','game']],
+  ['games',narrow()?'Parties':'Mes parties','parties',['games','game','libre'],[['games','Mes parties'],['libre','Analyse libre']]],
   ['cours','Cours','cours',['cours','classe']],
   ['openings','Ouvertures','livre',['openings','library','lesson','spar','book','course','train'],[['openings','Mon parcours'],['spar','Adversaire'],['book','Le livre'],['library','Autres ouvertures']]],
   [jeu,'Jeux','jeux',['puzzles','cases'],[['puzzles','Puzzles'],['cases','Cases']]]]
@@ -352,7 +353,7 @@ function del(g){dialog('Que faire de cette partie ?',h('p',{},mine(g)?(g.out?`La
 /* ---------- Analyse d'une partie ---------- */
 function gameView(){if(tab==='bilan'&&cur().rev&&line){line=null;live(null)}const g=cur(),top=bd.flip?'w':'b',R=g.rev
   const strip=c=>h('div.strip',{},h('i.side.'+c),h('b',{},g.h[c==='w'?'White':'Black']||'?'),(r=>h('span.dim',blank(g,c)?{title:'Compte sans partie classée'}:{title:r?.raw},blank(g,c)?'non classé':r?.t||''))(rated(g,c)),h('span.cap',{'data-cap':c}),h('span.clk',{'data-clk':c}))
-  const board=buildBoard();bd.can=()=>true;bd.onmove=free
+  const board=buildBoard();bd.can=()=>true;bd.onmove=free;bd.pick=pickPromo
   const panel=!R?h('aside.side-p.wait',{},g.err?[h('h2',{},"L'analyse n'a pas abouti"),h('p',{},g.err),h('button.main',{onclick:()=>{delete g.err;render();run()}},'Relancer l’analyse')]:[h('h2',{},'Stockfish analyse la partie'),h('div.pbar.big',{'data-prog':g.id},h('b',{},busy===g?Math.round(prog*100)+' %':'En attente')),h('p.dim',{},'Tu peux déjà parcourir les coups. Les notes arrivent à la fin.'),h('div#coach'),paused&&!busy&&h('button',{onclick:()=>{paused=false;render();run()}},'Reprendre les analyses')])
    :h('aside.side-p',{},h('div.seg',{role:'group'},[['bilan','Bilan'],['coups','Coup par coup']].map(([k,l])=>h('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;render()}},l))),
      tab==='bilan'?bilan(g):[h('div#coach'),h('div.moves',{},pairs(g))],h('div#graph',{},evalGraph(g,R.moves,p=>{line=null;live(null);tab='coups';ply=p;render()})))
@@ -415,26 +416,28 @@ function sync(){rejoin(cur());const g=cur(),R=g.rev,mv=line?line.m[line.i]:g.mov
   if(done){live(null);paint(done);return}
   paint(evAt(g,fen));live(fen,paint)}
 let arrows=true
-function overState(fen){const c=new Chess(fen);if(c.isCheckmate())return{mate:fen.split(' ')[1]==='w'?-1:1,over:'Échec et mat'};if(c.isDraw())return{cp:0,over:'Partie nulle'};return null}
+/* Ton niveau du moment, pour juger les coups de l'analyse libre comme ceux de tes parties */
+export const myForce=()=>{const g=games.find(g=>g.rev&&mine(g));return g?Math.round(strength(g,mine(g))):800}
+export function overState(fen){const c=new Chess(fen);if(c.isCheckmate())return{mate:fen.split(' ')[1]==='w'?-1:1,over:'Échec et mat'};if(c.isDraw())return{cp:0,over:'Partie nulle'};return null}
 function chips(g){const n0=g.start.split(' '),f=p=>{const w=fenAt(g,p).split(' ');return[+w[5],w[1]]};const[no,tc]=f(line.base);let n=no,t=tc
   return line.m.map((v,i)=>{const pre=t==='w'?n+'. ':i===0?n+'… ':'';if(t==='b')n++;t=t==='w'?'b':'w';return h('button.link',{'aria-pressed':String(line.i===i),onclick:()=>{line.i=i;line.auto=false;sync()}},pre+fr(v.san))})}
 /* Ce que Mona dit d'un coup */
 const me=g=>mine(g)||g.side||null
-const capOf=m=>m?{captured:/x/.test(m.san),to:m.uci.slice(2,4)}:null
+export const capOf=m=>m?{captured:/x/.test(m.san),to:m.uci.slice(2,4)}:null
 const memoX=new Map
 function talk(g,i){const id=g.id+i+(me(g)||'');if(memoX.has(id))return memoX.get(id);const m=g.moves[i],f=fenAt(g,i)
   let x=null;try{x=explain({f0:f,uci:m.uci,prev:capOf(g.moves[i-1]),e0:g.evals[i],e1:g.evals[i+1],k:g.rev.moves[i].k,me:me(g),kk:slope(strength(g,m.color)),name:book.names[epd(m.fen)]?.split('|')[1],ply:i})}catch(e){console.warn(e)}
   if(memoX.size>400)memoX.clear();memoX.set(id,x);return x}
 function talkFree(g,k,e){const i=line.i,m=line.m[i],prev=i?line.m[i-1]:g.moves[line.base-1],f=i?line.m[i-1].fen:fenAt(g,line.base),e0=evAt(g,f);if(!k||!e0||!e||(e.d&&e.d<11))return null
   try{return explain({f0:f,uci:m.uci,prev:capOf(prev),e0,e1:e,k,me:me(g),kk:slope(strength(g,m.color)),ply:line.base+i})}catch(e){console.warn(e);return null}}
-const bubble=(mood,k,...kids)=>h('div.mona',{},face(mood,k),h('div.bub',{},...kids))
-const head=(k,san,ev)=>h('div.verdict',{},k?badge(k):h('i.bd.k-forced',{},'…'),h('p',{},h('b',{},fr(san)),k?` est ${K[k][2]}.`:' : calcul en cours…'),ev&&h('span.ev',{},ev))
-const phrases=(x,q)=>[q&&h('p.quip',{},q),x?.t.length>0&&h('p',{},x.t.join(' ')),x?.tip&&h('p.tipm',{},h('b',{},'À retenir : '),x.tip)]
+export const bubble=(mood,k,...kids)=>h('div.mona',{},face(mood,k),h('div.bub',{},...kids))
+export const head=(k,san,ev)=>h('div.verdict',{},k?badge(k):h('i.bd.k-forced',{},'…'),h('p',{},h('b',{},fr(san)),k?` est ${K[k][2]}.`:' : calcul en cours…'),ev&&h('span.ev',{},ev))
+export const phrases=(x,q)=>[q&&h('p.quip',{},q),x?.t.length>0&&h('p',{},x.t.join(' ')),x?.tip&&h('p.tipm',{},h('b',{},'À retenir : '),x.tip)]
 /* Combien de coups faisaient mieux, ou aussi bien ? r = tous les coups classés ; best = meilleur coup selon l'analyse */
 function tallyMoves(r,uci,k,best){const me=r.find(x=>x.u===uci),top=['best','great','brilliant'].includes(k);if(!me||r.length<2)return null
   let L=r.filter(x=>x.u!==uci&&(top?x.w>=me.w-1.5:x.w>me.w+1));if(!top&&best&&best!==uci&&!L.some(x=>x.u===best)){const b=r.find(x=>x.u===best);if(b)L.unshift(b)}
   if(!top&&best)L.sort((a,b)=>(b.u===best)-(a.u===best));return{n:L.length,t:r.length,l:L.slice(0,4).map(x=>x.u),top}}
-function rankLine(fen,uci,k,best,open,saved,keep){if(!k||k==='book'||k==='forced')return null
+export function rankLine(fen,uci,k,best,open,saved,keep){if(!k||k==='book'||k==='forced')return null
   const p=h('p.rank',{},h('span.dim',{},'Je compare avec tous les autres coups…')),fill=o=>{if(!o)return p.remove();const names=o.l.map(u=>pvLine(fen,[u])[0]).filter(Boolean),s=o.n>1,few=o.n<=4
     const t=o.top?(o.n?`${o.n===1?'Un autre coup était':o.n+' autres coups étaient'} aussi bon${s?'s':''}`:'Aucun autre coup ne valait celui-là'):k==='excellent'?`${o.n===1?'Un seul coup faisait':o.n+' coups faisaient'} un peu mieux`:`${o.n===1?'Un seul coup était':o.n+' coups étaient'} meilleur${s?'s':''}`
     p.replaceChildren(...[h('b',{},t),`, sur ${o.t} possibles`,o.n?[few?' : ':', dont ',names.map((v,i)=>[i?i===names.length-1?' et ':', ':'',h('button.link',{title:'Voir ce coup',onclick:()=>open(v)},fr(v.san))])]:'','.'].flat(9))}
@@ -465,7 +468,7 @@ function coach(g,r){if(!ply)return[bubble('smile',null,h('p',{},opener(g,me(g))+
     pv.length>1&&r.k!=='book'&&h('p.pv',{},h('span.dim',{},'Suite conseillée : '),pv.map((v,i)=>h('button.link',{onclick:()=>openLine(pv,i,ply-1)},fr(v.san)))),
     h('div.row',{},x?.demo?.pv.length>0&&h('button.main',{onclick:()=>demo(g,x)},x.demo.l),bad&&h('button'+(x?.demo?'':'.main'),{onclick:()=>{line={m:[],i:-1,base:ply-1,quiz:true};sync()}},'Chercher mieux'),h('button',{onclick:nextKey},'Moment clé suivant'))].filter(Boolean)}
 /* ---------- Fenêtres ---------- */
-function dialog(title,body,acts){const d=h('dialog',{onclose:()=>d.remove()},h('h2',{},title),body,h('div.row.end',{},h('button',{onclick:()=>d.close()},'Annuler'),acts.map(([l,f,k])=>h('button'+(k||'.main'),{onclick:async()=>{if(await f(d)!==false)d.close()}},l))));document.body.append(d);d.showModal();return d}
+export function dialog(title,body,acts){const d=h('dialog',{onclose:()=>d.remove()},h('h2',{},title),body,h('div.row.end',{},h('button',{onclick:()=>d.close()},'Annuler'),acts.map(([l,f,k])=>h('button'+(k||'.main'),{onclick:async()=>{if(await f(d)!==false)d.close()}},l))));document.body.append(d);d.showModal();return d}
 const lk=(u,t)=>h('a',{href:u,target:'_blank',rel:'noreferrer'},t)
 function settings(){let cid=who().id;const f=h('div.form',{},
   h('label',{},'Pseudo Lichess',h('input',{id:'s-u',value:set.user,autocomplete:'off',autocapitalize:'off',spellcheck:'false'})),h('label',{},'Pseudo chess.com',h('input',{id:'s-c',value:set.cc||'',autocomplete:'off',autocapitalize:'off',spellcheck:'false'})),
@@ -487,14 +490,14 @@ const rest=h('input',{type:'file',accept:'.json',hidden:true,onchange:async e=>{
 /* ---------- Démarrage ---------- */
 /* De retour sur l'app : si un autre onglet a fait avancer l'entraînement, on reprend de là */
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||!awake)return;const a=await PZ.wake(),b=await CZ.wake();if((a||b)&&['suivi','puzzles'].includes(route.v))render()})
-addEventListener('keydown',e=>{if(!e.target.closest('input,select,dialog,button')&&!e.metaKey&&!e.ctrlKey){if(route.v==='cases'&&e.key==='Enter'){e.preventDefault();return enterCases()}if(route.v==='puzzles'&&e.key==='Enter'){e.preventDefault();return enterPuzzle()}if(route.v==='book'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();return bookStep(e.key==='ArrowLeft'?-1:1)}if((route.v==='lesson'||route.v==='classe')&&e.key==='Enter'){const b=$('#say .main');if(b){e.preventDefault();b.click()}return}}
+addEventListener('keydown',e=>{if(!e.target.closest('input,select,dialog,button')&&!e.metaKey&&!e.ctrlKey){if(route.v==='cases'&&e.key==='Enter'){e.preventDefault();return enterCases()}if(route.v==='puzzles'&&e.key==='Enter'){e.preventDefault();return enterPuzzle()}if(route.v==='libre'&&!e.altKey&&libreKey(e.key))return e.preventDefault();if(route.v==='book'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();return bookStep(e.key==='ArrowLeft'?-1:1)}if((route.v==='lesson'||route.v==='classe')&&e.key==='Enter'){const b=$('#say .main');if(b){e.preventDefault();b.click()}return}}
   if(route.v!=='game'||e.target.closest('input,select,dialog')||e.metaKey||e.ctrlKey||e.altKey)return
   const f={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),ArrowUp:()=>step(-1e4),ArrowDown:()=>step(1e4),f:()=>{bd.flip=!bd.flip;render()},Escape:()=>line?exitLine():leave()}[e.key];if(f){e.preventDefault();f()}})
 let dg=0;addEventListener('dragenter',e=>{e.preventDefault();dg++;document.body.classList.add('drag')});addEventListener('dragleave',()=>{if(--dg<=0){dg=0;document.body.classList.remove('drag')}})
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dg=0;document.body.classList.remove('drag');if(e.dataTransfer.files.length)importFiles(e.dataTransfer.files);else{const t=e.dataTransfer.getData('text');if(t)importText(t)}})
-addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.clipboardData.getData('text');if(/\d\.\s*\S/.test(t))importText(t).then(f=>f.length===1&&go('game',f[0].id))})
+addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.clipboardData.getData('text');if(route.v==='libre')return void(t.trim()&&loadText(t));if(/\d\.\s*\S/.test(t))importText(t).then(f=>f.length===1&&go('game',f[0].id))})
 ;(async()=>{document.body.append(picker,rest,h('div#toast',{role:'status'}),h('div.veil',{},'Lâche le fichier pour ajouter tes parties'))
-  let heal=[];const read=async()=>{db??=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};hist=await tx('set','readonly',s=>s.get('hist'))||null;const old=await copies();for(const x of[OP,REP,CO])await x.load(old);heal=[await CZ.load(old)&&CZ,await PZ.load(old)&&PZ].filter(Boolean)}
+  let heal=[];const read=async()=>{db??=await openDb();games=await tx('games','readonly',s=>s.getAll())||[];set={...set,...await tx('set','readonly',s=>s.get('set'))};hist=await tx('set','readonly',s=>s.get('hist'))||null;const old=await copies();for(const x of[OP,REP,CO])await x.load(old);await LB.load();heal=[await CZ.load(old)&&CZ,await PZ.load(old)&&PZ].filter(Boolean)}
   for(let k=1;;k++)try{await read();awake=true;for(const x of heal)await x.save();break}catch(e){console.warn(e);if(k<3){await new Promise(r=>setTimeout(r,500*k));continue}if(db){sealed=true;look();$('#app').replaceChildren(h('main',{},h('section.panel.note',{},h('b',{},'Ton historique n’a pas pu s’ouvrir. '),'Rien n’est effacé, et l’app n’y touchera pas. Ferme les autres onglets de Contrecoup, puis réessaie. ',h('button.link',{onclick:()=>location.reload()},'Recharger la page'))));return}break}
   try{if(!db)throw 0;const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.().then(x=>{firm=x},()=>{})}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
   graves();await fixLi();

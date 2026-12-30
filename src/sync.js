@@ -9,13 +9,14 @@ import{CZ}from'./cases.js'
 import{CO}from'./cours.js'
 import{REP}from'./rep.js'
 import{OP}from'./openings.js'
+import{LB}from'./libre.js'
 import{js}from'./merge.js'
 const GH='https://api.github.com/gists',NEW='https://github.com/settings/personal-access-tokens/new?name=Contrecoup&description=Synchronisation%20de%20Contrecoup&gists=write&expires_in=366',DESC='Contrecoup sync'
 /* Les parties sont réparties en 64 petits fichiers : en ajouter une ne renvoie que le sien, même après des milliers de parties. */
 const N=64,pad=n=>String(n).padStart(2,'0');export const bucket=id=>{let x=7;for(const c of String(id))x=(x*31+c.charCodeAt(0))>>>0;return'parties-'+pad(x%N)}
-const A={reglages:{out:()=>prefsOut(),in:(x,first)=>prefsIn(x,first)},jours:{out:()=>histOut(),in:x=>histIn(x)},...Object.fromEntries(Object.entries({puzzles:PZ,cases:CZ,cours:CO,ouvertures:REP,etudes:OP}).map(([n,o])=>[n,{out:()=>o.out(),in:async x=>{o.join(x);await o.put()}}]))}
+const A={reglages:{out:()=>prefsOut(),in:(x,first)=>prefsIn(x,first)},jours:{out:()=>histOut(),in:x=>histIn(x)},...Object.fromEntries(Object.entries({puzzles:PZ,cases:CZ,cours:CO,ouvertures:REP,etudes:OP,libre:LB}).map(([n,o])=>[n,{out:()=>o.out(),in:async x=>{o.join(x);await o.put()}}]))}
 const B=Object.fromEntries(Array.from({length:N},(_,i)=>['parties-'+pad(i),{out:()=>partOut('parties-'+pad(i)),in:x=>partIn(x)}]))
-const DOC={puzzles:'puzzles',cases:'cases',cours:'cours',rep:'ouvertures',all:'etudes'}
+const DOC={puzzles:'puzzles',cases:'cases',cours:'cours',rep:'ouvertures',all:'etudes',libre:'libre'}
 
 /* ---------- Chiffrement ---------- */
 const te=new TextEncoder,td=new TextDecoder,pack=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))

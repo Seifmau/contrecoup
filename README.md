@@ -13,6 +13,7 @@
 - **Dit combien de coups étaient meilleurs**, et lesquels.
 - **Suit ton niveau** cadence par cadence, sans compter les parties nulles ou trop courtes.
 - **Te fait progresser** : 44 leçons vérifiées avec Stockfish, une séance de 15 minutes par jour bâtie sur tes propres erreurs, et des positions à finir contre l'ordinateur.
+- **Analyse librement** : joue les coups des deux camps, Stockfish juge chacun et montre les trois meilleurs, avec les variantes.
 - **T'entraîne** : près de 40 000 puzzles classés par Elo et un jeu pour apprendre les cases.
 - **T'apprend un répertoire** : londonienne avec les blancs, Caro-Kann et slave avec les noirs, avec des révisions espacées.
 
