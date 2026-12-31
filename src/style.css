@@ -218,3 +218,13 @@ main.sync{max-width:760px}.sy-b,.sy-b .panel,ol.sy,ul.sy,.sy-f{grid-template-col
 @media(max-width:760px) and (min-height:720px){.lib .left{position:sticky;top:0;z-index:6;background:var(--bg)}}
 @media(min-width:761px) and (max-width:960px){.lib{grid-template-columns:minmax(0,1fr)}.lib .side-p{min-height:0}}
 @media(max-height:520px) and (min-width:600px){.lib{grid-template-columns:minmax(0,calc(100vh - 66px)) minmax(0,1fr)}.lib .side-p{min-height:0}}
+
+/* Actualiser : tirer la page, nouvelle version, démarrage */
+.tire{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:25;display:flex;align-items:center;gap:10px;background:var(--pop);border:1px solid var(--rule);border-radius:12px;padding:9px 16px 9px 12px;font-weight:600;white-space:nowrap;max-width:94vw;pointer-events:none;visibility:hidden;transform:translate(-50%,calc(-64px + var(--p,0)*64px));transition:transform .22s,visibility 0s .22s}.tire.on{visibility:visible;transition:transform .08s linear}
+.tire i{width:18px;height:18px;border-radius:50%;flex:none;background:conic-gradient(var(--s1) calc(var(--p,0)*360deg),var(--rule) 0);-webkit-mask:radial-gradient(circle,transparent 5.5px,#000 6px);mask:radial-gradient(circle,transparent 5.5px,#000 6px)}.tire.go i{background:conic-gradient(transparent 60deg,var(--s1));animation:tour .8s linear infinite}@keyframes tour{to{transform:rotate(1turn)}}
+#maj{position:fixed;right:20px;bottom:20px;z-index:19;display:flex;align-items:center;gap:12px;background:var(--pop);border:1px solid var(--rule);border-radius:12px;padding:8px 6px 8px 16px;font-weight:600;white-space:nowrap}#maj .x{background:none;padding:4px 10px;font-size:20px;line-height:1.2;color:var(--dim)}
+.boot{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;font-size:20px;text-align:center;padding:24px}.boot p{font-size:16px;max-width:34ch}.boot .mark{width:64px;height:64px}
+@media(display-mode:standalone){html{overscroll-behavior-y:contain}}
+@media(min-width:761px){header .acts{margin-left:auto}}
+@media(max-width:760px){#maj{bottom:auto;right:8px;left:8px;top:calc(4px + env(safe-area-inset-top))}#maj span{flex:1}}
+@media(prefers-reduced-motion:reduce){.tire.go i{animation:none;background:var(--s1)}}

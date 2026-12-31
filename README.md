@@ -42,7 +42,7 @@ npm ci --ignore-scripts
 npm run build
 ```
 
-`dist/Contrecoup.html` est l'app en un seul fichier, à ouvrir directement. `docs/` est la version en ligne.
+`dist/Contrecoup.html` est l'app en un seul fichier, à ouvrir directement. `docs/` est la version en ligne : une page légère, avec ses données et le moteur à côté.
 
 ## Crédits et licence
 

@@ -22,6 +22,8 @@ import{CZ,czCount,casesView,enterCases,leaveCases}from'./cases.js'
 import{PZ,puzzlesView,enterPuzzle}from'./puzzles.js'
 import{suiviView}from'./suivi.js'
 import{CO,coDue,coursView,classeView}from'./cours.js'
+import{check,apply,back,watch}from'./maj.js'
+import{pullDown}from'./tirer.js'
 import{REP,repView,lessonView,sparView,bookView,bookStep,dueCount,deviation,sparring,noSpar}from'./rep.js'
 const LOUD=['brilliant','great','inaccuracy','mistake','miss','blunder']
 /* ---------- Stockage ---------- */
@@ -131,21 +133,22 @@ const ask=async(url,site,name,o)=>{let r;try{r=await fetch(url,o)}catch{throw ne
   if(r.status===404)throw new Error(`${site} ne connaît pas le pseudo « ${name} ». Vérifie-le dans les réglages.`)
   if(r.status===429)throw new Error(`${site} limite les demandes. Réessaie dans une minute.`)
   if(!r.ok)throw new Error(`${site} a répondu avec une erreur ${r.status}. Réessaie plus tard.`);return r}
-async function pullLi(max,quiet){const u=set.user.trim(),last=Math.max(0,...games.filter(g=>g.lichess&&mine(g)).map(g=>g.date)),q=new URLSearchParams({max,clocks:'true',opening:'true',perfType:'ultraBullet,bullet,blitz,rapid,classical,correspondence'})
-  if(quiet&&last)q.set('since',last+1000)
+async function pullLi(max,since){const u=set.user.trim(),last=Math.max(0,...games.filter(g=>g.lichess&&mine(g)).map(g=>g.date)),q=new URLSearchParams({max,clocks:'true',opening:'true',perfType:'ultraBullet,bullet,blitz,rapid,classical,correspondence'})
+  if(since&&last)q.set('since',last+1000)
   const t=await(await ask(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?${q}`,'Lichess',u,{headers:{Accept:'application/x-chess-pgn'}})).text()
   return splitPgn(t).slice(0,max).map(p=>p.tags+'\n\n'+p.body).join('\n\n\n')} // Lichess en renvoie parfois plus que demandé
-async function pullCc(max,quiet){const u=set.cc.trim(),since=quiet&&set.ccFor===u.toLowerCase()&&set.ccAt||0,out=[];let top=0 // chess.com range les parties par mois
+async function pullCc(max,fresh){const u=set.cc.trim(),since=fresh&&set.ccFor===u.toLowerCase()&&set.ccAt||0,out=[];let top=0 // chess.com range les parties par mois
   const{archives=[]}=await(await ask(`https://api.chess.com/pub/player/${encodeURIComponent(u.toLowerCase())}/games/archives`,'chess.com',u)).json()
   for(const a of archives.reverse()){if(!a.startsWith('https://api.chess.com/pub/player/'))continue
     const L=((await(await ask(a,'chess.com',u)).json()).games||[]).filter(g=>g.rules==='chess'&&g.pgn&&g.end_time>since).sort((x,y)=>y.end_time-x.end_time)
     for(const g of L){if(out.length>=max)break;top=Math.max(top,g.end_time);out.push(g.pgn)}
     const m=/(\d{4})\/(\d\d)$/.exec(a);if(out.length>=max||(since&&m&&Date.UTC(+m[1],m[2]-1,1)/1000<=since))break}
   if(top){set.ccAt=top;set.ccFor=u.toLowerCase();saveSet()}return out.join('\n\n\n')}
-async function pull(max,quiet){
+/* fresh : seulement les parties jouées depuis la dernière connue */
+async function pull(max,quiet,fresh=quiet){
   if(!known1())return settings();if(fetching)return;fetching=true;render();const bad=[];let t=''
-  for(const[k,f]of[['user',pullLi],['cc',pullCc]])if(set[k]?.trim())try{t+=(await f(max,quiet)).trim()+'\n\n\n'}catch(e){bad.push(e.message)}
-  fetching=false;if(t.trim())await importText(t,quiet,true);else if(!quiet&&!bad.length)toast('Pas de partie trouvée pour '+[set.user,set.cc].filter(x=>x?.trim()).join(' et '))
+  for(const[k,f]of[['user',pullLi],['cc',pullCc]])if(set[k]?.trim())try{t+=(await f(max,fresh)).trim()+'\n\n\n'}catch(e){bad.push(e.message)}
+  fetching=false;if(t.trim())await importText(t,quiet,true);else if(!quiet&&!bad.length)toast(fresh?'Pas de nouvelle partie':'Pas de partie trouvée pour '+[set.user,set.cc].filter(x=>x?.trim()).join(' et '))
   if(bad.length&&!quiet)toast(bad.join(' '),true);if(atHome())render();if(!bad.length)pullHist()}
 
 export async function addGame(pgn,side){const g=parseGame(splitPgn(pgn)[0]);g.added=Date.now();g.side=side;if(!games.some(x=>x.id===g.id)){games.push(g);await save(g);sort()}go('game',g.id)}
@@ -186,7 +189,7 @@ function subnav(){const S=SECT().find(x=>x[4]?.some(([v])=>v===route.v));if(!S||
 function header(){const tab=(v,l,on)=>h('button',{'aria-current':on.includes(route.v)?'page':null,onclick:()=>go(v)},l)
   return h('header',{},h('button.logo',{onclick:leave,title:route.v==='game'?'Retour':'Tableau de bord'},h('span.mark'),'Contrecoup'),
   h('nav',{'aria-label':'Rubriques'},SECT().map(([to,l,ic,on])=>tab(to,[h('i.ic.ic-'+ic,{'aria-hidden':'true'}),h('span',{},l),to==='cours'&&coDue()>0&&h('span.cnt',{title:'Positions à revoir'},String(coDue())),to==='openings'&&dueCount()>0&&h('span.cnt',{title:'Coups à revoir'},String(dueCount()))],on))),
-  h('div.acts',{},games.length>0&&atHome()&&[h('button.hide-s',{onclick:()=>picker.click()},'Importer un PGN'),h('button.main',{onclick:()=>pull(set.max||30),disabled:fetching},fetching?'Recherche…':[h('span.hide-s',{},'Récupérer mes parties'),h('span.only-s',{},'Récupérer')])],h('button.th.hide-s',{title:isLight()?'Passer au thème sombre':'Passer au thème clair','aria-label':isLight()?'Passer au thème sombre':'Passer au thème clair',onclick:()=>{set.theme=isLight()?'sombre':'clair';saveSet();look();render()}},h('i.ic.ic-'+(isLight()?'lune':'soleil'))),h('button',{onclick:settings},'Réglages')))}
+  h('div.acts',{},games.length>0&&atHome()&&[h('button.hide-s',{onclick:()=>picker.click()},'Importer un PGN'),h('button.main',{title:'Récupérer mes parties. Tu peux aussi tirer la page vers le bas, depuis le haut.',onclick:()=>pull(set.max||30),disabled:fetching},fetching?'Recherche…':'Récupérer')],h('button.th.hide-s',{title:isLight()?'Passer au thème sombre':'Passer au thème clair','aria-label':isLight()?'Passer au thème sombre':'Passer au thème clair',onclick:()=>{set.theme=isLight()?'sombre':'clair';saveSet();look();render()}},h('i.ic.ic-'+(isLight()?'lune':'soleil'))),h('button',{onclick:settings},'Réglages')))}
 
 /* ---------- Palmarès ---------- */
 let pal={k:'brilliant',scope:'all'}
@@ -480,12 +483,18 @@ function settings(){let cid=who().id;const f=h('div.form',{},
   h('label',{},'Notation des coups',h('select',{id:'s-n'},[['fr','Française (Cf3, Dd4)'],['en','Anglaise (Nf3, Qd4)']].map(([v,l])=>h('option',{value:v,selected:NOTE===v},String(l))))),
   h('label',{},'Thème',h('select',{id:'s-t'},[['sombre','Sombre'],['clair','Clair'],['auto','Comme mon appareil']].map(([v,l])=>h('option',{value:v,selected:(set.theme||'sombre')===v},l)))),
   h('div.fs',{},h('span',{},'Ton coach'),coachPick(cid,x=>cid=x)),
-  h('div.row',{},canFile&&h('button',{onclick:pickBk},bk.h?'Changer le fichier de sauvegarde':'Activer la sauvegarde automatique'),h('button',{onclick:e=>{e.target.closest('dialog').close();go('sync')}},linked()?'Synchronisation':'Relier mes appareils'),h('button',{onclick:backup},'Télécharger une copie'),h('button',{onclick:restorePick},'Restaurer une sauvegarde')),syncLine(),h('p.dim.small',{},bk.ok?`Sauvegarde automatique dans « ${bk.h.name} »${bk.at?', dernière à '+new Date(bk.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}.`:canFile?'Chaque partie analysée est gardée dans ce navigateur. Un fichier de sauvegarde la protège si tu effaces ses données.':location.protocol==='file:'?'Chaque partie analysée est gardée dans ce navigateur, pour ce fichier à cet emplacement. Ne le déplace pas et ne le renomme pas : pour changer de dossier, télécharge une copie puis restaure-la.':'Tes parties et ton entraînement sont gardés dans ce navigateur. Pour les retrouver ailleurs, télécharge une copie puis restaure-la.',' ',firm===true?'Il s’est engagé à ne pas les effacer de lui-même. Les mises à jour de l’app n’y touchent pas.':firm===false&&'Il pourrait les effacer s’il manque de place ou si tu vides ses données : garde une copie.'),
+  h('div.row',{},canFile&&h('button',{onclick:pickBk},bk.h?'Changer le fichier de sauvegarde':'Activer la sauvegarde automatique'),h('button',{onclick:e=>{e.target.closest('dialog').close();go('sync')}},linked()?'Synchronisation':'Relier mes appareils'),h('button',{onclick:backup},'Télécharger une copie'),h('button',{onclick:restorePick},'Restaurer une sauvegarde')),syncLine(),h('p.dim.small',{},bk.ok?`Sauvegarde automatique dans « ${bk.h.name} »${bk.at?', dernière à '+new Date(bk.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}.`:canFile?'Chaque partie analysée est gardée dans ce navigateur. Un fichier de sauvegarde la protège si tu effaces ses données.':location.protocol==='file:'?'Chaque partie analysée est gardée dans ce navigateur, pour ce fichier à cet emplacement. Ne le déplace pas et ne le renomme pas : pour changer de dossier, télécharge une copie puis restaure-la.':'Tes parties et ton entraînement sont gardés dans ce navigateur. Pour les retrouver ailleurs, télécharge une copie puis restaure-la.',' ',firm===true?'Il s’est engagé à ne pas les effacer de lui-même. Les mises à jour de l’app n’y touchent pas.':firm===false&&'Il pourrait les effacer s’il manque de place ou si tu vides ses données : garde une copie.',location.protocol==='file:'&&[' Ce fichier ne se met pas à jour tout seul. ',lk('https://seifmau.github.io/contrecoup/','La version en ligne'),' le fait à chaque ouverture.']),
   h('details',{},h('summary',{},'Crédits et licences'),h('p.dim.small',{},'Analyse : ',lk('https://github.com/nmrugg/stockfish.js','Stockfish 19 (GPLv3)'),'. Pièces : Colin M.L. Burnett (GPLv2+), via ',lk('https://github.com/lichess-org/chessground','Chessground'),'. Règles : ',lk('https://github.com/jhlywa/chess.js','chess.js'),'. Noms d’ouvertures : ',lk('https://github.com/lichess-org/chess-openings','lichess-org'),'. Équivalences de classement : ',lk('https://chessgoals.com/rating-comparison/','ChessGoals'),'. Contrecoup n’est lié ni à Lichess ni à chess.com.')))
   dialog('Réglages',f,[['Enregistrer',()=>{const was=js(prefsOut());set.user=$('#s-u').value.trim();set.cc=$('#s-c').value.trim();set.max=+$('#s-m').value;set.depth=+$('#s-d').value;set.auto=$('#s-a').checked;set.theme=$('#s-t').value;set.coach=cid;set.lang=$('#s-l').value;set.note=$('#s-n').value;set.scale=$('#s-e').value;if(js(prefsOut())!==was)stamp();saveSet().then(relang);look();render()}]])}
 function relang(){if(!set.lang&&!set.note)return false;if(!keep(set.lang||LANG,set.note||NOTE))return false;location.reload();return true}
 function backup(){set.copyAt=Date.now();set.copyN=PZ.d.n+czCount();saveSet();const a=h('a',{href:URL.createObjectURL(new Blob([dump()],{type:'application/json'})),download:`contrecoup-${new Date().toISOString().slice(0,10)}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const rest=h('input',{type:'file',accept:'.json',hidden:true,onchange:async e=>{try{await restoreText(await e.target.files[0].text())}catch(e){console.warn(e);toast("Ce fichier n'est pas une sauvegarde Contrecoup.",true)}e.target.value=''}})
+
+/* ---------- Actualiser ---------- */
+const CALM=['home','games','palmares','suivi','cours','openings','library'],BACK=[...CALM,'libre','puzzles','cases','book','sync','game']
+watch({calm:()=>awake&&CALM.includes(route.v)&&!busy&&!fetching&&!histBusy&&!document.querySelector('dialog')&&!document.activeElement?.closest?.('input,select'),
+  where:()=>({v:route.v==='classe'?'cours':route.v==='lesson'?'openings':route.v,id:route.id})})
+pullDown({can:()=>['home','games','palmares','suivi'].includes(route.v)&&known1()&&games.length>0&&!fetching,run:async()=>{check();await pull(set.max||30,false,true);apply()}})
 
 /* ---------- Démarrage ---------- */
 /* De retour sur l'app : si un autre onglet a fait avancer l'entraînement, on reprend de là */
@@ -501,4 +510,5 @@ addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.cli
   for(let k=1;;k++)try{await read();awake=true;for(const x of heal)await x.save();break}catch(e){console.warn(e);if(k<3){await new Promise(r=>setTimeout(r,500*k));continue}if(db){sealed=true;look();$('#app').replaceChildren(h('main',{},h('section.panel.note',{},h('b',{},'Ton historique n’a pas pu s’ouvrir. '),'Rien n’est effacé, et l’app n’y touchera pas. Ferme les autres onglets de Contrecoup, puis réessaie. ',h('button.link',{onclick:()=>location.reload()},'Recharger la page'))));return}break}
   try{if(!db)throw 0;const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.().then(x=>{firm=x},()=>{})}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
   graves();await fixLi();
-  if(relang())return;look();sort();render();run();regrade();startSync();if(hist&&histNow()&&(hist.v!==2||set.user?.trim()&&!hist.la||set.cc?.trim()&&!hist.ca))pullHist();if(set.auto&&known1())pull(set.max||30,true)})()
+  if(relang())return;look();sort();const m=back();if(m&&BACK.includes(m.r.v)&&(m.r.v!=='game'||games.some(g=>g.id===m.r.id))){go(m.r.v,m.r.id);scrollTo(0,+m.y||0)}else render();run();regrade();startSync();if(hist&&histNow()&&(hist.v!==2||set.user?.trim()&&!hist.la||set.cc?.trim()&&!hist.ca))pullHist();// actualiser la page, c'est aussi demander les nouvelles parties
+  if(known1()&&(set.auto||games.length&&performance.getEntriesByType('navigation')[0]?.type==='reload'))pull(set.max||30,true)})()

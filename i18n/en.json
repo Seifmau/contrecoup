@@ -1529,7 +1529,17 @@
 "Dame": "Queen",
 "Tour": "Rook",
 "Fou": "Bishop",
-"Cavalier": "Knight"
+"Cavalier": "Knight",
+"Nouvelle version prête": "New version ready",
+"Actualiser": "Refresh",
+"Tire pour récupérer tes parties": "Pull to fetch your games",
+"Relâche pour récupérer tes parties": "Release to fetch your games",
+"Je cherche tes nouvelles parties…": "Looking for your new games…",
+" Ce fichier ne se met pas à jour tout seul. ": " This file doesn’t update itself. ",
+"La version en ligne": "The online version",
+" le fait à chaque ouverture.": " does, every time you open it.",
+"le moteur n’a pas pu se charger, vérifie ta connexion": "the engine could not load, check your connection",
+"Récupérer mes parties. Tu peux aussi tirer la page vers le bas, depuis le haut.": "Get my games. You can also pull the page down from the top."
 },
 "explain": {
 "pion": "pawn",
