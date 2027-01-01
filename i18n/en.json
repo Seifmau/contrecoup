@@ -1539,7 +1539,10 @@
 "La version en ligne": "The online version",
 " le fait à chaque ouverture.": " does, every time you open it.",
 "le moteur n’a pas pu se charger, vérifie ta connexion": "the engine could not load, check your connection",
-"Récupérer mes parties. Tu peux aussi tirer la page vers le bas, depuis le haut.": "Get my games. You can also pull the page down from the top."
+"Récupérer mes parties. Tu peux aussi tirer la page vers le bas, depuis le haut.": "Get my games. You can also pull the page down from the top.",
+"Tu as déjà Contrecoup sur un autre appareil ? Retrouve ici tes parties, déjà analysées. ": "Do you already have Contrecoup on another device? Get your games here, already analysed. ",
+"Relier cet appareil": "Link this device",
+"Sur iPhone, l’app de l’écran d’accueil compte comme un autre appareil que le navigateur : colle aussi le code là-bas.": "On iPhone, the home screen app counts as a separate device from the browser: paste the code there too."
 },
 "explain": {
 "pion": "pawn",

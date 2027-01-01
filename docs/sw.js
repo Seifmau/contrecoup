@@ -1,5 +1,5 @@
 /* Contrecoup hors connexion, et toujours à jour : chaque ouverture demande d'abord la page en ligne ; sans réseau, ou s'il traîne, la dernière version gardée s'affiche. */
-const V='d4d7811e37',C='contrecoup-'+V,F=['./','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','donnees.json?v=cb68a1a8','moteur.txt?v=5a5a269b'],ROOT=new URL('./',location.href).pathname
+const V='0efb3f6e99',C='contrecoup-'+V,F=['./','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','donnees.json?v=cb68a1a8','moteur.txt?v=5a5a269b'],ROOT=new URL('./',location.href).pathname
 const online=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok||r.redirected)throw new Error(f+' '+r.status);return r})
 /* Un fichier numéroté (?v=…) ne change jamais : s'il est déjà là, il n'est pas retéléchargé. */
 const get=async f=>f.includes('?v=')&&await caches.match(f)||online(f)

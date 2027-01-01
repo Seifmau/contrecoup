@@ -13,7 +13,7 @@ import{cleanGame,cleanSet,chessLink,cleanTomb,packGame,mergeGame}from'./clean.js
 import{js}from'./merge.js'
 import{LB,libreView,libreKey,loadText,pickPromo}from'./libre.js'
 import{SP,liGame,ccGame,gameSecs,timeBox,joinHist,cleanHist}from'./temps.js'
-import{bucket,touch,startSync,syncView,syncNote,syncLine,linked}from'./sync.js'
+import{bucket,touch,startSync,syncView,syncNote,syncLine,linked,catchUp}from'./sync.js'
 import{explain,ouv}from'./explain.js'
 import{face,coach as who,setCoach,coachPick,quips,quipFree,opener,greet}from'./coach.js'
 import{ending}from'./ending.js'
@@ -101,7 +101,7 @@ async function restorePick(){if(!canFile)return rest.click()
   try{const[h]=await showOpenFilePicker({id:'contrecoup',types:ftype});await restoreText(await(await h.getFile()).text());if(!bk.h&&await h.requestPermission({mode:'readwrite'})==='granted')await useFile(h);if(atHome())render()}
   catch(e){if(e?.name!=='AbortError')toast("Ce fichier n'est pas une sauvegarde Contrecoup.",true)}}
 const since=()=>games.filter(g=>g.rev&&g.added>(set.copyAt||0)).length,sinceT=()=>Math.max(0,PZ.d.n+czCount()-(set.copyN||0))
-export const bkNote=()=>!canFile?linked()||since()<10&&sinceT()<100?null:h('section.panel.note',{},since()?`${since()} partie${since()>1?'s':''} et ${sinceT()} exercice${sinceT()>1?'s':''} ne sont pas encore dans ta copie de secours. `:`${sinceT()} exercices ne sont pas encore dans ta copie de secours. `,h('button.link',{onclick:()=>{backup();render()}},'Télécharger une copie'))
+export const bkNote=()=>linked()?null:!canFile?linked()||since()<10&&sinceT()<100?null:h('section.panel.note',{},since()?`${since()} partie${since()>1?'s':''} et ${sinceT()} exercice${sinceT()>1?'s':''} ne sont pas encore dans ta copie de secours. `:`${sinceT()} exercices ne sont pas encore dans ta copie de secours. `,h('button.link',{onclick:()=>{backup();render()}},'Télécharger une copie'))
   :bk.h&&!bk.ok?h('section.panel.note',{},'La sauvegarde automatique attend ton accord. ',h('button.link',{onclick:wakeBk},'Réactiver'),h('span.dim',{},' Si Chrome le propose, choisis d’autoriser à chaque visite.'))
   :!bk.h&&!set.noBk?h('section.panel.note',{},'Ton historique est gardé dans ce navigateur. Pour ne jamais le perdre, ajoute un fichier de sauvegarde sur ton ordinateur : il se mettra à jour tout seul. ',h('button.link',{onclick:pickBk},'Choisir où le ranger'),' ',h('button.link.dim',{onclick:()=>{set.noBk=true;saveSet();render()}},'Plus tard')):null
 
@@ -146,7 +146,7 @@ async function pullCc(max,fresh){const u=set.cc.trim(),since=fresh&&set.ccFor===
   if(top){set.ccAt=top;set.ccFor=u.toLowerCase();saveSet()}return out.join('\n\n\n')}
 /* fresh : seulement les parties jouées depuis la dernière connue */
 async function pull(max,quiet,fresh=quiet){
-  if(!known1())return settings();if(fetching)return;fetching=true;render();const bad=[];let t=''
+  if(!known1())return settings();if(fetching)return;fetching=true;render();await catchUp();const bad=[];let t=''
   for(const[k,f]of[['user',pullLi],['cc',pullCc]])if(set[k]?.trim())try{t+=(await f(max,fresh)).trim()+'\n\n\n'}catch(e){bad.push(e.message)}
   fetching=false;if(t.trim())await importText(t,quiet,true);else if(!quiet&&!bad.length)toast(fresh?'Pas de nouvelle partie':'Pas de partie trouvée pour '+[set.user,set.cc].filter(x=>x?.trim()).join(' et '))
   if(bad.length&&!quiet)toast(bad.join(' '),true);if(atHome())render();if(!bad.length)pullHist()}
@@ -213,6 +213,7 @@ function welcome(){const seg=h('div.seg',{role:'group','aria-label':'Où joues-t
   return h('main.empty',{},h('div.mona.big',{},face('smile'),h('div.bub',{},h('h1',{},who().hi),h('p',{},'Donne-moi ton pseudo : je récupère tes parties, Stockfish les analyse ici, sur ton ordinateur, et je t’explique chaque coup.'),
       h('form.who',{onsubmit:e=>{e.preventDefault();set[wSite==='cc'?'cc':'user']=e.target.u.value.trim();set.fresh=true;saveSet();pull(30)}},seg,
         h('div.row',{},h('input',{id:'u',name:'u',value:(wSite==='cc'?set.cc:set.user)||'','aria-label':'Ton pseudo '+SITE[wSite],placeholder:'Ton pseudo '+SITE[wSite],autocomplete:'off',autocapitalize:'off',spellcheck:'false',required:true}),h('button.main',{disabled:fetching},fetching?'Recherche…':'C’est parti'))))),
+    h('section.panel.note',{},'Tu as déjà Contrecoup sur un autre appareil ? Retrouve ici tes parties, déjà analysées. ',h('button.link',{onclick:()=>go('sync','neuf')},'Relier cet appareil')),
     h('section.panel.pickw',{},h('h2',{},'Choisis ton coach'),coachPick(who().id,id=>{set.coach=id;stamp();saveSet();look();$('.mona.big .face').replaceWith(face('smile'));$('.mona.big h1').textContent=who().hi})),
     h('button.dropbig',{onclick:()=>picker.click()},h('b',{},'Ou dépose un fichier PGN ici'),h('span.dim',{},'De Lichess, de chess.com ou d’ailleurs, avec une ou plusieurs parties.')),
     h('div.row',{},h('button.link',{onclick:async()=>{const f=await importText(SAMPLE,true);if(f[0])go('game',f[0].id)}},"Essayer avec une partie d'exemple"),h('button.link.dim',{onclick:restorePick},'Restaurer une sauvegarde')))}
@@ -510,5 +511,7 @@ addEventListener('paste',e=>{if(e.target.closest?.('input'))return;const t=e.cli
   for(let k=1;;k++)try{await read();awake=true;for(const x of heal)await x.save();break}catch(e){console.warn(e);if(k<3){await new Promise(r=>setTimeout(r,500*k));continue}if(db){sealed=true;look();$('#app').replaceChildren(h('main',{},h('section.panel.note',{},h('b',{},'Ton historique n’a pas pu s’ouvrir. '),'Rien n’est effacé, et l’app n’y touchera pas. Ferme les autres onglets de Contrecoup, puis réessaie. ',h('button.link',{onclick:()=>location.reload()},'Recharger la page'))));return}break}
   try{if(!db)throw 0;const f=await tx('set','readonly',s=>s.get('file'));if(f&&canFile){bk.h=f;bk.ok=await f.queryPermission({mode:'readwrite'}).catch(()=>'prompt')==='granted'}navigator.storage?.persist?.().then(x=>{firm=x},()=>{})}catch{toast("Ce navigateur refuse d'enregistrer l'historique. Ouvre l'app dans une fenêtre normale, pas en navigation privée.",true)}
   graves();await fixLi();
-  if(relang())return;look();sort();const m=back();if(m&&BACK.includes(m.r.v)&&(m.r.v!=='game'||games.some(g=>g.id===m.r.id))){go(m.r.v,m.r.id);scrollTo(0,+m.y||0)}else render();run();regrade();startSync();if(hist&&histNow()&&(hist.v!==2||set.user?.trim()&&!hist.la||set.cc?.trim()&&!hist.ca))pullHist();// actualiser la page, c'est aussi demander les nouvelles parties
+  if(relang())return;look();sort();const m=back();if(m&&BACK.includes(m.r.v)&&(m.r.v!=='game'||games.some(g=>g.id===m.r.id))){go(m.r.v,m.r.id);scrollTo(0,+m.y||0)}else render();regrade();
+  // d'abord ce que les autres appareils ont déjà analysé, ensuite seulement le reste
+  await startSync();run();if(hist&&histNow()&&(hist.v!==2||set.user?.trim()&&!hist.la||set.cc?.trim()&&!hist.ca))pullHist();// actualiser la page, c'est aussi demander les nouvelles parties
   if(known1()&&(set.auto||games.length&&performance.getEntriesByType('navigation')[0]?.type==='reload'))pull(set.max||30,true)})()

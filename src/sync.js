@@ -66,9 +66,12 @@ export function syncNow(){if(!S||!DB())return Promise.resolve(false);clearTimeou
 const plan=ms=>{if(!S||tm||document.hidden)return;tm=setTimeout(()=>{tm=0;syncNow()},Math.max(ms,sent+rest-Date.now()))}
 export function touch(n){if(DOC[n])n=DOC[n];if(!A[n]&&!B[n])return;dirty.add(n);plan(8e3)}
 const all=()=>{for(const n in{...A,...B})dirty.add(n);M.clear()}
-export async function startSync(){const x=await getKey('sync').catch(()=>null);if(x?.a&&x.k&&x.t)try{K=await lock(x.k);S={e:{},c:{},p:{},...x};all();syncNow()}catch(e){console.warn(e)}
+const soon=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))])
+/* Avant de chercher ou d'analyser des parties : reprendre ce qu'un autre appareil a déjà fait, sans attendre plus de quelques secondes */
+export const catchUp=()=>S&&Date.now()-(S.at||0)>2e4?soon(syncNow(),6e3):null
+export async function startSync(){let p=null;const x=await getKey('sync').catch(()=>null);if(x?.a&&x.k&&x.t)try{K=await lock(x.k);S={e:{},c:{},p:{},...x};all();p=syncNow()}catch(e){console.warn(e)}
   setInterval(()=>{if(S&&!document.hidden&&!['cle','droit','parti','lire','version'].includes(st.k))syncNow()},3e4)
-  document.addEventListener('visibilitychange',()=>{if(S&&(!document.hidden||dirty.size))syncNow()});addEventListener('online',()=>S&&syncNow())}
+  document.addEventListener('visibilitychange',()=>{if(S&&(!document.hidden||dirty.size))syncNow()});addEventListener('online',()=>S&&syncNow());if(p)await soon(p,1e4)}
 
 /* ---------- Relier les appareils ---------- */
 const TOK=/^(github_pat_\w{20,250}|gh[a-z]_\w{20,250})$/,CODE=/^CTC1\.([0-9a-f]{20,40})\.([0-9a-f]{20,40})\.([\w-]{43})\.(\w{20,260})$/
@@ -99,22 +102,22 @@ export const syncLine=()=>S?h('p.dim.small',{},'Synchronisation : ',h('span',{id
 const ext=(u,l,m)=>h('a.btn'+(m?'.main':''),{href:u,target:'_blank',rel:'noreferrer noopener'},l)
 function form(label,hint){let force=false;const i=h('input',{type:'text',id:'sy-k','aria-label':label,placeholder:hint,autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false'}),m=h('p.wrong',{role:'alert'}),b=h('button.main',{},'Relier'),z=h('button.link',{hidden:true},'Repartir de zéro avec cette clé')
   const run=async()=>{if(b.disabled||!i.value.trim())return;m.textContent='';b.disabled=true;b.textContent='Connexion…';z.hidden=true
-    try{await link(i.value,force);i.value='';i.blur();code=false;toast('Appareil relié. Tout est synchronisé.');render()}catch(e){m.textContent=e.message;z.hidden=!e.twin;force=false}b.disabled=false;b.textContent='Relier'}
+    try{await link(i.value,force);i.value='';i.blur();code=false;toast('Appareil relié. Tout est synchronisé.');route.id==='neuf'?go('home'):render()}catch(e){m.textContent=e.message;z.hidden=!e.twin;force=false}b.disabled=false;b.textContent='Relier'}
   b.addEventListener('click',run);z.addEventListener('click',()=>{force=true;run()});i.addEventListener('keydown',e=>{if(e.key==='Enter')run()});return h('div.sy-f',{},h('div.row',{},i,b),m,z)}
 const copy=async(b,t)=>{try{await navigator.clipboard.writeText(t);b.textContent='Copié';setTimeout(()=>{b.textContent='Copier le code'},2500)}catch{toast('La copie n’a pas marché. Sélectionne le code à la main.',true)}}
 function body(){
   if(!S)return[near===false&&h('section.panel.note',{},'GitHub n’est pas joignable depuis ce réseau ou ce navigateur. Essaie une autre connexion, ou désactive ton bloqueur pour cette page.'),
-    h('section.panel',{},h('h2',{},'Premier appareil'),h('ol.sy',{},
+    ...(x=>route.id==='neuf'?x.reverse():x)([h('section.panel',{},h('h2',{},'Premier appareil'),h('ol.sy',{},
       h('li',{},h('p',{},h('b',{},'Crée ta clé GitHub. '),'La page s’ouvre déjà remplie. Descends tout en bas, appuie sur « Generate token », puis copie la clé.'),ext(NEW,'Créer ma clé',true)),
       h('li',{},h('p',{},h('b',{},'Colle-la ici.')),form('Ta clé GitHub','github_pat_…')))),
-    h('section.panel',{},h('h2',{},'Deuxième appareil'),h('p',{},'Sur l’appareil déjà relié, ouvre cette page et copie le code. Colle-le ici.'),form('Le code de ton autre appareil','CTC1.…')),
+    h('section.panel',{},h('h2',{},'Deuxième appareil'),h('p',{},'Sur l’appareil déjà relié, ouvre cette page et copie le code. Colle-le ici.'),form('Le code de ton autre appareil','CTC1.…'))]),
     h('section.panel',{},h('h2',{},'Ce qu’il faut savoir'),h('ul.sy',{},h('li',{},'Tes données sont chiffrées ici avant de partir. GitHub, ou quelqu’un qui tomberait dessus, n’y verrait que du texte illisible.'),h('li',{},'La clé ne permet que de lire et d’écrire tes gists, des petits fichiers texte. Elle ne donne accès ni à ton mot de passe, ni à tes projets privés.'),h('li',{},'Elle dure un an. Tu peux la supprimer à tout moment sur GitHub.'),h('li',{},'Une fois collées, la clé et tes données restent dans ce navigateur : ne relie pas un ordinateur partagé.')))]
   const bad=['cle','droit'].includes(st.k)
   return[h('section.panel',{},h('h2',{},'Cet appareil est relié'),h('p'+(st.k?'.wrong':''),{role:'status'},status()),bad&&h('div.row',{},ext(NEW,'Créer ma clé',true)),bad&&form('Ta nouvelle clé GitHub','github_pat_…'),
       h('p.dim',{},'Puzzles, cases, cours, ouvertures, parties analysées et pseudos se mettent à jour tout seuls, à l’ouverture puis pendant que tu joues.'),h('div.row',{},h('button'+(bad?'':'.main'),{onclick:()=>syncNow().then(ok=>ok&&toast('Tout est à jour.')),disabled:!!st.busy},'Synchroniser maintenant'))),
     h('section.panel',{},h('h2',{},'Relier un autre appareil'),h('ol.sy',{},h('li',{},'Copie le code ci-dessous.'),h('li',{},'Sur l’autre appareil, ouvre Contrecoup, puis « Réglages » et « Relier mes appareils ».'),h('li',{},'Colle-le dans « Deuxième appareil ».')),
       h('div.row',{},h('button',{onclick:e=>copy(e.target,secret())},'Copier le code'),h('button.link',{onclick:()=>{code=!code;box.replaceChildren(...body().filter(Boolean))}},code?'Masquer le code':'Afficher le code')),code&&h('p.sy-c',{},secret()),
-      h('p.dim.small',{},'Entre un Mac et un iPhone du même compte Apple, ce que tu copies sur l’un se colle sur l’autre. N’envoie ce code à personne : il ouvre ta progression et tes gists.')),
+      h('p.dim.small',{},'Entre un Mac et un iPhone du même compte Apple, ce que tu copies sur l’un se colle sur l’autre. N’envoie ce code à personne : il ouvre ta progression et tes gists.'),/iPhone|iPad/.test(navigator.userAgent)&&h('p.dim.small',{},'Sur iPhone, l’app de l’écran d’accueil compte comme un autre appareil que le navigateur : colle aussi le code là-bas.')),
     h('section.panel',{},h('h2',{},'Arrêter'),h('p.dim',{},'Délier garde tout ce qui est sur cet appareil. Effacer la copie en ligne arrête aussi tes autres appareils, sans rien y effacer.'),h('div.row',{},h('button',{onclick:()=>unlink(false)},'Délier cet appareil'),h('button.link.dim',{onclick:e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Effacer vraiment la copie en ligne ?';return}unlink(true).then(()=>toast('Copie en ligne effacée.'),x=>toast(x.message,true))}},'Effacer la copie en ligne')))]}
 export function syncView(){if(!S&&near===null){near=undefined;fetch('https://api.github.com/rate_limit',{cache:'no-store',headers:{'If-None-Match':'"0"'}}).then(()=>true,()=>false).then(x=>{near=x;paint()})}
   box=h('div.sy-b',{},body());return h('main.sync',{},h('div.head',{},h('div',{},h('h1',{},'Relier mes appareils'),h('p.dim',{},'Commence un puzzle sur ton téléphone, retrouve ton Elo sur ton ordinateur.'))),box)}
